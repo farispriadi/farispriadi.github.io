@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed the Hungry Pet - Game Kosakata Bahasa Inggris</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (ramah anak & bulat) & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #E0F2FE 0%, #FEF9C3 100%);
+            min-height: 100dvh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi karakter hewan bernapas/memantul lembut */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.03); }
+        }
+        .animate-pet-idle {
+            animation: gentleBounce 2.6s ease-in-out infinite;
+        }
+
+        /* Animasi hewan senang saat makan */
+        @keyframes happyJump {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.22) rotate(-6deg); }
+            50% { transform: scale(1.25) rotate(6deg); }
+            75% { transform: scale(1.15) rotate(-3deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .animate-pet-happy {
+            animation: happyJump 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Animasi goyang lembut saat salah pilih (tanpa kesan menghukum) */
+        @keyframes softWobble {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px) rotate(-3deg); }
+            40% { transform: translateX(8px) rotate(3deg); }
+            60% { transform: translateX(-5px) rotate(-2deg); }
+            80% { transform: translateX(5px) rotate(2deg); }
+        }
+        .animate-wobble {
+            animation: softWobble 0.45s ease-in-out;
+        }
+
+        /* Animasi pop-in elemen */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animasi hati melayang saat hewan kenyang */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-70px) scale(1.4); }
+        }
+        .animate-float-heart {
+            animation: floatUp 1.1s ease-out forwards;
+        }
+
+        /* Gaya tombol taktil 3D ramah sentuhan anak */
+        .btn-tactile {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-tactile:active {
+            transform: translateY(4px);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between px-3 py-2 sm:p-5 overflow-x-hidden">
+
+    <!-- HEADER / TOP BAR (Mobile-First Compact) -->
+    <header class="w-full max-w-md sm:max-w-2xl flex items-center justify-between bg-white/90 backdrop-blur-md px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl sm:rounded-3xl shadow-sm border-2 border-sky-100">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span class="text-xl sm:text-2xl shrink-0">🐾</span>
+            <h1 class="font-display font-bold text-sky-700 text-base sm:text-xl tracking-wide truncate">Feed the Hungry Pet</h1>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Tombol Bantuan Arti (Opsional, tersembunyi secara default) -->
+            <button id="hintToggleBtn" onclick="toggleHint()" title="Tampilkan/Sembunyikan Arti"
+                class="hidden items-center gap-1 px-2.5 py-1.5 sm:px-3 rounded-full bg-amber-100 active:bg-amber-200 sm:hover:bg-amber-200 text-amber-800 text-xs sm:text-sm font-bold transition touch-manipulation">
+                <span>👁️</span>
+                <span id="hintToggleText">Arti</span>
+            </button>
+
+            <!-- Tombol Mute / Unmute Audio -->
+            <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Suara"
+                class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-sky-100 active:bg-sky-200 sm:hover:bg-sky-200 text-sky-700 text-base sm:text-lg transition shadow-inner touch-manipulation">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER (Mobile-First Width & Flex) -->
+    <main class="w-full max-w-md sm:max-w-2xl flex-1 flex flex-col justify-center my-2 sm:my-3">
+
+        <!-- ==========================================
+             1. START SCREEN (LAYAR AWAL)
+             ========================================== -->
+        <section id="startScreen" class="bg-white rounded-3xl sm:rounded-[2rem] p-5 sm:p-10 shadow-xl border-4 border-sky-200 text-center animate-pop-in">
+            <div class="flex justify-center gap-2.5 sm:gap-3 text-4xl sm:text-6xl mb-3 sm:mb-4">
+                <span class="animate-bounce" style="animation-delay: 0s;">🐱</span>
+                <span class="animate-bounce" style="animation-delay: 0.15s;">🐐</span>
+                <span class="animate-bounce" style="animation-delay: 0.3s;">🐰</span>
+                <span class="animate-bounce" style="animation-delay: 0.45s;">🐼</span>
+            </div>
+
+            <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-800 mb-1 sm:mb-2">
+                Feed the Hungry Pet!
+            </h2>
+            <p class="text-sky-600 font-bold text-sm sm:text-lg mb-4 sm:mb-5">
+                Beri Makan Hewan yang Lapar 🍎🥕🍌
+            </p>
+
+            <!-- Panduan Visual Singkat -->
+            <div class="bg-sky-50 rounded-2xl p-3.5 sm:p-5 mb-5 sm:mb-7 text-left space-y-2.5 sm:space-y-3 border-2 border-sky-100 max-w-md mx-auto">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sky-500 text-white text-sm sm:text-base font-bold flex items-center justify-center shrink-0">1</span>
+                    <p class="text-slate-700 text-xs sm:text-base font-semibold">
+                        Akan muncul <strong class="text-sky-700">10 hewan acak</strong> secara bergantian.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-500 text-white text-sm sm:text-base font-bold flex items-center justify-center shrink-0">2</span>
+                    <p class="text-slate-700 text-xs sm:text-base font-semibold">
+                        Baca & dengarkan kata bahasa Inggris di <strong class="text-amber-700">balon pikiran</strong> hewan.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-500 text-white text-sm sm:text-base font-bold flex items-center justify-center shrink-0">3</span>
+                    <p class="text-slate-700 text-xs sm:text-base font-semibold">
+                        Ketuk gambar makanan, buah, atau sayur yang sesuai!
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="startGame()"
+                class="btn-tactile w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-gradient-to-b from-emerald-400 to-emerald-500 active:from-emerald-500 active:to-emerald-600 sm:hover:from-emerald-500 sm:hover:to-emerald-600 text-white font-display text-xl sm:text-2xl font-bold rounded-full shadow-[0_5px_0_#059669] sm:shadow-[0_6px_0_#059669] cursor-pointer touch-manipulation">
+                Mulai Bermain / Start ▶
+            </button>
+        </section>
+
+        <!-- ==========================================
+             2. GAMEPLAY SCREEN (LAYAR PERMAINAN 10 HALAMAN)
+             ========================================== -->
+        <section id="gameScreen" class="hidden flex-col gap-2.5 sm:gap-4">
+            
+            <!-- Indikator Progres 10 Halaman (Compact Mobile Bar) -->
+            <div class="bg-white/90 rounded-2xl px-3 py-2 sm:px-4 sm:py-3 shadow-sm border-2 border-amber-100 flex items-center justify-between gap-1.5">
+                <span id="stageLabel" class="font-display font-bold text-slate-700 text-xs sm:text-base shrink-0">
+                    1 / 10
+                </span>
+                <div id="starProgress" class="flex items-center justify-end gap-0.5 sm:gap-1 text-xs sm:text-xl leading-none">
+                    <!-- 10 Bintang diisi oleh JS -->
+                </div>
+            </div>
+
+            <!-- Area Panggung Utama (Balon Pikiran + Karakter Hewan) -->
+            <div class="relative bg-white rounded-3xl sm:rounded-[2rem] p-3.5 sm:p-7 shadow-lg border-4 border-amber-200 flex flex-col items-center">
+                
+                <!-- Balon Pikiran (Thought Balloon) -->
+                <div class="relative w-full max-w-xs sm:max-w-sm bg-sky-50 border-3 sm:border-4 border-sky-300 rounded-2xl sm:rounded-3xl px-4 py-2.5 sm:px-5 sm:py-4 mb-1 sm:mb-2 shadow-sm text-center">
+                    <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-600 mb-0.5 sm:mb-1">
+                        I want to eat... (Aku ingin makan...)
+                    </p>
+                    
+                    <div class="flex items-center justify-center gap-2.5 sm:gap-3">
+                        <span id="targetWordDisplay" class="font-display text-2xl sm:text-4xl font-bold text-slate-800 tracking-wide">
+                            CARROT
+                        </span>
+                        <button onclick="speakTargetWord()" aria-label="Dengarkan kata"
+                            class="btn-tactile w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-amber-400 active:bg-amber-500 sm:hover:bg-amber-500 text-white flex items-center justify-center text-xl sm:text-2xl shadow-[0_3px_0_#d97706] sm:shadow-[0_4px_0_#d97706] cursor-pointer shrink-0 touch-manipulation">
+                            🔊
+                        </button>
+                    </div>
+
+                    <!-- Petunjuk Arti Opsional (muncul jika tombol Arti ditekan) -->
+                    <p id="targetHintDisplay" class="hidden mt-1 text-xs sm:text-sm font-bold text-amber-700 bg-amber-100/80 rounded-full px-3 py-0.5 inline-block">
+                        Artinya: Wortel
+                    </p>
+
+                    <!-- Gelembung kecil penghubung balon pikiran ke hewan -->
+                    <div class="flex flex-col items-center mt-1.5 sm:mt-2 -mb-6 sm:-mb-8 pointer-events-none">
+                        <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-sky-200 border-2 border-sky-300"></div>
+                        <div class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-200 border-2 border-sky-300 mt-0.5 sm:mt-1"></div>
+                    </div>
+                </div>
+
+                <!-- Karakter Hewan -->
+                <div id="petContainer" class="relative mt-4 sm:mt-5 flex flex-col items-center cursor-pointer group touch-manipulation" onclick="speakAnimalName()">
+                    <!-- Container animasi hati saat berhasil -->
+                    <div id="floatingEffects" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+
+                    <div id="petEmoji" class="text-7xl sm:text-9xl animate-pet-idle transition-transform group-hover:scale-105 select-none leading-none">
+                        🐐
+                    </div>
+
+                    <!-- Badge Nama Hewan (Bisa diklik untuk dengar pelafalan nama hewan) -->
+                    <div class="mt-1.5 sm:mt-2 flex items-center gap-1.5 sm:gap-2 bg-amber-100 group-active:bg-amber-200 sm:group-hover:bg-amber-200 border-2 border-amber-300 px-3.5 py-0.5 sm:px-4 sm:py-1 rounded-full transition">
+                        <span id="petNameDisplay" class="font-display font-bold text-amber-900 text-base sm:text-xl">
+                            Goat
+                        </span>
+                        <span class="text-xs sm:text-sm">🔈</span>
+                    </div>
+                </div>
+
+                <!-- Area Pesan Umpan Balik (Benar / Coba Lagi) -->
+                <div id="feedbackBanner" class="mt-2.5 sm:mt-4 min-h-[3rem] sm:min-h-[3.5rem] w-full flex flex-col items-center justify-center text-center">
+                    <p class="text-slate-500 text-xs sm:text-base font-semibold">
+                        Ketuk makanan yang sesuai di bawah ini 👇
+                    </p>
+                </div>
+            </div>
+
+            <!-- Meja / Nampan Pilihan 5 Makanan Acak (Grid 3+2 di Mobile agar tombol besar & mudah disentuh, 5 kolom di Tablet/Desktop) -->
+            <div class="bg-amber-100/90 rounded-3xl sm:rounded-[2rem] p-3 sm:p-5 border-4 border-amber-300 shadow-md">
+                <div id="foodGrid" class="grid grid-cols-6 sm:grid-cols-5 gap-2 sm:gap-3">
+                    <!-- 5 Kartu Makanan akan di-render di sini oleh JavaScript -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==========================================
+             3. COMPLETION SCREEN (LAYAR SELESAI)
+             ========================================== -->
+        <section id="completeScreen" class="hidden bg-white rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 shadow-xl border-4 border-emerald-300 text-center animate-pop-in">
+            <div class="text-4xl sm:text-6xl mb-1.5 sm:mb-2">🎉🏆🎉</div>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold text-emerald-600 mb-1">
+                Great Job! Hebat!
+            </h2>
+            <p class="text-slate-600 font-bold text-sm sm:text-lg mb-4 sm:mb-5">
+                Semua 10 hewan sudah kenyang dan senang!
+            </p>
+
+            <!-- Ringkasan Kosakata yang Dipelajari pada Sesi Ini -->
+            <div class="bg-sky-50 rounded-2xl p-3 sm:p-4 border-2 border-sky-100 mb-4 sm:mb-6 text-left">
+                <h3 class="font-display font-bold text-sky-800 text-sm sm:text-lg mb-2.5 sm:mb-3 text-center">
+                    10 Kosakata Hari Ini (Ketuk untuk dengar):
+                </h3>
+                <div id="summaryList" class="space-y-1.5 sm:space-y-2 max-h-56 sm:max-h-80 overflow-y-auto pr-1">
+                    <!-- Daftar 10 pasangan hewan & makanan diisi lewat JS -->
+                </div>
+            </div>
+
+            <button onclick="startGame()"
+                class="btn-tactile w-full sm:w-auto px-8 sm:px-9 py-3.5 sm:py-4 bg-gradient-to-b from-sky-400 to-sky-500 active:from-sky-500 active:to-sky-600 sm:hover:from-sky-500 sm:hover:to-sky-600 text-white font-display text-lg sm:text-2xl font-bold rounded-full shadow-[0_5px_0_#0284c7] sm:shadow-[0_6px_0_#0284c7] cursor-pointer touch-manipulation">
+                Main Lagi (10 Hewan Baru) 🔄
+            </button>
+        </section>
+
+    </main>
+
+    <!-- FOOTER RINGKAS -->
+    <footer class="text-center text-[11px] sm:text-xs text-slate-500 font-semibold py-0.5 sm:py-1">
+        Latihan Kosakata Bahasa Inggris • Kelas 2 SD
+    </footer>
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC & AUDIO ENGINE
+         ========================================== -->
+    <script>
+        // 1. BANK DATA 20 HEWAN (Babi sudah diganti dengan Kambing / Goat)
+        const ANIMALS_DB = [
+            { en: "Cat", id: "Kucing", emoji: "🐱" },
+            { en: "Dog", id: "Anjing", emoji: "🐶" },
+            { en: "Rabbit", id: "Kelinci", emoji: "🐰" },
+            { en: "Bear", id: "Beruang", emoji: "🐻" },
+            { en: "Monkey", id: "Monyet", emoji: "🐵" },
+            { en: "Lion", id: "Singa", emoji: "🦁" },
+            { en: "Tiger", id: "Harimau", emoji: "🐯" },
+            { en: "Elephant", id: "Gajah", emoji: "🐘" },
+            { en: "Panda", id: "Panda", emoji: "🐼" },
+            { en: "Koala", id: "Koala", emoji: "🐨" },
+            { en: "Fox", id: "Rubah", emoji: "🦊" },
+            { en: "Cow", id: "Sapi", emoji: "🐮" },
+            { en: "Goat", id: "Kambing", emoji: "🐐" },
+            { en: "Frog", id: "Katak", emoji: "🐸" },
+            { en: "Chicken", id: "Ayam", emoji: "🐔" },
+            { en: "Duck", id: "Bebek", emoji: "🦆" },
+            { en: "Penguin", id: "Penguin", emoji: "🐧" },
+            { en: "Owl", id: "Burung Hantu", emoji: "🦉" },
+            { en: "Turtle", id: "Kura-kura", emoji: "🐢" },
+            { en: "Horse", id: "Kuda", emoji: "🐴" }
+        ];
+
+        // 2. BANK DATA 20 MAKANAN, BUAH & SAYUR
+        const FOODS_DB = [
+            { en: "Apple", id: "Apel", emoji: "🍎" },
+            { en: "Banana", id: "Pisang", emoji: "🍌" },
+            { en: "Carrot", id: "Wortel", emoji: "🥕" },
+            { en: "Corn", id: "Jagung", emoji: "🌽" },
+            { en: "Watermelon", id: "Semangka", emoji: "🍉" },
+            { en: "Grape", id: "Anggur", emoji: "🍇" },
+            { en: "Strawberry", id: "Stroberi", emoji: "🍓" },
+            { en: "Orange", id: "Jeruk", emoji: "🍊" },
+            { en: "Pineapple", id: "Nanas", emoji: "🍍" },
+            { en: "Broccoli", id: "Brokoli", emoji: "🥦" },
+            { en: "Tomato", id: "Tomat", emoji: "🍅" },
+            { en: "Potato", id: "Kentang", emoji: "🥔" },
+            { en: "Bread", id: "Roti", emoji: "🍞" },
+            { en: "Cheese", id: "Keju", emoji: "🧀" },
+            { en: "Milk", id: "Susu", emoji: "🥛" },
+            { en: "Egg", id: "Telur", emoji: "🥚" },
+            { en: "Fish", id: "Ikan", emoji: "🐟" },
+            { en: "Rice", id: "Nasi", emoji: "🍚" },
+            { en: "Cookie", id: "Kue Kering", emoji: "🍪" },
+            { en: "Honey", id: "Madu", emoji: "🍯" }
+        ];
+
+        // STATE PERMAINAN
+        const TOTAL_STAGES = 10;      // Total 10 stage per sesi permainan
+        let sessionAnimals = [];      // 10 hewan acak untuk sesi saat ini
+        let currentStageIndex = 0;    // 0 sampai 9 (Halaman 1 sampai 10)
+        let currentFoodOptions = [];  // 5 makanan acak di meja saat ini
+        let currentTargetFood = null; // 1 makanan yang diminta hewan di balon pikiran
+        let sessionHistory = [];      // Mencatat hasil 10 halaman untuk layar ringkasan
+        let isStageSolved = false;    // Mencegah klik ganda saat animasi berhasil
+        let isMuted = false;          // Status suara
+        let showHint = false;         // Status tampilan arti bahasa Indonesia
+
+        // Audio Context untuk efek suara ringan (tanpa file eksternal)
+        let audioCtx = null;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Efek suara ceria (Benar / Coba lagi / Menang)
+        function playSoundEffect(type) {
+            if (isMuted) return;
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.linearRampToValueAtTime(250, now + 0.22);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'victory') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + i * 0.12);
+                        g.gain.setValueAtTime(0.22, now + i * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.35);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + i * 0.12);
+                        o.stop(now + i * 0.12 + 0.35);
+                    });
+                }
+            } catch (err) {
+                console.warn("Audio effect skipped:", err);
+            }
+        }
+
+        // Pelafalan Bahasa Inggris via Web Speech API
+        function speakEnglish(text, rate = 0.85) {
+            if (isMuted) return;
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = rate; // Sedikit lebih pelan agar jelas untuk anak kelas 2 SD
+                    utterance.pitch = 1.08;
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (err) {
+                console.warn("Speech synthesis unavailable:", err);
+            }
+        }
+
+        function speakTargetWord() {
+            if (currentTargetFood) {
+                speakEnglish(currentTargetFood.en, 0.82);
+            }
+        }
+
+        function speakAnimalName() {
+            const pet = sessionAnimals[currentStageIndex];
+            if (pet) {
+                speakEnglish(pet.en, 0.85);
+            }
+        }
+
+        // Fungsi Pengacak Array (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Toggle Suara
+        function toggleSound() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = isMuted ? '🔇' : '🔊';
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Toggle Bantuan Arti Bahasa Indonesia
+        function toggleHint() {
+            showHint = !showHint;
+            const hintEl = document.getElementById('targetHintDisplay');
+            const toggleText = document.getElementById('hintToggleText');
+            if (showHint) {
+                hintEl.classList.remove('hidden');
+                toggleText.textContent = 'Sembunyi';
+            } else {
+                hintEl.classList.add('hidden');
+                toggleText.textContent = 'Arti';
+            }
+        }
+
+        // Memulai Sesi Permainan Baru
+        function startGame() {
+            initAudioContext();
+            // Acak 20 hewan lalu ambil 10 hewan pertama untuk 10 halaman
+            sessionAnimals = shuffleArray(ANIMALS_DB).slice(0, TOTAL_STAGES);
+            currentStageIndex = 0;
+            sessionHistory = [];
+
+            // Atur visibilitas layar
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('completeScreen').classList.add('hidden');
+            const gameScreen = document.getElementById('gameScreen');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+
+            // Tampilkan tombol bantuan arti di header
+            const hintBtn = document.getElementById('hintToggleBtn');
+            hintBtn.classList.remove('hidden');
+            hintBtn.classList.add('flex');
+
+            loadStage(0);
+        }
+
+        // Memuat Halaman Hewan ke-N (0 s.d. 9)
+        function loadStage(index) {
+            isStageSolved = false;
+            const currentPet = sessionAnimals[index];
+
+            // Acak 20 makanan dan pilih 5 makanan unik untuk meja makan
+            currentFoodOptions = shuffleArray(FOODS_DB).slice(0, 5);
+            // Pilih secara acak 1 dari 5 makanan tersebut sebagai permintaan di balon pikiran
+            const randomTargetIdx = Math.floor(Math.random() * currentFoodOptions.length);
+            currentTargetFood = currentFoodOptions[randomTargetIdx];
+
+            // Update Progres Halaman & Bintang
+            document.getElementById('stageLabel').textContent = `${index + 1} / ${TOTAL_STAGES}`;
+            renderStarProgress(index);
+
+            // Update Balon Pikiran
+            const wordDisplay = document.getElementById('targetWordDisplay');
+            wordDisplay.textContent = currentTargetFood.en.toUpperCase();
+            wordDisplay.classList.remove('animate-pop-in');
+            void wordDisplay.offsetWidth;
+            wordDisplay.classList.add('animate-pop-in');
+
+            const hintDisplay = document.getElementById('targetHintDisplay');
+            hintDisplay.textContent = `Artinya: ${currentTargetFood.id}`;
+            if (showHint) {
+                hintDisplay.classList.remove('hidden');
+            } else {
+                hintDisplay.classList.add('hidden');
+            }
+
+            // Update Karakter Hewan
+            const petEmojiEl = document.getElementById('petEmoji');
+            petEmojiEl.textContent = currentPet.emoji;
+            petEmojiEl.className = 'text-7xl sm:text-9xl animate-pet-idle transition-transform group-hover:scale-105 select-none leading-none';
+            document.getElementById('petNameDisplay').textContent = currentPet.en;
+            document.getElementById('floatingEffects').innerHTML = '';
+
+            // Reset Banner Umpan Balik
+            document.getElementById('feedbackBanner').innerHTML = `
+                <p class="text-slate-500 text-xs sm:text-base font-semibold">
+                    Ketuk makanan yang sesuai di bawah ini 👇
+                </p>
+            `;
+
+            // Render 5 Pilihan Makanan
+            renderFoodChoices();
+
+            // Otomatis bacakan kata yang diminta hewan setelah jeda singkat
+            setTimeout(() => {
+                speakTargetWord();
+            }, 350);
+        }
+
+        // Render Indikator 10 Bintang di Atas
+        function renderStarProgress(completedCount) {
+            const container = document.getElementById('starProgress');
+            container.innerHTML = '';
+            for (let i = 0; i < TOTAL_STAGES; i++) {
+                const star = document.createElement('span');
+                if (i < completedCount) {
+                    star.textContent = '⭐';
+                    star.className = 'transform scale-105 transition';
+                } else if (i === completedCount) {
+                    star.textContent = '🌟';
+                    star.className = 'animate-pulse';
+                } else {
+                    star.textContent = '☆';
+                    star.className = 'text-slate-300';
+                }
+                container.appendChild(star);
+            }
+        }
+        // Render 5 Kartu Makanan pada Nampan (Tata letak Mobile-First: 3 kartu di baris atas, 2 kartu lebar di baris bawah pada layar HP; 5 sejajar pada layar lebar)
+        function renderFoodChoices() {
+            const grid = document.getElementById('foodGrid');
+            grid.innerHTML = '';
+
+            currentFoodOptions.forEach((food, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `food-card-${idx}`;
+                btn.type = 'button';
+                btn.onclick = () => handleFoodSelect(food, btn);
+                const mobileSpanClass = idx < 3 ? 'col-span-2 sm:col-span-1' : 'col-span-3 sm:col-span-1';
+                btn.className = `${mobileSpanClass} btn-tactile bg-white active:bg-sky-50 sm:hover:bg-sky-50 border-3 border-amber-300 sm:hover:border-sky-400 rounded-2xl py-2.5 sm:py-4 px-2 flex flex-col items-center justify-center shadow-[0_4px_0_#f59e0b] sm:shadow-[0_5px_0_#f59e0b] cursor-pointer transition-colors touch-manipulation min-h-[4.25rem] sm:min-h-[5.5rem]`;
+                
+                btn.innerHTML = `
+                    <span class="text-4xl sm:text-5xl pointer-events-none leading-none">${food.emoji}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        // Penanganan Saat Anak Memilih Salah Satu Makanan
+        function handleFoodSelect(selectedFood, cardElement) {
+            if (isStageSolved) return;
+
+            const currentPet = sessionAnimals[currentStageIndex];
+
+            if (selectedFood.en === currentTargetFood.en) {
+                // JAWABAN BENAR!
+                isStageSolved = true;
+                playSoundEffect('correct');
+
+                // Catat ke riwayat sesi
+                sessionHistory.push({
+                    pet: currentPet,
+                    food: currentTargetFood
+                });
+
+                // Tandai kartu yang benar dengan warna hijau ceria
+                cardElement.classList.remove('bg-white', 'border-amber-300');
+                cardElement.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-4', 'ring-emerald-300');
+
+                // Animasi hewan melompat senang + hati melayang
+                const petEmojiEl = document.getElementById('petEmoji');
+                petEmojiEl.classList.remove('animate-pet-idle');
+                void petEmojiEl.offsetWidth;
+                petEmojiEl.classList.add('animate-pet-happy');
+
+                spawnFloatingHearts();
+
+                // Update bintang progres langsung terisi
+                renderStarProgress(currentStageIndex + 1);
+
+                // Kalimat contoh sederhana bahasa Inggris + tombol Lanjut
+                const sentenceEn = `Yummy! The ${currentPet.en} eats the ${currentTargetFood.en}!`;
+                speakEnglish(sentenceEn, 0.88);
+
+                const isLastStage = currentStageIndex === TOTAL_STAGES - 1;
+                const nextButtonText = isLastStage ? 'Lihat Hasil 🏆' : 'Hewan Berikutnya ➔';
+
+                document.getElementById('feedbackBanner').innerHTML = `
+                    <div class="animate-pop-in flex flex-col items-center gap-1.5 sm:gap-2 w-full">
+                        <p class="font-display font-bold text-emerald-600 text-sm sm:text-xl leading-snug">
+                            🎉 ${sentenceEn}
+                        </p>
+                        <button onclick="nextStage()"
+                            class="btn-tactile w-full sm:w-auto px-6 sm:px-7 py-2 sm:py-2.5 bg-gradient-to-b from-emerald-400 to-emerald-500 active:from-emerald-500 active:to-emerald-600 sm:hover:from-emerald-500 sm:hover:to-emerald-600 text-white font-display font-bold text-base sm:text-lg rounded-full shadow-[0_4px_0_#059669] cursor-pointer touch-manipulation">
+                            ${nextButtonText}
+                        </button>
+                    </div>
+                `;
+            } else {
+                // BELUM TEPAT (Umpan balik lembut & suportif tanpa hukuman)
+                playSoundEffect('wrong');
+                cardElement.classList.remove('animate-wobble');
+                void cardElement.offsetWidth;
+                cardElement.classList.add('animate-wobble', 'bg-rose-50');
+
+                setTimeout(() => {
+                    cardElement.classList.remove('bg-rose-50');
+                }, 500);
+
+                speakEnglish(`Try again! ${currentTargetFood.en}`, 0.85);
+
+                document.getElementById('feedbackBanner').innerHTML = `
+                    <div class="animate-pop-in bg-amber-50 border-2 border-amber-200 px-3 py-1 sm:px-4 sm:py-1.5 rounded-2xl">
+                        <p class="text-amber-800 font-bold text-xs sm:text-base leading-snug">
+                            Itu <strong>${selectedFood.en}</strong> (${selectedFood.id}). Cari <strong>${currentTargetFood.en}</strong> ya! 💪
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        // Efek Hati Melayang Saat Hewan Diberi Makan
+        function spawnFloatingHearts() {
+            const container = document.getElementById('floatingEffects');
+            container.innerHTML = '';
+            const icons = ['❤️', '✨', '😋'];
+            icons.forEach((icon, i) => {
+                const span = document.createElement('span');
+                span.textContent = icon;
+                span.className = 'absolute text-2xl sm:text-3xl animate-float-heart';
+                span.style.left = `${25 + i * 25}%`;
+                span.style.animationDelay = `${i * 0.12}s`;
+                container.appendChild(span);
+            });
+        }
+
+        // Lanjut ke Halaman Hewan Berikutnya atau Layar Selesai
+        function nextStage() {
+            if (currentStageIndex < TOTAL_STAGES - 1) {
+                currentStageIndex++;
+                loadStage(currentStageIndex);
+            } else {
+                showCompletionScreen();
+            }
+        }
+
+        // Menampilkan Layar Selesai & Ringkasan Kosakata
+        function showCompletionScreen() {
+            playSoundEffect('victory');
+            speakEnglish("Great job! You fed all ten pets!", 0.9);
+
+            const gameScreen = document.getElementById('gameScreen');
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+
+            const hintBtn = document.getElementById('hintToggleBtn');
+            hintBtn.classList.add('hidden');
+            hintBtn.classList.remove('flex');
+
+            const completeScreen = document.getElementById('completeScreen');
+            completeScreen.classList.remove('hidden');
+
+            const summaryList = document.getElementById('summaryList');
+            summaryList.innerHTML = '';
+
+            sessionHistory.forEach((item) => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.onclick = () => speakEnglish(`${item.pet.en} eats ${item.food.en}`, 0.85);
+                row.className = 'w-full bg-white active:bg-sky-100 sm:hover:bg-sky-100/70 border border-sky-200 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between transition cursor-pointer text-left touch-manipulation';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                        <span class="text-xl sm:text-2xl shrink-0">${item.pet.emoji}</span>
+                        <span class="font-bold text-slate-700 text-sm sm:text-base truncate">${item.pet.en}</span>
+                        <span class="text-slate-400 text-xs sm:text-base shrink-0">➔</span>
+                        <span class="text-xl sm:text-2xl shrink-0">${item.food.emoji}</span>
+                        <div class="truncate">
+                            <span class="font-display font-bold text-sky-700 text-sm sm:text-base">${item.food.en}</span>
+                            <span class="text-[11px] sm:text-xs text-slate-500 ml-1">(${item.food.id})</span>
+                        </div>
+                    </div>
+                    <span class="text-amber-500 text-base sm:text-lg shrink-0 ml-1">🔊</span>
+                `;
+                summaryList.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
