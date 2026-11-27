@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Fun Grade 2 - Benda di Sekolah & Kelas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito untuk tampilan ramah anak -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(160deg, #bae6fd 0%, #fef08a 50%, #bbf7d0 100%);
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Wadah Strict Mobile-First: Layar penuh di HP, terpusat rapi seukuran HP di Desktop */
+        .mobile-shell {
+            width: 100%;
+            max-width: 440px;
+            min-height: 100dvh;
+            background: rgba(255, 255, 255, 0.96);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(14, 116, 144, 0.22);
+        }
+
+        @media (min-width: 480px) {
+            body {
+                padding: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .mobile-shell {
+                min-height: 760px;
+                max-height: 860px;
+                border-radius: 2.25rem;
+                border: 5px solid #38bdf8;
+                overflow: hidden;
+            }
+        }
+
+        /* Animasi karakter & benda */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.8s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.82); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .animate-correct {
+            animation: pulseGreen 0.45s ease-out;
+        }
+
+        /* Gaya Tombol 3D Tactile Ramah Jempol */
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.18);
+        }
+
+        /* Balon Dialog Kompak Mobile */
+        .speech-bubble-mobile {
+            position: relative;
+            background: #ffffff;
+            border-radius: 1.15rem;
+            border: 2.5px solid #38bdf8;
+            box-shadow: 0 4px 10px rgba(56, 189, 248, 0.14);
+        }
+        .speech-bubble-mobile::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 26px;
+            border-width: 10px 8px 0 8px;
+            border-style: solid;
+            border-color: #38bdf8 transparent transparent transparent;
+        }
+        .speech-bubble-mobile::before {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 28px;
+            border-width: 8px 6px 0 6px;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            z-index: 1;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas untuk efek konfeti saat menang -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Kontainer Utama Strict Mobile-First -->
+    <main class="mobile-shell mx-auto">
+        
+        <!-- Header Ringkas Mobile-First -->
+        <header class="bg-sky-500 text-white px-3.5 py-2.5 flex items-center justify-between border-b-4 border-sky-600 shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="bg-yellow-300 text-sky-950 px-2.5 py-1 rounded-xl shadow-sm font-display font-bold text-xs tracking-wide">
+                    🏫 Kelas 2 SD
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-base leading-none tracking-wide">English School Fun</h1>
+                    <p class="text-[11px] text-sky-100 font-semibold mt-0.5">Kosakata di Sekolah & Kelas</p>
+                </div>
+            </div>
+
+            <!-- Tombol Kontrol Suara (Mute/Unmute) -->
+            <button id="btn-mute" onclick="toggleMute()" aria-label="Suara" class="bg-white/20 hover:bg-white/30 active:scale-95 transition p-2 rounded-xl flex items-center gap-1 font-bold text-xs border border-white/40 cursor-pointer">
+                <span id="mute-icon" class="text-base leading-none">🔊</span>
+            </button>
+        </header>
+
+        <!-- ==================== LAYAR 1: START SCREEN ==================== -->
+        <section id="screen-start" class="flex-1 px-4 py-5 flex flex-col items-center justify-between text-center">
+            <div class="w-full flex flex-col items-center">
+                <span class="inline-block bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold text-xs border border-amber-300 mb-2">
+                    ✨ 50 Soal Acak • Audio Pengucapan ✨
+                </span>
+                
+                <h2 class="font-display text-2xl font-bold text-slate-800 leading-tight mb-1.5">
+                    Ayo Tebak Benda di Sekolah!
+                </h2>
+                <p class="text-slate-600 text-xs leading-relaxed max-w-xs font-semibold">
+                    Belajar <span class="text-sky-600 font-extrabold">"This is a / an..."</span> (tunggal) dan <span class="text-purple-600 font-extrabold">"These are..."</span> (jamak) bersama Pak Guru, Bu Guru, Budi & Siti!
+                </p>
+            </div>
+
+            <!-- Preview 4 Karakter Lokal (2x2 Grid Kompak untuk HP) -->
+            <div class="grid grid-cols-2 gap-2.5 w-full my-3 bg-sky-50/90 p-3 rounded-2xl border-2 border-sky-100">
+                <div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-sky-100 shadow-xs">
+                    <div id="preview-pak-guru" class="w-12 h-12 shrink-0"></div>
+                    <div class="text-left">
+                        <p class="text-xs font-extrabold text-slate-800">Pak Guru</p>
+                        <p class="text-[10px] text-slate-500 font-semibold">Wali Kelas</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-pink-100 shadow-xs">
+                    <div id="preview-bu-guru" class="w-12 h-12 shrink-0"></div>
+                    <div class="text-left">
+                        <p class="text-xs font-extrabold text-slate-800">Bu Guru</p>
+                        <p class="text-[10px] text-slate-500 font-semibold">Guru B. Inggris</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-emerald-100 shadow-xs">
+                    <div id="preview-teman-laki" class="w-12 h-12 shrink-0"></div>
+                    <div class="text-left">
+                        <p class="text-xs font-extrabold text-slate-800">Budi</p>
+                        <p class="text-[10px] text-slate-500 font-semibold">Teman Sekelas</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-amber-100 shadow-xs">
+                    <div id="preview-teman-perempuan" class="w-12 h-12 shrink-0"></div>
+                    <div class="text-left">
+                        <p class="text-xs font-extrabold text-slate-800">Siti</p>
+                        <p class="text-[10px] text-slate-500 font-semibold">Teman Sekelas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Mulai Besar Ramah Jempol -->
+            <div class="w-full">
+                <button onclick="startGame()" class="btn-3d w-full min-h-[58px] bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-xl py-3.5 px-6 rounded-2xl border-b-4 border-emerald-700 flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span>▶</span> MULAI BERMAIN
+                </button>
+                <p class="text-[11px] text-slate-400 mt-2 font-semibold">🔊 Aktifkan suara HP agar terdengar pengucapannya</p>
+            </div>
+        </section>
+
+        <!-- ==================== LAYAR 2: GAMEPLAY SCREEN (COMPACT MOBILE-FIRST) ==================== -->
+        <section id="screen-game" class="hidden flex-1 px-3.5 py-2.5 flex flex-col justify-between overflow-y-auto">
+            
+            <!-- 1. Top HUD Bar: Nomor Soal, Progress Bar & Skor/Bintang -->
+            <div class="flex items-center justify-between gap-2 bg-slate-100 px-3 py-2 rounded-2xl border border-slate-200 shrink-0">
+                <div class="flex items-center gap-2 flex-1">
+                    <span class="bg-sky-500 text-white font-display font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">
+                        <span id="current-q-num">1</span>/10
+                    </span>
+                    <div class="w-full max-w-[110px] h-2.5 bg-slate-300 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-sky-500 transition-all duration-300 rounded-full" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Nyawa / Hearts -->
+                <div id="hearts-container" class="flex items-center gap-0.5 text-sm shrink-0" title="Kesempatan Nyawa">
+                    <span>❤️</span><span>❤️</span><span>❤️</span>
+                </div>
+
+                <!-- Skor -->
+                <div class="bg-amber-100 text-amber-900 border border-amber-300 font-display font-bold px-2.5 py-0.5 rounded-lg text-xs flex items-center gap-1 shrink-0">
+                    <span>⭐</span> <span id="score-display">0</span>
+                </div>
+            </div>
+
+            <!-- 2. Stage Card Kompak Berdampingan Horizontal (Flex-Row) -->
+            <div class="bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 rounded-2xl p-3 border-2 border-sky-200 my-2 shadow-xs shrink-0">
+                <div class="flex flex-row items-stretch justify-between gap-2.5">
+                    
+                    <!-- Sisi Kiri: Balon Dialog + Karakter Penanya -->
+                    <div class="flex-1 flex flex-col justify-between min-w-0">
+                        <!-- Balon Dialog dengan Tombol Speaker -->
+                        <div class="speech-bubble-mobile p-2.5 mb-2.5">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span id="grammar-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 truncate">
+                                    Tunggal (1)
+                                </span>
+                                <button onclick="speakCurrentPrompt()" class="bg-amber-400 hover:bg-amber-300 active:scale-90 text-amber-950 font-bold text-xs w-7 h-7 rounded-full flex items-center justify-center shadow-xs shrink-0 cursor-pointer" title="Ulangi Suara" aria-label="Ulangi Suara">
+                                    🔊
+                                </button>
+                            </div>
+                            <p id="question-prompt" class="font-display text-lg leading-snug font-bold text-slate-800">
+                                "This is a <span class="text-sky-600 underline decoration-wavy decoration-amber-400">...</span>"
+                            </p>
+                            <p id="prompt-meaning" class="text-[11px] text-slate-500 font-bold mt-0.5 leading-tight">
+                                (Ini adalah sebuah ...)
+                            </p>
+                        </div>
+
+                        <!-- Avatar Karakter & Label Nama -->
+                        <div class="flex items-center gap-2 pl-1">
+                            <div id="character-container" class="w-16 h-16 shrink-0 animate-float">
+                                <!-- SVG Karakter di-render via JS -->
+                            </div>
+                            <div class="min-w-0">
+                                <span id="character-name" class="inline-block bg-sky-100 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-sky-900 border border-sky-200 truncate max-w-full">
+                                    Pak Guru
+                                </span>
+                                <p class="text-[11px] text-slate-500 font-semibold mt-0.5 leading-tight">Bertanya kepadamu</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sisi Kanan: Kotak Ilustrasi SVG Benda Sekolah -->
+                    <div class="w-[132px] bg-white rounded-2xl p-2 border-3 border-amber-200 shadow-sm flex flex-col items-center justify-between shrink-0 relative">
+                        <div id="item-svg-container" class="w-full flex-1 flex items-center justify-center animate-pop overflow-hidden">
+                            <!-- SVG Benda Sekolah di-render via JS -->
+                        </div>
+                        <span id="item-count-badge" class="bg-amber-400 text-amber-950 font-extrabold text-[10px] px-2.5 py-0.5 rounded-full border border-white shadow-xs mt-1">
+                            1 Benda
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 3. Area 4 Tombol Pilihan Ganda Besar (Minimal Tinggi 56px, Ramah Jempol) -->
+            <div id="options-grid" class="grid grid-cols-1 gap-2.5 my-auto">
+                <!-- 4 Tombol Pilihan di-render via JS -->
+            </div>
+
+            <!-- 4. Umpan Balik Instan & Tombol Lanjut (Kompak) -->
+            <div id="feedback-bar" class="hidden mt-2.5 p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 animate-pop shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="feedback-icon" class="text-2xl shrink-0">✅</span>
+                    <div class="min-w-0">
+                        <h4 id="feedback-title" class="font-display font-bold text-sm leading-tight truncate">Hebat! Benar!</h4>
+                        <p id="feedback-desc" class="text-xs font-semibold leading-tight truncate">This is a book.</p>
+                    </div>
+                </div>
+                <button id="btn-next" onclick="nextQuestion()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-sm px-4 py-2.5 rounded-xl border-b-4 border-sky-700 cursor-pointer shrink-0">
+                    Lanjut ➔
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ==================== LAYAR 3: RESULT SCREEN ==================== -->
+        <section id="screen-result" class="hidden flex-1 px-4 py-6 text-center flex flex-col items-center justify-between">
+            <div class="w-full flex flex-col items-center">
+                <div id="result-badge" class="bg-yellow-100 text-yellow-800 px-3.5 py-1 rounded-full font-bold text-xs border border-yellow-300 mb-2">
+                    🏆 Permainan Selesai!
+                </div>
+
+                <h2 id="result-title" class="font-display text-2xl font-bold text-slate-800 mb-1">
+                    Luar Biasa!
+                </h2>
+                <p id="result-subtitle" class="text-slate-600 font-semibold text-xs max-w-xs">
+                    Kamu sudah menyelesaikan latihan kosakata sekolah hari ini!
+                </p>
+            </div>
+
+            <!-- Bintang Penilaian (1 - 3 Bintang) -->
+            <div id="stars-container" class="flex items-center justify-center gap-2 text-5xl my-2">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <!-- Kartu Ringkasan Skor -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 w-full grid grid-cols-2 gap-3">
+                <div class="bg-white p-3 rounded-xl shadow-xs border border-sky-100">
+                    <p class="text-[11px] text-slate-500 font-bold uppercase">Skor Akhir</p>
+                    <p id="final-score" class="font-display text-3xl font-bold text-sky-600">100</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-xs border border-sky-100">
+                    <p class="text-[11px] text-slate-500 font-bold uppercase">Benar</p>
+                    <p id="final-correct" class="font-display text-3xl font-bold text-emerald-600">10/10</p>
+                </div>
+            </div>
+
+            <!-- Tombol Main Lagi -->
+            <div class="flex flex-col gap-2.5 w-full mt-2">
+                <button onclick="startGame()" class="btn-3d w-full min-h-[56px] bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-lg py-3.5 px-5 rounded-2xl border-b-4 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🔄</span> MAIN LAGI
+                </button>
+                <button onclick="goHome()" class="btn-3d w-full min-h-[48px] bg-slate-200 hover:bg-slate-300 text-slate-700 font-display font-bold text-base py-2.5 px-5 rounded-2xl border-b-4 border-slate-400 cursor-pointer">
+                    🏠 Kembali ke Beranda
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== SCRIPT LOGIKA & BANK SOAL ==================== -->
+    <script>
+        /* =========================================================================
+           1. ASET KARAKTER SVG KUSTOM (Pak Guru, Bu Guru, Teman Laki, Teman Pr)
+           ========================================================================= */
+        const CHARACTERS = [
+            {
+                id: 'pak-guru',
+                name: 'Pak Guru',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+                    <circle cx="60" cy="60" r="56" fill="#e0f2fe" stroke="#38bdf8" stroke-width="4"/>
+                    <!-- Kemeja Batik / Guru Rapi -->
+                    <path d="M24 114 C24 88, 96 88, 96 114 Z" fill="#0369a1"/>
+                    <path d="M46 88 L60 106 L74 88 Z" fill="#ffffff"/>
+                    <polygon points="57,92 63,92 65,112 60,115 55,112" fill="#f59e0b"/>
+                    <rect x="52" y="74" width="16" height="16" rx="6" fill="#fed7aa"/>
+                    <circle cx="60" cy="52" r="26" fill="#fed7aa"/>
+                    <path d="M34 48 C34 24, 86 24, 86 48 C82 36, 70 33, 60 33 C48 33, 38 38, 34 48 Z" fill="#1e293b"/>
+                    <path d="M38 34 C38 20, 82 20, 82 34 Z" fill="#0f172a"/>
+                    <rect x="42" y="46" width="14" height="10" rx="3" fill="none" stroke="#334155" stroke-width="2.5"/>
+                    <rect x="64" y="46" width="14" height="10" rx="3" fill="none" stroke="#334155" stroke-width="2.5"/>
+                    <line x1="56" y1="51" x2="64" y2="51" stroke="#334155" stroke-width="2.5"/>
+                    <circle cx="49" cy="51" r="2.5" fill="#0f172a"/>
+                    <circle cx="71" cy="51" r="2.5" fill="#0f172a"/>
+                    <path d="M51 63 Q60 71 69 63" fill="none" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'bu-guru',
+                name: 'Bu Guru',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+                    <circle cx="60" cy="60" r="56" fill="#fce7f3" stroke="#f472b6" stroke-width="4"/>
+                    <path d="M22 114 C22 86, 98 86, 98 114 Z" fill="#0284c7"/>
+                    <path d="M30 52 C30 22, 90 22, 90 52 C94 82, 82 104, 60 106 C38 104, 26 82, 30 52 Z" fill="#ec4899"/>
+                    <path d="M35 52 C35 28, 85 28, 85 52 C87 76, 76 96, 60 98 C44 96, 33 76, 35 52 Z" fill="#f472b6"/>
+                    <circle cx="60" cy="53" r="22" fill="#fed7aa"/>
+                    <circle cx="46" cy="58" r="3.5" fill="#fda4af" opacity="0.7"/>
+                    <circle cx="74" cy="58" r="3.5" fill="#fda4af" opacity="0.7"/>
+                    <circle cx="51" cy="50" r="2.8" fill="#0f172a"/>
+                    <circle cx="69" cy="50" r="2.8" fill="#0f172a"/>
+                    <path d="M47 44 Q51 42 55 44" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M65 44 Q69 42 73 44" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M52 62 Q60 69 68 62" fill="none" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'teman-laki',
+                name: 'Budi (Teman)',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+                    <circle cx="60" cy="60" r="56" fill="#dcfce7" stroke="#4ade80" stroke-width="4"/>
+                    <path d="M24 114 C24 88, 96 88, 96 114 Z" fill="#ffffff"/>
+                    <path d="M24 114 C24 98, 96 98, 96 114 Z" fill="#dc2626"/>
+                    <polygon points="56,90 64,90 66,108 60,112 54,108" fill="#b91c1c"/>
+                    <rect x="53" y="75" width="14" height="15" rx="5" fill="#fed7aa"/>
+                    <circle cx="60" cy="53" r="25" fill="#fed7aa"/>
+                    <path d="M34 50 C32 24, 88 24, 86 50 C82 36, 72 34, 60 36 C48 34, 38 38, 34 50 Z" fill="#1e293b"/>
+                    <path d="M52 27 L60 20 L65 27 Z" fill="#1e293b"/>
+                    <circle cx="50" cy="52" r="3" fill="#0f172a"/>
+                    <circle cx="70" cy="52" r="3" fill="#0f172a"/>
+                    <circle cx="51" cy="51" r="1" fill="#ffffff"/>
+                    <circle cx="71" cy="51" r="1" fill="#ffffff"/>
+                    <path d="M50 62 Q60 72 70 62 Z" fill="#ef4444"/>
+                </svg>`
+            },
+            {
+                id: 'teman-perempuan',
+                name: 'Siti (Teman)',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+                    <circle cx="60" cy="60" r="56" fill="#fef3c7" stroke="#fbbf24" stroke-width="4"/>
+                    <path d="M24 114 C24 88, 96 88, 96 114 Z" fill="#dc2626"/>
+                    <path d="M31 53 C31 23, 89 23, 89 53 C92 80, 80 100, 60 102 C40 100, 28 80, 31 53 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                    <circle cx="60" cy="54" r="22" fill="#fed7aa"/>
+                    <circle cx="46" cy="59" r="3.5" fill="#fda4af" opacity="0.8"/>
+                    <circle cx="74" cy="59" r="3.5" fill="#fda4af" opacity="0.8"/>
+                    <circle cx="51" cy="51" r="3" fill="#0f172a"/>
+                    <circle cx="69" cy="51" r="3" fill="#0f172a"/>
+                    <circle cx="52" cy="50" r="1" fill="#ffffff"/>
+                    <circle cx="70" cy="50" r="1" fill="#ffffff"/>
+                    <path d="M52 63 Q60 70 68 63" fill="none" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            }
+        ];
+
+        /* =========================================================================
+           2. GENERATOR SVG BENDA SEKOLAH (JELAS, WARNA-WARNI & MUDAH DIKENALI)
+           ========================================================================= */
+        const ITEM_SVGS = {
+            book: `<g><rect x="22" y="18" width="56" height="66" rx="6" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/><rect x="28" y="18" width="46" height="62" rx="4" fill="#60a5fa"/><rect x="24" y="76" width="52" height="8" rx="3" fill="#f8fafc"/><line x1="36" y1="34" x2="64" y2="34" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><line x1="36" y1="46" x2="58" y2="46" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/></g>`,
+            pencil: `<g transform="rotate(-35 50 50)"><rect x="42" y="18" width="16" height="54" rx="2" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><rect x="42" y="12" width="16" height="9" rx="3" fill="#f472b6"/><rect x="42" y="20" width="16" height="4" fill="#94a3b8"/><polygon points="42,72 58,72 50,88" fill="#fed7aa" stroke="#ca8a04" stroke-width="2"/><polygon points="47,82 53,82 50,88" fill="#1e293b"/></g>`,
+            eraser: `<g transform="rotate(-20 50 50)"><rect x="22" y="34" width="56" height="32" rx="6" fill="#f43f5e" stroke="#be123c" stroke-width="3"/><rect x="48" y="34" width="30" height="32" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><line x1="48" y1="34" x2="48" y2="66" stroke="#ffffff" stroke-width="3"/></g>`,
+            ruler: `<g transform="rotate(-30 50 50)"><rect x="14" y="36" width="72" height="28" rx="4" fill="#fde047" stroke="#eab308" stroke-width="3"/><line x1="24" y1="36" x2="24" y2="46" stroke="#854d0e" stroke-width="2.5"/><line x1="34" y1="36" x2="34" y2="43" stroke="#854d0e" stroke-width="2"/><line x1="44" y1="36" x2="44" y2="46" stroke="#854d0e" stroke-width="2.5"/><line x1="54" y1="36" x2="54" y2="43" stroke="#854d0e" stroke-width="2"/><line x1="64" y1="36" x2="64" y2="46" stroke="#854d0e" stroke-width="2.5"/><line x1="74" y1="36" x2="74" y2="43" stroke="#854d0e" stroke-width="2"/></g>`,
+            bag: `<g><path d="M38 26 C38 14, 62 14, 62 26" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><rect x="22" y="26" width="56" height="60" rx="14" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/><rect x="30" y="52" width="40" height="26" rx="8" fill="#fca5a5" stroke="#b91c1c" stroke-width="2.5"/><line x1="22" y1="44" x2="78" y2="44" stroke="#991b1b" stroke-width="3"/><circle cx="50" cy="44" r="4" fill="#facc15"/></g>`,
+            desk: `<g><rect x="14" y="32" width="72" height="10" rx="3" fill="#d97706" stroke="#92400e" stroke-width="2.5"/><rect x="20" y="42" width="60" height="16" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/><rect x="20" y="58" width="8" height="28" fill="#78350f"/><rect x="72" y="58" width="8" height="28" fill="#78350f"/><circle cx="50" cy="50" r="3" fill="#fef3c7"/></g>`,
+            chair: `<g><rect x="30" y="18" width="40" height="22" rx="4" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/><rect x="34" y="40" width="5" height="14" fill="#475569"/><rect x="61" y="40" width="5" height="14" fill="#475569"/><rect x="26" y="54" width="48" height="8" rx="3" fill="#0284c7" stroke="#0369a1" stroke-width="2.5"/><rect x="30" y="62" width="6" height="24" fill="#475569"/><rect x="64" y="62" width="6" height="24" fill="#475569"/></g>`,
+            whiteboard: `<g><rect x="12" y="20" width="76" height="52" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="4"/><rect x="26" y="72" width="48" height="5" rx="2" fill="#94a3b8"/><line x1="24" y1="36" x2="54" y2="36" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/><line x1="24" y1="48" x2="72" y2="48" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><rect x="34" y="68" width="12" height="4" fill="#1e293b"/></g>`,
+            clock: `<g><circle cx="50" cy="50" r="36" fill="#ffffff" stroke="#ef4444" stroke-width="5"/><circle cx="50" cy="50" r="3" fill="#1e293b"/><line x1="50" y1="50" x2="50" y2="28" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><line x1="50" y1="50" x2="66" y2="50" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="20" r="2" fill="#64748b"/><circle cx="80" cy="50" r="2" fill="#64748b"/><circle cx="50" cy="80" r="2" fill="#64748b"/><circle cx="20" cy="50" r="2" fill="#64748b"/></g>`,
+            globe: `<g><circle cx="50" cy="44" r="26" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/><path d="M36 32 Q46 28 52 38 Q58 46 46 54 Q34 48 36 32 Z" fill="#22c55e"/><path d="M58 28 Q68 34 64 48 Q56 44 58 28 Z" fill="#22c55e"/><path d="M24 22 A34 34 0 0 0 74 68" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="73" x2="50" y2="84" stroke="#92400e" stroke-width="5"/><rect x="32" y="83" width="36" height="7" rx="3" fill="#78350f"/></g>`,
+            crayon: `<g transform="rotate(-25 50 50)"><rect x="41" y="28" width="18" height="54" rx="2" fill="#f97316" stroke="#c2410c" stroke-width="2.5"/><polygon points="41,28 59,28 53,14 47,14" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><rect x="41" y="38" width="18" height="8" fill="#1e293b"/><rect x="41" y="64" width="18" height="8" fill="#1e293b"/></g>`,
+            marker: `<g transform="rotate(-30 50 50)"><rect x="40" y="30" width="20" height="52" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="2.5"/><rect x="40" y="54" width="20" height="16" fill="#8b5cf6"/><rect x="43" y="18" width="14" height="12" rx="2" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2"/><polygon points="46,18 54,18 52,11 48,11" fill="#6d28d9"/></g>`,
+            scissors: `<g><circle cx="34" cy="72" r="11" fill="none" stroke="#ef4444" stroke-width="5"/><circle cx="66" cy="72" r="11" fill="none" stroke="#ef4444" stroke-width="5"/><line x1="39" y1="62" x2="64" y2="20" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><line x1="61" y1="62" x2="36" y2="20" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="44" r="3" fill="#475569"/></g>`,
+            sharpener: `<g><rect x="26" y="28" width="48" height="44" rx="8" fill="#10b981" stroke="#047857" stroke-width="3"/><circle cx="50" cy="50" r="11" fill="#1e293b"/><rect x="34" y="34" width="32" height="6" rx="2" fill="#a7f3d0"/></g>`,
+            glue: `<g><rect x="34" y="36" width="32" height="48" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/><rect x="34" y="48" width="32" height="22" fill="#3b82f6"/><polygon points="42,36 58,36 53,16 47,16" fill="#f97316" stroke="#c2410c" stroke-width="2"/></g>`,
+            stapler: `<g><rect x="18" y="64" width="64" height="12" rx="4" fill="#334155"/><path d="M22 64 L78 44 L82 54 L24 68 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/><rect x="20" y="54" width="14" height="10" rx="2" fill="#94a3b8"/></g>`,
+            notebook: `<g><rect x="26" y="16" width="52" height="68" rx="5" fill="#eab308" stroke="#a16207" stroke-width="3"/><rect x="36" y="28" width="32" height="16" rx="3" fill="#ffffff"/><circle cx="24" cy="26" r="3" fill="#475569"/><circle cx="24" cy="38" r="3" fill="#475569"/><circle cx="24" cy="50" r="3" fill="#475569"/><circle cx="24" cy="62" r="3" fill="#475569"/><circle cx="24" cy="74" r="3" fill="#475569"/></g>`,
+            pen: `<g transform="rotate(-35 50 50)"><rect x="44" y="20" width="12" height="54" rx="4" fill="#2563eb" stroke="#1e40af" stroke-width="2"/><polygon points="44,74 56,74 50,88" fill="#cbd5e1"/><rect x="56" y="26" width="4" height="22" rx="2" fill="#94a3b8"/></g>`,
+            pencil_case: `<g transform="rotate(-12 50 50)"><rect x="16" y="34" width="68" height="32" rx="12" fill="#a855f7" stroke="#6b21a8" stroke-width="3"/><line x1="18" y1="45" x2="82" y2="45" stroke="#facc15" stroke-width="3" stroke-dasharray="4 3"/><circle cx="76" cy="45" r="4" fill="#facc15"/></g>`,
+            flag: `<g><rect x="24" y="14" width="5" height="74" rx="2" fill="#78350f"/><rect x="29" y="18" width="52" height="18" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5"/><rect x="29" y="36" width="52" height="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/></g>`,
+            map: `<g><polygon points="16,24 38,18 62,24 84,18 84,76 62,82 38,76 16,82" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><path d="M24 38 Q36 30 44 44 Q34 56 24 38 Z" fill="#22c55e"/><path d="M54 42 Q70 36 74 54 Q60 64 54 42 Z" fill="#22c55e"/><line x1="38" y1="18" x2="38" y2="76" stroke="#eab308" stroke-width="2"/><line x1="62" y1="24" x2="62" y2="82" stroke="#eab308" stroke-width="2"/></g>`,
+            dustbin: `<g><polygon points="28,32 72,32 66,84 34,84" fill="#22c55e" stroke="#15803d" stroke-width="3"/><rect x="24" y="24" width="52" height="8" rx="3" fill="#16a34a" stroke="#15803d" stroke-width="2.5"/><line x1="42" y1="42" x2="44" y2="74" stroke="#86efac" stroke-width="3" stroke-linecap="round"/><line x1="58" y1="42" x2="56" y2="74" stroke="#86efac" stroke-width="3" stroke-linecap="round"/></g>`,
+            calendar: `<g><rect x="20" y="22" width="60" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/><path d="M20 28 C20 24, 24 22, 28 22 L72 22 C76 22, 80 24, 80 28 L80 38 L20 38 Z" fill="#ef4444"/><rect x="32" y="16" width="6" height="12" rx="2" fill="#334155"/><rect x="62" y="16" width="6" height="12" rx="2" fill="#334155"/><text x="50" y="68" font-family="Fredoka, sans-serif" font-size="24" font-weight="bold" fill="#1e293b" text-anchor="middle">17</text></g>`,
+            lunchbox: `<g><rect x="20" y="34" width="60" height="42" rx="10" fill="#fb923c" stroke="#c2410c" stroke-width="3"/><line x1="20" y1="50" x2="80" y2="50" stroke="#c2410c" stroke-width="3"/><rect x="42" y="45" width="16" height="10" rx="3" fill="#fef08a" stroke="#c2410c" stroke-width="2"/><path d="M38 34 C38 24, 62 24, 62 34" fill="none" stroke="#c2410c" stroke-width="4"/></g>`,
+            bottle: `<g><rect x="36" y="30" width="28" height="54" rx="8" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><rect x="41" y="18" width="18" height="12" rx="3" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><rect x="36" y="48" width="28" height="16" fill="#bae6fd"/></g>`
+        };
+
+        // Fungsi merender 1, 2, atau 3 benda secara rapi dalam 1 SVG
+        function renderItemIllustration(itemKey, count) {
+            const inner = ITEM_SVGS[itemKey] || ITEM_SVGS.book;
+            if (count === 1) {
+                return `<svg viewBox="0 0 100 100" class="w-24 h-24">${inner}</svg>`;
+            } else if (count === 2) {
+                return `
+                <svg viewBox="0 0 150 95" class="w-full h-24">
+                    <g transform="translate(2, 5) scale(0.78)">${inner}</g>
+                    <g transform="translate(70, 5) scale(0.78)">${inner}</g>
+                </svg>`;
+            } else {
+                return `
+                <svg viewBox="0 0 170 105" class="w-full h-24">
+                    <g transform="translate(8, 0) scale(0.65)">${inner}</g>
+                    <g transform="translate(92, 0) scale(0.65)">${inner}</g>
+                    <g transform="translate(50, 36) scale(0.65)">${inner}</g>
+                </svg>`;
+            }
+        }
+
+        /* =========================================================================
+           3. BANK SOAL 50 PERTANYAAN UNIK (25 TUNGGAL + 25 JAMAK SESUAI SPESIFIKASI)
+           ========================================================================= */
+        const VOCAB_MEANINGS = {
+            'book': 'buku',
+            'books': 'buku-buku',
+            'pencil': 'pensil',
+            'pencils': 'pensil-pensil',
+            'eraser': 'penghapus',
+            'erasers': 'penghapus-penghapus',
+            'ruler': 'penggaris',
+            'rulers': 'penggaris-penggaris',
+            'bag': 'tas sekolah',
+            'bags': 'tas-tas sekolah',
+            'desk': 'meja belajar',
+            'desks': 'meja-meja belajar',
+            'chair': 'kursi',
+            'chairs': 'kursi-kursi',
+            'whiteboard': 'papan tulis putih',
+            'clock': 'jam dinding',
+            'clocks': 'jam-jam dinding',
+            'globe': 'bola dunia',
+            'pen': 'pulpen',
+            'pens': 'pulpen-pulpen',
+            'sharpener': 'rautan pensil',
+            'sharpeners': 'rautan-rautan pensil',
+            'crayon': 'krayon',
+            'crayons': 'krayon-krayon',
+            'notebook': 'buku catatan',
+            'notebooks': 'buku-buku catatan',
+            'scissors': 'gunting',
+            'glue': 'lem kertas',
+            'stapler': 'stepler',
+            'map': 'peta',
+            'flag': 'bendera',
+            'board marker': 'spidol papan tulis',
+            'marker': 'spidol papan tulis',
+            'markers': 'spidol-spidol',
+            'pencil case': 'tempat pensil',
+            'pencil cases': 'tempat-tempat pensil',
+            'lunch box': 'kotak bekal',
+            'water bottle': 'botol minum',
+            'water bottles': 'botol-botol minum',
+            'calendar': 'kalender',
+            'trash bin': 'tempat sampah'
+        };
+
+        const QUESTION_BANK = [
+            // --- 25 SOAL TUNGGAL (This is a / an ... & pengecualian scissors) ---
+            { id: 1, type: 'singular', article: 'a', item: 'book', count: 1, correct: 'book', meaning: 'buku', options: ['book', 'pencil', 'bag', 'chair'] },
+            { id: 2, type: 'singular', article: 'a', item: 'pencil', count: 1, correct: 'pencil', meaning: 'pensil', options: ['pencil', 'eraser', 'ruler', 'clock'] },
+            { id: 3, type: 'singular', article: 'an', item: 'eraser', count: 1, correct: 'eraser', meaning: 'penghapus', options: ['eraser', 'book', 'desk', 'globe'] },
+            { id: 4, type: 'singular', article: 'a', item: 'ruler', count: 1, correct: 'ruler', meaning: 'penggaris', options: ['ruler', 'crayon', 'pen', 'flag'] },
+            { id: 5, type: 'singular', article: 'a', item: 'bag', count: 1, correct: 'bag', meaning: 'tas sekolah', options: ['bag', 'desk', 'map', 'stapler'] },
+            { id: 6, type: 'singular', article: 'a', item: 'desk', count: 1, correct: 'desk', meaning: 'meja belajar', options: ['desk', 'chair', 'clock', 'glue'] },
+            { id: 7, type: 'singular', article: 'a', item: 'chair', count: 1, correct: 'chair', meaning: 'kursi', options: ['chair', 'whiteboard', 'book', 'glue'] },
+            { id: 8, type: 'singular', article: 'a', item: 'whiteboard', count: 1, correct: 'whiteboard', meaning: 'papan tulis putih', options: ['whiteboard', 'pencil case', 'calendar', 'map'] },
+            { id: 9, type: 'singular', article: 'a', item: 'clock', count: 1, correct: 'clock', meaning: 'jam dinding', options: ['clock', 'globe', 'map', 'stapler'] },
+            { id: 10, type: 'singular', article: 'a', item: 'globe', count: 1, correct: 'globe', meaning: 'bola dunia', options: ['globe', 'clock', 'trash bin', 'bag'] },
+            { id: 11, type: 'singular', article: 'a', item: 'pen', count: 1, correct: 'pen', meaning: 'pulpen', options: ['pen', 'crayon', 'pencil', 'ruler'] },
+            { id: 12, type: 'singular', article: 'a', item: 'sharpener', count: 1, correct: 'sharpener', meaning: 'rautan pensil', options: ['sharpener', 'eraser', 'glue', 'notebook'] },
+            { id: 13, type: 'singular', article: 'a', item: 'crayon', count: 1, correct: 'crayon', meaning: 'krayon', options: ['crayon', 'board marker', 'pen', 'book'] },
+            { id: 14, type: 'singular', article: 'a', item: 'notebook', count: 1, correct: 'notebook', meaning: 'buku catatan', options: ['notebook', 'pencil case', 'bag', 'calendar'] },
+            { id: 15, type: 'plural', article: '', item: 'scissors', count: 1, correct: 'scissors', meaning: 'gunting', options: ['scissors', 'ruler', 'stapler', 'pen'] },
+            { id: 16, type: 'singular', article: 'a', item: 'glue', count: 1, correct: 'glue', meaning: 'lem kertas', options: ['glue', 'sharpener', 'water bottle', 'crayon'] },
+            { id: 17, type: 'singular', article: 'a', item: 'stapler', count: 1, correct: 'stapler', meaning: 'stepler', options: ['stapler', 'eraser', 'lunch box', 'clock'] },
+            { id: 18, type: 'singular', article: 'a', item: 'map', count: 1, correct: 'map', meaning: 'peta', options: ['map', 'flag', 'whiteboard', 'calendar'] },
+            { id: 19, type: 'singular', article: 'a', item: 'flag', count: 1, correct: 'flag', meaning: 'bendera', options: ['flag', 'map', 'ruler', 'desk'] },
+            { id: 20, type: 'singular', article: 'a', item: 'marker', count: 1, correct: 'board marker', meaning: 'spidol papan tulis', options: ['board marker', 'pencil', 'crayon', 'glue'] },
+            { id: 21, type: 'singular', article: 'a', item: 'pencil_case', count: 1, correct: 'pencil case', meaning: 'tempat pensil', options: ['pencil case', 'lunch box', 'bag', 'notebook'] },
+            { id: 22, type: 'singular', article: 'a', item: 'lunchbox', count: 1, correct: 'lunch box', meaning: 'kotak bekal', options: ['lunch box', 'water bottle', 'pencil case', 'trash bin'] },
+            { id: 23, type: 'singular', article: 'a', item: 'bottle', count: 1, correct: 'water bottle', meaning: 'botol minum', options: ['water bottle', 'glue', 'lunch box', 'stapler'] },
+            { id: 24, type: 'singular', article: 'a', item: 'calendar', count: 1, correct: 'calendar', meaning: 'kalender', options: ['calendar', 'clock', 'book', 'flag'] },
+            { id: 25, type: 'singular', article: 'a', item: 'dustbin', count: 1, correct: 'trash bin', meaning: 'tempat sampah', options: ['trash bin', 'bag', 'desk', 'chair'] },
+
+            // --- 25 SOAL JAMAK (These are ... variasi 2 atau 3 benda) ---
+            { id: 26, type: 'plural', article: '', item: 'book', count: 2, correct: 'books', meaning: 'buku-buku', options: ['books', 'book', 'pencils', 'bags'] },
+            { id: 27, type: 'plural', article: '', item: 'pencil', count: 3, correct: 'pencils', meaning: 'pensil-pensil', options: ['pencils', 'pencil', 'rulers', 'erasers'] },
+            { id: 28, type: 'plural', article: '', item: 'eraser', count: 2, correct: 'erasers', meaning: 'penghapus-penghapus', options: ['erasers', 'eraser', 'books', 'clocks'] },
+            { id: 29, type: 'plural', article: '', item: 'ruler', count: 2, correct: 'rulers', meaning: 'penggaris-penggaris', options: ['rulers', 'ruler', 'crayons', 'pens'] },
+            { id: 30, type: 'plural', article: '', item: 'bag', count: 2, correct: 'bags', meaning: 'tas-tas sekolah', options: ['bags', 'bag', 'desks', 'chairs'] },
+            { id: 31, type: 'plural', article: '', item: 'desk', count: 2, correct: 'desks', meaning: 'meja-meja belajar', options: ['desks', 'desk', 'chairs', 'books'] },
+            { id: 32, type: 'plural', article: '', item: 'chair', count: 3, correct: 'chairs', meaning: 'kursi-kursi', options: ['chairs', 'chair', 'desks', 'bags'] },
+            { id: 33, type: 'plural', article: '', item: 'clock', count: 2, correct: 'clocks', meaning: 'jam-jam dinding', options: ['clocks', 'clock', 'markers', 'pencils'] },
+            { id: 34, type: 'plural', article: '', item: 'pen', count: 3, correct: 'pens', meaning: 'pulpen-pulpen', options: ['pens', 'pen', 'markers', 'rulers'] },
+            { id: 35, type: 'plural', article: '', item: 'sharpener', count: 2, correct: 'sharpeners', meaning: 'rautan-rautan pensil', options: ['sharpeners', 'sharpener', 'erasers', 'crayons'] },
+            { id: 36, type: 'plural', article: '', item: 'crayon', count: 3, correct: 'crayons', meaning: 'krayon-krayon', options: ['crayons', 'crayon', 'pencils', 'markers'] },
+            { id: 37, type: 'plural', article: '', item: 'notebook', count: 2, correct: 'notebooks', meaning: 'buku-buku catatan', options: ['notebooks', 'notebook', 'books', 'bags'] },
+            { id: 38, type: 'plural', article: '', item: 'scissors', count: 2, correct: 'scissors', meaning: 'gunting-gunting', options: ['scissors', 'rulers', 'pens', 'sharpeners'] },
+            { id: 39, type: 'plural', article: '', item: 'marker', count: 3, correct: 'markers', meaning: 'spidol-spidol', options: ['markers', 'marker', 'crayons', 'pens'] },
+            { id: 40, type: 'plural', article: '', item: 'pencil_case', count: 2, correct: 'pencil cases', meaning: 'tempat-tempat pensil', options: ['pencil cases', 'pencil case', 'bags', 'notebooks'] },
+            { id: 41, type: 'plural', article: '', item: 'bottle', count: 2, correct: 'water bottles', meaning: 'botol-botol minum', options: ['water bottles', 'water bottle', 'markers', 'clocks'] },
+            { id: 42, type: 'plural', article: '', item: 'ruler', count: 3, correct: 'rulers', meaning: 'penggaris-penggaris', options: ['rulers', 'ruler', 'pencils', 'erasers'] },
+            { id: 43, type: 'plural', article: '', item: 'book', count: 3, correct: 'books', meaning: 'buku-buku', options: ['books', 'book', 'notebooks', 'chairs'] },
+            { id: 44, type: 'plural', article: '', item: 'pencil', count: 2, correct: 'pencils', meaning: 'pensil-pensil', options: ['pencils', 'pencil', 'pens', 'crayons'] },
+            { id: 45, type: 'plural', article: '', item: 'eraser', count: 3, correct: 'erasers', meaning: 'penghapus-penghapus', options: ['erasers', 'eraser', 'sharpeners', 'bags'] },
+            { id: 46, type: 'plural', article: '', item: 'crayon', count: 2, correct: 'crayons', meaning: 'krayon-krayon', options: ['crayons', 'crayon', 'markers', 'rulers'] },
+            { id: 47, type: 'plural', article: '', item: 'bag', count: 3, correct: 'bags', meaning: 'tas-tas sekolah', options: ['bags', 'bag', 'desks', 'books'] },
+            { id: 48, type: 'plural', article: '', item: 'chair', count: 2, correct: 'chairs', meaning: 'kursi-kursi', options: ['chairs', 'chair', 'desks', 'clocks'] },
+            { id: 49, type: 'plural', article: '', item: 'pen', count: 2, correct: 'pens', meaning: 'pulpen-pulpen', options: ['pens', 'pen', 'pencils', 'markers'] },
+            { id: 50, type: 'plural', article: '', item: 'notebook', count: 3, correct: 'notebooks', meaning: 'buku-buku catatan', options: ['notebooks', 'notebook', 'books', 'pencil cases'] }
+        ];
+
+        // Kamus arti kosakata pilihan jawaban (tanpa keterangan "/ jamak")
+        const WORD_MEANINGS = {
+            'book': 'buku',
+            'books': 'buku-buku',
+            'pencil': 'pensil',
+            'pencils': 'pensil-pensil',
+            'eraser': 'penghapus',
+            'erasers': 'penghapus-penghapus',
+            'ruler': 'penggaris',
+            'rulers': 'penggaris-penggaris',
+            'bag': 'tas sekolah',
+            'bags': 'tas-tas sekolah',
+            'desk': 'meja belajar',
+            'desks': 'meja-meja belajar',
+            'chair': 'kursi',
+            'chairs': 'kursi-kursi',
+            'whiteboard': 'papan tulis putih',
+            'clock': 'jam dinding',
+            'clocks': 'jam-jam dinding',
+            'globe': 'bola dunia',
+            'pen': 'pulpen',
+            'pens': 'pulpen-pulpen',
+            'sharpener': 'rautan pensil',
+            'sharpeners': 'rautan-rautan pensil',
+            'crayon': 'krayon',
+            'crayons': 'krayon-krayon',
+            'notebook': 'buku catatan',
+            'notebooks': 'buku-buku catatan',
+            'scissors': 'gunting',
+            'glue': 'lem kertas',
+            'stapler': 'stepler',
+            'map': 'peta',
+            'flag': 'bendera',
+            'board marker': 'spidol papan tulis',
+            'marker': 'spidol',
+            'markers': 'spidol-spidol',
+            'pencil case': 'tempat pensil',
+            'pencil cases': 'tempat-tempat pensil',
+            'lunch box': 'kotak bekal',
+            'water bottle': 'botol minum',
+            'water bottles': 'botol-botol minum',
+            'calendar': 'kalender',
+            'trash bin': 'tempat sampah'
+        };
+
+        /* =========================================================================
+           4. VARIABEL STATE PERMAINAN
+           ========================================================================= */
+        let sessionQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let lives = 3;
+        let isAnswered = false;
+        let isMuted = false;
+        let currentCharacter = CHARACTERS[0];
+
+        const TOTAL_QUESTIONS_PER_SESSION = 10;
+
+        /* =========================================================================
+           5. SISTEM AUDIO (WEB SPEECH API & WEB AUDIO API SYNTHESIZER)
+           ========================================================================= */
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('mute-icon');
+            if (isMuted) {
+                icon.textContent = '🔇';
+                window.speechSynthesis.cancel();
+            } else {
+                icon.textContent = '🔊';
+            }
+        }
+
+        // Efek suara klik, benar, salah, dan fanfare kemenangan
+        function playSoundEffect(type) {
+            if (isMuted) return;
+            try {
+                initAudioContext();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    osc.frequency.setValueAtTime(783.99, now + 0.18);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+                } else if (type === 'wrong') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(250, now);
+                    osc.frequency.linearRampToValueAtTime(185, now + 0.25);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'fanfare') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.12);
+                    osc.frequency.setValueAtTime(783.99, now + 0.24);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.36);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+                    osc.start(now);
+                    osc.stop(now + 0.75);
+                }
+            } catch (e) {
+                console.warn('AudioContext tidak didukung:', e);
+            }
+        }
+
+        // Membacakan teks bahasa Inggris menggunakan Web Speech API
+        function speakEnglish(text) {
+            if (isMuted || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85;
+            utterance.pitch = 1.1;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakCurrentPrompt() {
+            const q = sessionQuestions[currentIndex];
+            if (!q) return;
+            if (isAnswered) {
+                const fullSentence = q.type === 'singular'
+                    ? `Great! This is ${q.article} ${q.correct}!`
+                    : `Great! These are ${q.correct}!`;
+                speakEnglish(fullSentence);
+            } else {
+                const promptSpeech = q.type === 'singular'
+                    ? `This is ${q.article}...`
+                    : `These are...`;
+                speakEnglish(promptSpeech);
+            }
+        }
+
+        /* =========================================================================
+           6. FUNGSI PENGACAK (FISHER-YATES SHUFFLE) & ALUR PERMAINAN
+           ========================================================================= */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            CHARACTERS.forEach(char => {
+                const el = document.getElementById(`preview-${char.id}`);
+                if (el) el.innerHTML = char.svg;
+            });
+        });
+
+        function startGame() {
+            initAudioContext();
+            playSoundEffect('click');
+            stopConfetti();
+
+            const shuffledBank = shuffleArray(QUESTION_BANK);
+            sessionQuestions = shuffledBank.slice(0, TOTAL_QUESTIONS_PER_SESSION);
+
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+            lives = 3;
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            updateHUD();
+            loadQuestion();
+        }
+
+        function goHome() {
+            playSoundEffect('click');
+            stopConfetti();
+            window.speechSynthesis.cancel();
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+        }
+
+        function updateHUD() {
+            document.getElementById('current-q-num').textContent = currentIndex + 1;
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / TOTAL_QUESTIONS_PER_SESSION) * 100}%`;
+
+            const heartsContainer = document.getElementById('hearts-container');
+            let heartsHTML = '';
+            for (let i = 0; i < 3; i++) {
+                heartsHTML += i < lives
+                    ? `<span>❤️</span>`
+                    : `<span class="opacity-30 grayscale">🖤</span>`;
+            }
+            heartsContainer.innerHTML = heartsHTML;
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            const q = sessionQuestions[currentIndex];
+
+            // Karakter bergantian setiap soal
+            currentCharacter = CHARACTERS[currentIndex % CHARACTERS.length];
+            document.getElementById('character-container').innerHTML = currentCharacter.svg;
+            document.getElementById('character-name').textContent = currentCharacter.name;
+
+            // Update Balon Dialog & Badge Tata Bahasa
+            const badge = document.getElementById('grammar-badge');
+            const promptEl = document.getElementById('question-prompt');
+            const promptMeaningEl = document.getElementById('prompt-meaning');
+            const countBadge = document.getElementById('item-count-badge');
+
+            if (q.type === 'singular') {
+                badge.textContent = 'Tunggal • 1 Benda';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 truncate';
+                promptEl.innerHTML = `"This is ${q.article} <span id="blank-slot" class="text-sky-600 underline decoration-wavy decoration-amber-400">...</span>"`;
+                promptMeaningEl.textContent = '(Ini adalah sebuah ...)';
+                countBadge.textContent = '1 Benda';
+            } else {
+                badge.textContent = (q.item === 'scissors' && q.count === 1) ? 'Jamak • Sepasang' : `Jamak • ${q.count} Benda`;
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 truncate';
+                promptEl.innerHTML = `"These are <span id="blank-slot" class="text-purple-600 underline decoration-wavy decoration-amber-400">...</span>"`;
+                promptMeaningEl.textContent = '(Ini adalah beberapa ...)';
+                countBadge.textContent = (q.item === 'scissors' && q.count === 1) ? 'Sepasang' : `${q.count} Benda`;
+            }
+
+            // Render Ilustrasi SVG Benda
+            const itemContainer = document.getElementById('item-svg-container');
+            itemContainer.classList.remove('animate-pop');
+            void itemContainer.offsetWidth;
+            itemContainer.classList.add('animate-pop');
+            itemContainer.innerHTML = renderItemIllustration(q.item, q.count);
+
+            // Render 4 Tombol Pilihan Ganda Besar (Minimal Tinggi 56px, Ramah Jempol)
+            const shuffledOptions = shuffleArray(q.options);
+            const optionsGrid = document.getElementById('options-grid');
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            
+            optionsGrid.innerHTML = shuffledOptions.map((opt, idx) => `
+                <button 
+                    onclick="handleAnswer(this, '${opt.replace(/'/g, "\\'")}')"
+                    data-word="${opt}"
+                    class="option-btn btn-3d w-full min-h-[56px] bg-white hover:bg-sky-50 text-slate-900 border-2 border-slate-300 hover:border-sky-400 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 font-display font-bold text-base flex items-center justify-center shrink-0">
+                            ${optionLabels[idx]}
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                            <span class="word-label font-display font-bold text-lg leading-tight tracking-wide truncate">${opt}</span>
+                            <span class="meaning-label hidden text-xs font-bold leading-tight mt-0.5 truncate"></span>
+                        </div>
+                    </div>
+                    <span class="status-icon text-xl shrink-0"></span>
+                </button>
+            `).join('');
+
+            document.getElementById('feedback-bar').classList.add('hidden');
+            setTimeout(() => speakCurrentPrompt(), 280);
+        }
+
+        function handleAnswer(btnElement, selectedOption) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = sessionQuestions[currentIndex];
+            const isCorrect = selectedOption === q.correct;
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-sky-50', 'hover:border-sky-400', 'cursor-pointer');
+            });
+
+            const blankSlot = document.getElementById('blank-slot');
+            if (blankSlot) {
+                blankSlot.textContent = q.correct;
+                blankSlot.classList.remove('underline', 'decoration-wavy');
+                blankSlot.classList.add('text-emerald-600');
+            }
+
+            // Perbarui arti kalimat lengkap pada balon dialog
+            const promptMeaningEl = document.getElementById('prompt-meaning');
+            if (promptMeaningEl) {
+                promptMeaningEl.textContent = q.type === 'singular'
+                    ? `(Ini adalah sebuah ${q.meaning})`
+                    : `(Ini adalah ${q.meaning})`;
+            }
+
+            // Tampilkan arti bahasa Indonesia pada tombol yang dipilih
+            const selectedMeaning = WORD_MEANINGS[selectedOption] || selectedOption;
+            const selectedMeaningEl = btnElement.querySelector('.meaning-label');
+            if (selectedMeaningEl) {
+                selectedMeaningEl.textContent = `Arti: ${selectedMeaning}`;
+                selectedMeaningEl.classList.remove('hidden');
+            }
+
+            const feedbackBar = document.getElementById('feedback-bar');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+
+            const fullSentence = q.type === 'singular'
+                ? `This is ${q.article} ${q.correct}.`
+                : `These are ${q.correct}.`;
+
+            const fullMeaning = q.type === 'singular'
+                ? `Ini adalah sebuah ${q.meaning}`
+                : `Ini adalah ${q.meaning}`;
+
+            if (isCorrect) {
+                score += 10;
+                correctCount++;
+                playSoundEffect('correct');
+
+                btnElement.classList.remove('bg-white', 'border-slate-300', 'text-slate-900');
+                btnElement.classList.add('bg-emerald-500', 'border-emerald-700', 'text-white', 'animate-correct');
+                btnElement.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-white text-emerald-600 font-display font-bold text-base flex items-center justify-center shrink-0';
+                if (selectedMeaningEl) selectedMeaningEl.classList.add('text-emerald-100');
+                btnElement.querySelector('.status-icon').textContent = '✅';
+
+                feedbackBar.className = 'mt-2.5 p-2.5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 flex items-center justify-between gap-2 animate-pop shrink-0';
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = 'Hebat! Jawaban Benar!';
+                feedbackDesc.innerHTML = `<strong>${fullSentence}</strong> (${fullMeaning})`;
+
+                setTimeout(() => speakEnglish(`Great! ${fullSentence}`), 300);
+            } else {
+                lives = Math.max(0, lives - 1);
+                playSoundEffect('wrong');
+
+                btnElement.classList.remove('bg-white', 'border-slate-300', 'text-slate-900');
+                btnElement.classList.add('bg-rose-500', 'border-rose-700', 'text-white', 'animate-shake');
+                btnElement.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-white text-rose-600 font-display font-bold text-base flex items-center justify-center shrink-0';
+                if (selectedMeaningEl) selectedMeaningEl.classList.add('text-rose-100');
+                btnElement.querySelector('.status-icon').textContent = '❌';
+
+                allButtons.forEach(btn => {
+                    const textVal = btn.getAttribute('data-word');
+                    if (textVal === q.correct) {
+                        btn.classList.remove('bg-white', 'border-slate-300');
+                        btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+                        btn.querySelector('.status-icon').textContent = '✅';
+                        const correctMeaningEl = btn.querySelector('.meaning-label');
+                        if (correctMeaningEl) {
+                            correctMeaningEl.textContent = `Arti: ${q.meaning}`;
+                            correctMeaningEl.classList.remove('hidden');
+                            correctMeaningEl.classList.add('text-emerald-700');
+                        }
+                    }
+                });
+
+                feedbackBar.className = 'mt-2.5 p-2.5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-950 flex items-center justify-between gap-2 animate-pop shrink-0';
+                feedbackIcon.textContent = '💡';
+                feedbackTitle.textContent = 'Hampir Tepat!';
+                feedbackDesc.innerHTML = `Yang benar: <strong>${fullSentence}</strong> (${fullMeaning})`;
+
+                setTimeout(() => speakEnglish(fullSentence), 300);
+            }
+
+            updateHUD();
+            feedbackBar.classList.remove('hidden');
+
+            const btnNext = document.getElementById('btn-next');
+            if (lives === 0 || currentIndex === TOTAL_QUESTIONS_PER_SESSION - 1) {
+                btnNext.textContent = 'Hasil 🏆';
+            } else {
+                btnNext.textContent = 'Lanjut ➔';
+            }
+        }
+
+        function nextQuestion() {
+            playSoundEffect('click');
+            if (lives === 0 || currentIndex >= TOTAL_QUESTIONS_PER_SESSION - 1) {
+                showResultScreen();
+            } else {
+                currentIndex++;
+                updateHUD();
+                loadQuestion();
+            }
+        }
+
+        function showResultScreen() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-correct').textContent = `${correctCount}/${TOTAL_QUESTIONS_PER_SESSION}`;
+
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+            const starsContainer = document.getElementById('stars-container');
+
+            let starCount = 1;
+            if (correctCount >= 8) {
+                starCount = 3;
+                resultTitle.textContent = 'Luar Biasa! Bintang Kelas!';
+                resultSubtitle.textContent = 'Kamu sangat pintar mengenal kosakata benda di sekolah!';
+                startConfetti();
+                playSoundEffect('fanfare');
+            } else if (correctCount >= 5) {
+                starCount = 2;
+                resultTitle.textContent = 'Bagus Sekali! Terus Berlatih!';
+                resultSubtitle.textContent = 'Sudah banyak kosakata yang kamu kuasai. Ayo coba lagi agar dapat 3 bintang!';
+                startConfetti();
+                playSoundEffect('fanfare');
+            } else {
+                starCount = 1;
+                resultTitle.textContent = 'Tetap Semangat Belajar!';
+                resultSubtitle.textContent = 'Ayo main lagi untuk berlatih membedakan "This is a" dan "These are".';
+                playSoundEffect('correct');
+            }
+
+            let starsHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                starsHTML += i <= starCount
+                    ? `<span class="animate-pop inline-block" style="animation-delay: ${i * 0.15}s">⭐</span>`
+                    : `<span class="opacity-25 grayscale inline-block">⭐</span>`;
+            }
+            starsContainer.innerHTML = starsHTML;
+        }
+
+        /* =========================================================================
+           7. ANIMASI KONFETI SEDERHANA UNTUK LAYAR AKHIR
+           ========================================================================= */
+        let confettiAnimationId = null;
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f43f5e', '#38bdf8', '#facc15', '#22c55e', '#a855f7'];
+            const pieces = Array.from({ length: 80 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 8 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 3 + 2,
+                speedX: Math.random() * 2 - 1,
+                rotation: Math.random() * 360
+            }));
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += 4;
+                    if (p.y > canvas.height) p.y = -10;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+                confettiAnimationId = requestAnimationFrame(render);
+            }
+            render();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+    </script>
+</body>
+</html>
