@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Game Pengurangan Bersusun</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & RESET (100% OFFLINE, MOBILE-FIRST 100dvh)
+       ===================================================================== */
+    :root {
+      --bg-app: #e8f0fe;
+      --bg-card: #ffffff;
+      --paper-bg: #fffdf5;
+      --grid-line: rgba(148, 163, 184, 0.24);
+      --margin-red: rgba(244, 63, 94, 0.36);
+
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: #d6e0f0;
+
+      --accent: #4f46e5;
+      --accent-dark: #3730a3;
+      --accent-soft: #eef2ff;
+
+      /* Warna Nilai Tempat: Ratusan (Ungu), Puluhan (Biru), Satuan (Hijau) */
+      --col-r: #7c3aed;
+      --col-r-bg: rgba(124, 58, 237, 0.1);
+      --col-r-border: rgba(124, 58, 237, 0.5);
+
+      --col-p: #2563eb;
+      --col-p-bg: rgba(37, 99, 235, 0.1);
+      --col-p-border: rgba(37, 99, 235, 0.5);
+
+      --col-s: #059669;
+      --col-s-bg: rgba(5, 150, 105, 0.1);
+      --col-s-border: rgba(5, 150, 105, 0.5);
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fbbf24;
+
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #34d399;
+
+      --font-ui: "Nunito", "Quicksand", "Trebuchet MS", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-math: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #f0f7ff 0%, #dbeafe 100%);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overscroll-behavior: none;
+    }
+
+    /* Shell Utama: Pas 1 layar HP (100dvh), terpusat max-width 440px */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+      position: relative;
+    }
+
+    /* =====================================================================
+       2. TOP BAR (JUDUL, 3 PILL LEVEL, 5 TITIK PROGRES, 3 HATI)
+       ===================================================================== */
+    .app-header {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 8px 10px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1;
+      box-shadow: 0 3px 0 #3730a3;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: #f8fafc;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: transform 0.08s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #cbd5e1;
+    }
+
+    /* Pemilih 3 Level berbentuk Pill */
+    .level-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #eef2ff;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+    }
+
+    .level-pill {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 4px;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .level-pill.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Baris Status Sesi: 5 Titik Progres & 3 Hati */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-text {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .progress-text strong {
+      color: var(--text-main);
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .prog-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .prog-dot.current {
+      background: #dbeafe;
+      border: 2.5px solid #2563eb;
+      color: #1d4ed8;
+      transform: scale(1.1);
+    }
+
+    .prog-dot.done {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+
+    .prog-dot.failed {
+      background: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+    }
+
+    /* Indikator 3 Kesempatan (Hati) */
+    .lives-wrap {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .heart-icon {
+      font-size: 15px;
+      line-height: 1;
+      transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .heart-icon.lost {
+      filter: grayscale(100%);
+      opacity: 0.25;
+      transform: scale(0.8);
+    }
+
+    /* =====================================================================
+       3. PAPAN SOAL BUKU KOTAK & BILAH STATUS TETAP
+       ===================================================================== */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notebook-card {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background-color: var(--paper-bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: -1px -1px;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 22px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      overflow: hidden;
+    }
+
+    .notebook-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 16px;
+      width: 2px;
+      background: var(--margin-red);
+      pointer-events: none;
+    }
+
+    .direction-pill {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .math-grid-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      max-width: 100%;
+    }
+
+    .math-row {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .math-row.cols-2 {
+      grid-template-columns: 32px 88px 88px;
+      column-gap: 6px;
+    }
+
+    .math-row.cols-3 {
+      grid-template-columns: 28px 74px 74px 74px;
+      column-gap: 5px;
+    }
+
+    .place-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 21px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .place-badge.p-2 { background: #ede9fe; color: var(--col-r); }
+    .place-badge.p-1 { background: #dbeafe; color: var(--col-p); }
+    .place-badge.p-0 { background: #d1fae5; color: var(--col-s); }
+
+    .col-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 3px 2px;
+      border-radius: 15px;
+      border: 2px solid transparent;
+      transition: opacity 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .col-group.dimmed { opacity: 0.3; }
+    .col-group.solved { opacity: 0.88; }
+    .col-group.donor-visible { opacity: 1; }
+
+    .col-group.active-p2 {
+      opacity: 1;
+      background: var(--col-r-bg);
+      border-color: var(--col-r-border);
+    }
+    .col-group.active-p1 {
+      opacity: 1;
+      background: var(--col-p-bg);
+      border-color: var(--col-p-border);
+    }
+    .col-group.active-p0 {
+      opacity: 1;
+      background: var(--col-s-bg);
+      border-color: var(--col-s-border);
+    }
+
+    .slot-b2 {
+      height: clamp(22px, 3.4vh, 28px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slot-b2.hidden { display: none; }
+
+    .slot-b1 {
+      height: clamp(26px, 4vh, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-top {
+      height: clamp(42px, 6.4vh, 54px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-bot {
+      height: clamp(38px, 5.8vh, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .op-minus {
+      font-family: var(--font-math);
+      font-size: clamp(28px, 4.8vh, 36px);
+      font-weight: 900;
+      color: #334155;
+      align-self: end;
+      padding-bottom: 5px;
+    }
+
+    .digit-btn {
+      font-family: var(--font-math);
+      border: 2px solid transparent;
+      background: transparent;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      position: relative;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .digit-top {
+      font-size: clamp(30px, 5.2vh, 40px);
+      font-weight: 900;
+      min-width: 48px;
+      height: clamp(40px, 6vh, 50px);
+      padding: 0 8px;
+    }
+
+    .digit-b1 {
+      font-size: clamp(18px, 3vh, 23px);
+      font-weight: 900;
+      min-width: 38px;
+      height: clamp(25px, 3.8vh, 31px);
+      padding: 0 6px;
+      color: #b45309;
+      background: #fef3c7;
+      border-color: #fbbf24;
+    }
+
+    .digit-b2 {
+      font-size: clamp(15px, 2.6vh, 19px);
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 8px;
+      color: #be123c;
+      background: #ffe4e6;
+      border: 1.5px solid #fda4af;
+    }
+
+    .digit-bot {
+      font-family: var(--font-math);
+      font-size: clamp(30px, 5.2vh, 40px);
+      font-weight: 900;
+      color: #1e293b;
+      line-height: 1;
+    }
+
+    .color-p2 { color: var(--col-r); }
+    .color-p1 { color: var(--col-p); }
+    .color-p0 { color: var(--col-s); }
+
+    .digit-btn.tappable {
+      cursor: pointer;
+    }
+    .digit-btn.tappable:active {
+      transform: scale(0.92);
+    }
+
+    .digit-btn.zero-hint {
+      border: 2px dashed #94a3b8;
+      background: rgba(241, 245, 249, 0.78);
+    }
+
+    .digit-btn.borrow-pulse {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e !important;
+      animation: pulseRing 1.25s infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+        transform: scale(1.07);
+      }
+    }
+
+    .slashed {
+      color: #94a3b8 !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      animation: none !important;
+      box-shadow: none !important;
+    }
+    .slashed::after {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 50%;
+      height: 3.5px;
+      border-radius: 999px;
+      background: #ef4444;
+      transform: translateY(-50%) rotate(-30deg) scaleX(0);
+      animation: slashIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes slashIn {
+      to { transform: translateY(-50%) rotate(-30deg) scaleX(1); }
+    }
+
+    .sub-line {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 999px;
+      margin: 5px 0 7px 0;
+    }
+
+    /* Kotak Jawaban */
+    .ans-box {
+      width: clamp(46px, 6.8vh, 54px);
+      height: clamp(46px, 6.8vh, 54px);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: clamp(25px, 4.4vh, 32px);
+      font-weight: 900;
+      transition: all 0.2s ease;
+    }
+
+    .ans-box.waiting {
+      background: rgba(255, 255, 255, 0.65);
+      border: 2px solid #cbd5e1;
+      color: transparent;
+    }
+
+    .ans-box.active {
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      color: var(--accent);
+      animation: ansPulse 1.4s infinite;
+    }
+
+    @keyframes ansPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.32); }
+      50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.08); }
+    }
+
+    .ans-box.locked {
+      background: var(--amber-bg);
+      border: 2.5px dashed #f59e0b;
+      color: #d97706;
+      font-size: 20px;
+    }
+
+    .ans-box.correct {
+      background: var(--success-bg);
+      border: 2.5px solid var(--success);
+      color: #065f46;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.7); }
+      75% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.34s ease-in-out;
+    }
+
+    /* Tombol Cepat Soal Berikutnya saat benar */
+    .next-pill-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: none;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #047857, 0 6px 14px rgba(5, 150, 105, 0.35);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      animation: popIn 0.26s ease;
+    }
+    .next-pill-btn.show { display: inline-flex; }
+    .next-pill-btn:active {
+      transform: translateX(-50%) translateY(2px);
+      box-shadow: 0 2px 0 #047857;
+    }
+
+    /* Lencana +10 yang meluncur */
+    .flying-badge {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      font-family: var(--font-math);
+      font-weight: 900;
+      font-size: 16px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.4);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    /* Bilah Status Ringkas (Tinggi TETAP agar layar tidak melompat) */
+    .status-bar {
+      flex-shrink: 0;
+      height: 44px;
+      border-radius: 14px;
+      border: 2px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status-bar.type-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #92400e;
+    }
+    .status-bar.type-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .status-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .status-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =====================================================================
+       4. NUMPAD KHUSUS (5 KOLOM x 2 BARIS — CHUNKY TACTILE)
+       ===================================================================== */
+    .numpad {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.06);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .num-btn {
+      height: clamp(46px, 6.6vh, 54px);
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--text-main);
+      font-family: var(--font-math);
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num-btn:hover {
+      border-color: #818cf8;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+    }
+
+    .num-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+      background: #e0e7ff;
+    }
+
+    /* =====================================================================
+       5. MODAL OVERLAY (WELCOME, HINT, JAWABAN, & HASIL LEVEL)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 81;
+    }
+
+    .modal-card {
+      position: relative;
+      z-index: 82;
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-radius: 28px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28);
+      animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-hero-icon {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    /* --- Welcome Guide List --- */
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 18px;
+      text-align: left;
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.3;
+    }
+
+    .guide-emoji {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* --- Hint Pop-up Visual Pills --- */
+    .hint-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    .big-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 28px;
+      font-weight: 900;
+      padding: 10px 22px;
+      border-radius: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .big-pill.compare {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 2.5px solid #fca5a5;
+    }
+
+    .big-pill.math {
+      background: #eef2ff;
+      color: #3730a3;
+      border: 2.5px solid #a5b4fc;
+      font-size: 30px;
+    }
+
+    .action-cue-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      border: 2.5px solid #f59e0b;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .hearts-remaining-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      color: #be123c;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    /* --- Answer Pop-up Visuals --- */
+    .answer-card {
+      font-family: var(--font-math);
+      font-size: 28px;
+      font-weight: 900;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 2.5px solid #34d399;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin: 8px 0 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .mini-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .mini-pill {
+      font-family: var(--font-math);
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+    }
+    .mini-pill.p-0 { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    .mini-pill.p-1 { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .mini-pill.p-2 { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+
+    .countdown-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .countdown-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+
+    /* --- End of Level Visuals --- */
+    .modal-stars {
+      font-size: 40px;
+      letter-spacing: 6px;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 2px solid #a5b4fc;
+      border-radius: 16px;
+      padding: 8px 20px;
+      margin: 6px 0 16px;
+    }
+    .score-pill.fail {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    /* --- Chunky Game Buttons --- */
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-game {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-family: var(--font-ui);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #3730a3;
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #3730a3;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #047857;
+    }
+    .btn-success:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #047857;
+    }
+
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #c2410c;
+    }
+    .btn-warn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #c2410c;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 1. TOP BAR: Judul, 3 Pill Level, 5 Titik Progres & 3 Hati -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">−</div>
+          <h1 class="brand-title">Game Pengurangan Bersusun</h1>
+        </div>
+        <div class="header-actions">
+          <button id="helpBtn" type="button" class="icon-btn" aria-label="Cara Main">❓</button>
+          <button id="soundToggleBtn" type="button" class="icon-btn" aria-label="Suara">
+            <span id="soundIcon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="level-pills" role="tablist" aria-label="Pilih Level">
+        <button type="button" class="level-pill active" data-level="1">Lv 1: Dasar</button>
+        <button type="button" class="level-pill" data-level="2">Lv 2: Pinjam</button>
+        <button type="button" class="level-pill" data-level="3">Lv 3: Ratusan</button>
+      </nav>
+
+      <div class="status-row">
+        <div class="progress-wrap">
+          <span id="progressText" class="progress-text">Soal <strong>1</strong>/5</span>
+          <div id="progressDots" class="progress-dots" aria-label="Progres 5 Soal"></div>
+        </div>
+        <div id="livesWrap" class="lives-wrap" aria-label="Sisa Kesempatan">
+          <span class="heart-icon">❤️</span>
+          <span class="heart-icon">❤️</span>
+          <span class="heart-icon">❤️</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. WORKSPACE: Kertas Kotak Matematika + Bilah Status Tetap -->
+    <section class="workspace">
+      <div class="notebook-card">
+        <span class="direction-pill">← Kanan ke Kiri</span>
+        <div id="problemBoard" class="math-grid-wrap" aria-live="polite"></div>
+
+        <button id="nextQuestionBtn" type="button" class="next-pill-btn">
+          <span>Benar! Lanjut ▶</span>
+        </button>
+      </div>
+
+      <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+        <span id="statusIcon" class="status-icon">👉</span>
+        <p id="statusText" class="status-text">Mulai dari kolom Satuan (S)!</p>
+      </div>
+    </section>
+
+    <!-- 3. NUMPAD KHUSUS: 5 Kolom x 2 Baris -->
+    <section class="numpad" aria-label="Tombol Angka">
+      <button type="button" class="num-btn" data-num="1">1</button>
+      <button type="button" class="num-btn" data-num="2">2</button>
+      <button type="button" class="num-btn" data-num="3">3</button>
+      <button type="button" class="num-btn" data-num="4">4</button>
+      <button type="button" class="num-btn" data-num="5">5</button>
+      <button type="button" class="num-btn" data-num="6">6</button>
+      <button type="button" class="num-btn" data-num="7">7</button>
+      <button type="button" class="num-btn" data-num="8">8</button>
+      <button type="button" class="num-btn" data-num="9">9</button>
+      <button type="button" class="num-btn" data-num="0">0</button>
+    </section>
+  </main>
+
+  <!-- MODAL 0: WELCOME POP-UP (POP-UP AWAL RAMAH ANAK SD) -->
+  <div id="welcomeModal" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card">
+      <div class="modal-hero-icon" aria-hidden="true">🧮</div>
+      <h2 id="welcomeTitle" class="modal-title">Game Pengurangan Bersusun</h2>
+      <ul class="guide-list">
+        <li class="guide-item">
+          <span class="guide-emoji">👉</span>
+          <span>Hitung dari <strong>kanan ke kiri</strong></span>
+        </li>
+        <li class="guide-item">
+          <span class="guide-emoji">✨</span>
+          <span>Angka atas kurang? <strong>Ketuk angka sebelah</strong> untuk pinjam!</span>
+        </li>
+        <li class="guide-item">
+          <span class="guide-emoji">⭐</span>
+          <span>Jawab <strong>4 benar</strong> untuk naik level!</span>
+        </li>
+      </ul>
+      <div class="modal-actions">
+        <button id="startGameBtn" type="button" class="btn-game btn-success">Ayo Main! ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: HINT POP-UP (SINGKAT, VISUAL, TO-THE-POINT) -->
+  <div id="hintModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+    <div class="modal-card">
+      <div id="hintIcon" class="modal-hero-icon" aria-hidden="true">💡</div>
+      <h2 id="hintTitle" class="modal-title">Pinjam Dulu!</h2>
+      <div id="hintVisual" class="hint-visual"></div>
+      <div id="hintHearts" class="hearts-remaining-pill">❤️❤️ tersisa</div>
+      <div class="modal-actions">
+        <button id="closeHintBtn" type="button" class="btn-game btn-warn">Coba Lagi!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: OUT OF LIVES / ANSWER POP-UP (SINGKAT + MINI PILLS + 4 DETIK) -->
+  <div id="answerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="answerTitle">
+    <div class="modal-card">
+      <div class="modal-hero-icon" aria-hidden="true">⏱️</div>
+      <h2 id="answerTitle" class="modal-title">Kesempatan Habis!</h2>
+      <div id="answerEquation" class="answer-card">42 − 17 = 25</div>
+      <div id="answerMiniPills" class="mini-pills-row"></div>
+      <div class="countdown-track" aria-label="Hitung mundur otomatis">
+        <div id="countdownFill" class="countdown-fill"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="skipAnswerBtn" type="button" class="btn-game btn-primary">Lanjut ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: END-OF-LEVEL POP-UP (SYARAT MINIMAL 4 BENAR) -->
+  <div id="levelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+    <div class="modal-card">
+      <div id="levelStars" class="modal-stars">⭐⭐⭐</div>
+      <h2 id="levelModalTitle" class="modal-title">Hebat!</h2>
+      <div id="levelScorePill" class="score-pill">5 / 5 Benar</div>
+      <div class="modal-actions">
+        <button id="nextLevelBtn" type="button" class="btn-game btn-success">Level Berikutnya ▶</button>
+        <button id="replayLevelBtn" type="button" class="btn-game btn-secondary">↻ Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * GAME PENGURANGAN BERSUSUN — SINGLE-FILE OFFLINE GAME
+     * =========================================================================
+     * Indeks Nilai Tempat:
+     *   0 = Satuan (S, Hijau)
+     *   1 = Puluhan (P, Biru)
+     *   2 = Ratusan (R, Ungu)
+     */
+
+    const QUESTIONS_PER_SESSION = 5;
+    const MAX_CHANCES = 3;
+    const MIN_PASS_SCORE = 4;
+    const ANSWER_AUTO_MS = 4000;
+
+    const PLACE_SHORT = ["S", "P", "R"];
+    const PLACE_NAMES = ["Satuan", "Puluhan", "Ratusan"];
+
+    const LEVEL_META = {
+      1: { name: "Lv 1: Dasar", digits: 2 },
+      2: { name: "Lv 2: Pinjam", digits: 2 },
+      3: { name: "Lv 3: Ratusan", digits: 3 },
+    };
+
+    const state = {
+      level: 1,
+      soundEnabled: true,
+      hasStarted: false,
+
+      sessionProblems: [],
+      currentIndex: 0,
+      questionResults: [], // "pending" | "done" | "failed"
+
+      digitsCount: 2,
+      topNumber: 0,
+      bottomNumber: 0,
+      topHistory: [],
+      bottomDigits: [],
+      answers: [],
+      activeCol: 0,
+      chancesLeft: MAX_CHANCES,
+      showBorrowPulse: false,
+      isAnimating: false,
+      isQuestionClosed: false,
+
+      timers: {
+        correctAdvance: null,
+        answerAuto: null,
+        confettiRaf: null,
+      },
+    };
+
+    // =========================================================================
+    // 1. AUDIO SINTETIS (WEB AUDIO API — 100% OFFLINE)
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.11, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = ctx.currentTime + delay;
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      } catch (e) {
+        // Abaikan jika browser membatasi audio
+      }
+    }
+
+    const sfx = {
+      correct() {
+        playTone(587.33, 0.11, "sine", 0.11, 0);
+        playTone(880.0, 0.16, "sine", 0.11, 0.08);
+      },
+      wrong() {
+        playTone(220, 0.13, "triangle", 0.09, 0);
+        playTone(175, 0.15, "triangle", 0.08, 0.08);
+      },
+      outOfLives() {
+        playTone(260, 0.13, "triangle", 0.09, 0);
+        playTone(205, 0.13, "triangle", 0.09, 0.1);
+        playTone(160, 0.22, "triangle", 0.09, 0.2);
+      },
+      borrow() {
+        playTone(440, 0.09, "sine", 0.09, 0);
+        playTone(554.37, 0.09, "sine", 0.09, 0.06);
+        playTone(659.25, 0.13, "sine", 0.1, 0.12);
+      },
+      questionWin() {
+        playTone(523.25, 0.11, "sine", 0.11, 0);
+        playTone(659.25, 0.11, "sine", 0.11, 0.08);
+        playTone(783.99, 0.2, "sine", 0.12, 0.16);
+      },
+      levelPass() {
+        playTone(523.25, 0.13, "sine", 0.12, 0);
+        playTone(659.25, 0.13, "sine", 0.12, 0.09);
+        playTone(783.99, 0.13, "sine", 0.12, 0.18);
+        playTone(1046.5, 0.34, "sine", 0.14, 0.27);
+      },
+    };
+
+    // =========================================================================
+    // 2. PEMBERSIHAN TIMER & MODAL TERPUSAT
+    // =========================================================================
+    function clearAllTimers() {
+      if (state.timers.correctAdvance) {
+        clearTimeout(state.timers.correctAdvance);
+        state.timers.correctAdvance = null;
+      }
+      if (state.timers.answerAuto) {
+        clearTimeout(state.timers.answerAuto);
+        state.timers.answerAuto = null;
+      }
+      stopConfetti();
+    }
+
+    function closeAllModals() {
+      document.getElementById("welcomeModal").classList.remove("open");
+      document.getElementById("hintModal").classList.remove("open");
+      document.getElementById("answerModal").classList.remove("open");
+      document.getElementById("levelModal").classList.remove("open");
+    }
+
+    function isAnyModalOpen() {
+      return (
+        document.getElementById("welcomeModal").classList.contains("open") ||
+        document.getElementById("hintModal").classList.contains("open") ||
+        document.getElementById("answerModal").classList.contains("open") ||
+        document.getElementById("levelModal").classList.contains("open")
+      );
+    }
+
+    // =========================================================================
+    // 3. GENERATOR 5 SOAL ACAK PROSEDURAL + FISHER-YATES SHUFFLE
+    // =========================================================================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function fisherYatesShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createSingleProblem(level, variant) {
+      if (level === 1) {
+        // Level 1: 2-digit minus 2-digit, TANPA meminjam
+        if (variant === "same-ones") {
+          const tT = randInt(3, 9);
+          const bT = randInt(1, tT - 1);
+          const ones = randInt(2, 9);
+          return { top: tT * 10 + ones, bottom: bT * 10 + ones };
+        }
+        if (variant === "zero-sub") {
+          const tT = randInt(3, 9);
+          const bT = randInt(1, tT - 1);
+          const tO = randInt(3, 9);
+          return { top: tT * 10 + tO, bottom: bT * 10 };
+        }
+        const tT = randInt(3, 9);
+        const bT = randInt(1, tT - 1);
+        const tO = randInt(3, 9);
+        const bO = randInt(1, tO - 1);
+        return { top: tT * 10 + tO, bottom: bT * 10 + bO };
+      }
+
+      if (level === 2) {
+        // Level 2: 2-digit minus 2-digit, WAJIB meminjam (termasuk satuan nol)
+        if (variant === "zero-ones") {
+          const tT = randInt(3, 9);
+          const bT = randInt(1, tT - 1);
+          const bO = randInt(2, 9);
+          return { top: tT * 10, bottom: bT * 10 + bO };
+        }
+        const tT = randInt(3, 9);
+        const bT = randInt(1, tT - 1);
+        const tO = randInt(1, 7);
+        const bO = randInt(tO + 1, 9);
+        return { top: tT * 10 + tO, bottom: bT * 10 + bO };
+      }
+
+      // Level 3: 3-digit minus 2- atau 3-digit (pinjam 1x, 2x, & pinjam melewati nol)
+      if (variant === "borrow-ones-2d") {
+        // 3-digit minus 2-digit dengan pinjam satuan
+        const tH = randInt(2, 9);
+        const tT = randInt(4, 9);
+        const bT = randInt(1, tT - 1);
+        const tO = randInt(1, 6);
+        const bO = randInt(tO + 1, 9);
+        return { top: tH * 100 + tT * 10 + tO, bottom: bT * 10 + bO };
+      }
+
+      if (variant === "borrow-tens-only") {
+        const tH = randInt(3, 9);
+        const bH = randInt(1, tH - 1);
+        const tT = randInt(1, 6);
+        const bT = randInt(tT + 1, 9);
+        const tO = randInt(3, 9);
+        const bO = randInt(1, tO);
+        return { top: tH * 100 + tT * 10 + tO, bottom: bH * 100 + bT * 10 + bO };
+      }
+
+      if (variant === "borrow-double") {
+        const tH = randInt(4, 9);
+        const bH = randInt(1, tH - 1);
+        const tT = randInt(1, 6);
+        const bT = randInt(tT, 8);
+        const tO = randInt(1, 6);
+        const bO = randInt(tO + 1, 9);
+        return { top: tH * 100 + tT * 10 + tO, bottom: bH * 100 + bT * 10 + bO };
+      }
+
+      if (variant === "zero-middle") {
+        // Pinjam melewati 0 di puluhan (misal 302 - 145)
+        const tH = randInt(3, 9);
+        const bH = randInt(1, tH - 1);
+        const bT = randInt(2, 8);
+        const tO = randInt(1, 6);
+        const bO = randInt(tO + 1, 9);
+        return { top: tH * 100 + tO, bottom: bH * 100 + bT * 10 + bO };
+      }
+
+      // Pinjam melewati 00 (misal 400 - 128)
+      const tH = randInt(3, 9);
+      const bH = randInt(1, tH - 1);
+      const bT = randInt(1, 8);
+      const bO = randInt(2, 9);
+      return { top: tH * 100, bottom: bH * 100 + bT * 10 + bO };
+    }
+
+    function generateSessionProblems(level) {
+      let templates = [];
+      if (level === 1) {
+        templates = ["normal", "normal", "normal", "same-ones", "zero-sub"];
+      } else if (level === 2) {
+        templates = ["normal", "normal", "normal", "zero-ones", "zero-ones"];
+      } else {
+        templates = [
+          "borrow-ones-2d",
+          "borrow-tens-only",
+          "borrow-double",
+          "zero-middle",
+          "double-zero",
+        ];
+      }
+
+      const shuffled = fisherYatesShuffle(templates);
+      const seen = new Set();
+      const problems = [];
+
+      for (const variant of shuffled) {
+        let candidate = null;
+        let tries = 0;
+        do {
+          candidate = createSingleProblem(level, variant);
+          tries++;
+        } while (seen.has(`${candidate.top}-${candidate.bottom}`) && tries < 40);
+
+        seen.add(`${candidate.top}-${candidate.bottom}`);
+        problems.push(candidate);
+      }
+      return problems;
+    }
+
+    // =========================================================================
+    // 4. MANAJEMEN SESI & PERPINDAHAN SOAL
+    // =========================================================================
+    function startLevelSession(level, keepWelcomeOpen = false) {
+      clearAllTimers();
+      if (!keepWelcomeOpen) closeAllModals();
+
+      state.level = level;
+      state.sessionProblems = generateSessionProblems(level);
+      state.currentIndex = 0;
+      state.questionResults = new Array(QUESTIONS_PER_SESSION).fill("pending");
+
+      renderLevelPills();
+      loadCurrentQuestion(keepWelcomeOpen);
+    }
+
+    function loadCurrentQuestion(keepWelcomeOpen = false) {
+      clearAllTimers();
+      if (!keepWelcomeOpen) closeAllModals();
+
+      const prob = state.sessionProblems[state.currentIndex];
+      const digits = LEVEL_META[state.level].digits;
+
+      state.digitsCount = digits;
+      state.topNumber = prob.top;
+      state.bottomNumber = prob.bottom;
+      state.topHistory = [];
+      state.bottomDigits = [];
+      state.answers = [];
+      state.activeCol = 0;
+      state.chancesLeft = MAX_CHANCES;
+      state.showBorrowPulse = false;
+      state.isAnimating = false;
+      state.isQuestionClosed = false;
+
+      let t = prob.top;
+      let b = prob.bottom;
+      for (let p = 0; p < digits; p++) {
+        state.topHistory.push([t % 10]);
+        state.bottomDigits.push(b % 10);
+        state.answers.push(null);
+        t = Math.floor(t / 10);
+        b = Math.floor(b / 10);
+      }
+
+      document.getElementById("nextQuestionBtn").classList.remove("show");
+      renderProgressAndLives();
+      renderBoard();
+      setStatus("info", "Mulai dari kolom Satuan (S)!");
+    }
+
+    function advanceToNextQuestion() {
+      clearAllTimers();
+      closeAllModals();
+
+      if (state.currentIndex + 1 < QUESTIONS_PER_SESSION) {
+        state.currentIndex++;
+        loadCurrentQuestion();
+      } else {
+        openLevelModal();
+      }
+    }
+
+    // =========================================================================
+    // 5. HELPER MATEMATIKA & MINI PILLS PER KOLOM
+    // =========================================================================
+    function getCurrentTop(col) {
+      const h = state.topHistory[col];
+      return h[h.length - 1];
+    }
+
+    function needsBorrow(col) {
+      return getCurrentTop(col) < state.bottomDigits[col];
+    }
+
+    function getRequiredDonorCol() {
+      if (state.isQuestionClosed || !needsBorrow(state.activeCol)) return -1;
+      let donor = state.activeCol + 1;
+      while (donor < state.digitsCount && getCurrentTop(donor) === 0) {
+        donor++;
+      }
+      return donor < state.digitsCount ? donor : -1;
+    }
+
+    /**
+     * Menghasilkan mini-pills ringkas per kolom (tanpa kalimat panjang)
+     * untuk Pop-up Kesempatan Habis, misal: ["12−7=5", "3−1=2"].
+     */
+    function buildColumnMiniPills(topNum, botNum, digitsCount) {
+      const t = [];
+      const b = [];
+      let tmpT = topNum;
+      let tmpB = botNum;
+      for (let i = 0; i < digitsCount; i++) {
+        t.push(tmpT % 10);
+        b.push(tmpB % 10);
+        tmpT = Math.floor(tmpT / 10);
+        tmpB = Math.floor(tmpB / 10);
+      }
+
+      const pills = [];
+      for (let p = 0; p < digitsCount; p++) {
+        if (t[p] < b[p]) {
+          let donor = p + 1;
+          while (donor < digitsCount && t[donor] === 0) donor++;
+          for (let k = donor; k > p; k--) {
+            t[k] -= 1;
+            t[k - 1] += 10;
+          }
+        }
+        const diff = t[p] - b[p];
+        pills.push({
+          place: p,
+          expr: `${t[p]}−${b[p]}=${diff}`,
+        });
+      }
+      return pills;
+    }
+
+    // =========================================================================
+    // 6. RENDER UI (HEADER, PROGRES, HATI, & PAPAN KOTAK)
+    // =========================================================================
+    function renderLevelPills() {
+      document.querySelectorAll(".level-pill").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.level) === state.level);
+      });
+    }
+
+    function renderProgressAndLives() {
+      document.getElementById("progressText").innerHTML =
+        `Soal <strong>${state.currentIndex + 1}</strong>/${QUESTIONS_PER_SESSION}`;
+
+      const dotsWrap = document.getElementById("progressDots");
+      let dotsHtml = "";
+      for (let i = 0; i < QUESTIONS_PER_SESSION; i++) {
+        const res = state.questionResults[i];
+        if (res === "done") {
+          dotsHtml += `<span class="prog-dot done" aria-label="Benar">✓</span>`;
+        } else if (res === "failed") {
+          dotsHtml += `<span class="prog-dot failed" aria-label="Gagal">✕</span>`;
+        } else if (i === state.currentIndex) {
+          dotsHtml += `<span class="prog-dot current" aria-label="Aktif">${i + 1}</span>`;
+        } else {
+          dotsHtml += `<span class="prog-dot">${i + 1}</span>`;
+        }
+      }
+      dotsWrap.innerHTML = dotsHtml;
+
+      const livesWrap = document.getElementById("livesWrap");
+      let heartsHtml = "";
+      for (let h = 0; h < MAX_CHANCES; h++) {
+        const lostClass = h >= state.chancesLeft ? "lost" : "";
+        heartsHtml += `<span class="heart-icon ${lostClass}">❤️</span>`;
+      }
+      livesWrap.innerHTML = heartsHtml;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("problemBoard");
+      const cols = state.digitsCount;
+      const colClass = cols === 3 ? "cols-3" : "cols-2";
+      const activeNeedsBorrow = !state.isQuestionClosed && needsBorrow(state.activeCol);
+      const requiredDonor = getRequiredDonorCol();
+      const hasSecondBorrowRow = state.topHistory.some((h) => h.length >= 3);
+
+      const places = [];
+      for (let p = cols - 1; p >= 0; p--) places.push(p);
+
+      let html = "";
+
+      // Label Nilai Tempat (R, P, S)
+      html += `<div class="math-row ${colClass}">`;
+      html += `<div></div>`;
+      for (const p of places) {
+        const spot = getSpotlightClass(p, activeNeedsBorrow, requiredDonor);
+        html += `<div class="${spot === "dimmed" ? "col-group dimmed" : ""}" style="border:none;padding:0;background:transparent;">
+                   <span class="place-badge p-${p}" title="${PLACE_NAMES[p]}">${PLACE_SHORT[p]}</span>
+                 </div>`;
+      }
+      html += `</div>`;
+
+      // Baris Angka Bersusun
+      html += `<div class="math-row ${colClass}" style="align-items: stretch;">`;
+      html += `<div class="op-minus" aria-hidden="true">−</div>`;
+
+      for (const p of places) {
+        const hist = state.topHistory[p];
+        const activeTier = hist.length - 1;
+        const spot = getSpotlightClass(p, activeNeedsBorrow, requiredDonor);
+
+        const isImmediateZero = activeNeedsBorrow && p === state.activeCol + 1 && getCurrentTop(p) === 0;
+        const isTappable = activeNeedsBorrow && (p === requiredDonor || isImmediateZero);
+        const shouldPulse = activeNeedsBorrow && p === requiredDonor && state.showBorrowPulse;
+
+        const origVal = hist[0];
+        const origSlashed = hist.length >= 2;
+        const b1Val = hist.length >= 2 ? hist[1] : null;
+        const b1Slashed = hist.length >= 3;
+        const b2Val = hist.length >= 3 ? hist[2] : null;
+
+        // Sembunyikan nol di depan pada pengurang 2-digit di Level 3 (misal 341 - 68)
+        const hideLeadingBotZero = cols === 3 && p === 2 && state.bottomDigits[2] === 0;
+
+        html += `<div class="col-group ${spot}">`;
+
+        // Slot Borrow 2 (pinjam berantai)
+        html += `<div class="slot-b2 ${hasSecondBorrowRow ? "" : "hidden"}">`;
+        if (b2Val !== null) {
+          html += `<span id="active-digit-${p}" class="digit-b2" style="animation: popIn 0.25s ease;">${b2Val}</span>`;
+        }
+        html += `</div>`;
+
+        // Slot Borrow 1
+        html += `<div class="slot-b1">`;
+        if (b1Val !== null) {
+          const idAttr = activeTier === 1 ? `id="active-digit-${p}"` : "";
+          const tapAttr = activeTier === 1 && isTappable ? `data-borrow-col="${p}"` : "";
+          const cls = [
+            "digit-btn digit-b1",
+            b1Slashed ? "slashed" : "",
+            activeTier === 1 && isTappable ? "tappable" : "",
+            activeTier === 1 && shouldPulse ? "borrow-pulse" : "",
+          ].join(" ");
+          html += `<button type="button" ${idAttr} ${tapAttr} class="${cls}">${b1Val}</button>`;
+        }
+        html += `</div>`;
+
+        // Slot Angka Atas Asli
+        html += `<div class="slot-top">`;
+        {
+          const idAttr = activeTier === 0 ? `id="active-digit-${p}"` : "";
+          const tapAttr = activeTier === 0 && isTappable ? `data-borrow-col="${p}"` : "";
+          const cls = [
+            `digit-btn digit-top color-p${p}`,
+            origSlashed ? "slashed" : "",
+            activeTier === 0 && isTappable ? "tappable" : "",
+            activeTier === 0 && shouldPulse ? "borrow-pulse" : "",
+            activeTier === 0 && isImmediateZero && !shouldPulse ? "zero-hint" : "",
+          ].join(" ");
+          html += `<button type="button" ${idAttr} ${tapAttr} class="${cls}">${origVal}</button>`;
+        }
+        html += `</div>`;
+
+        // Slot Angka Bawah
+        html += `<div class="slot-bot">
+                   <span class="digit-bot">${hideLeadingBotZero ? "" : state.bottomDigits[p]}</span>
+                 </div>`;
+
+        html += `</div>`;
+      }
+      html += `</div>`;
+
+      // Garis Pengurangan
+      html += `<div class="sub-line"></div>`;
+
+      // Baris Kotak Jawaban
+      html += `<div class="math-row ${colClass}">`;
+      html += `<div></div>`;
+      for (const p of places) {
+        const ans = state.answers[p];
+        const isCurrent = !state.isQuestionClosed && p === state.activeCol;
+        const isLocked = isCurrent && needsBorrow(p);
+
+        let boxCls = "ans-box ";
+        let content = "";
+
+        if (ans !== null) {
+          boxCls += "correct";
+          content = String(ans);
+        } else if (isLocked) {
+          boxCls += "locked";
+          content = "🔒";
+        } else if (isCurrent) {
+          boxCls += "active";
+          content = "?";
+        } else {
+          boxCls += "waiting";
+          content = "";
+        }
+
+        html += `<div id="ans-box-${p}" class="${boxCls}">${content}</div>`;
+      }
+      html += `</div>`;
+
+      board.innerHTML = html;
+
+      board.querySelectorAll("[data-borrow-col]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleBorrowTap(Number(btn.dataset.borrowCol));
+        });
+      });
+    }
+
+    function getSpotlightClass(p, activeNeedsBorrow, requiredDonor) {
+      if (state.isQuestionClosed) return "solved";
+      if (p === state.activeCol) return `active-p${p}`;
+      if (state.answers[p] !== null) return "solved";
+      if (activeNeedsBorrow && (p === requiredDonor || p === state.activeCol + 1)) {
+        return "donor-visible";
+      }
+      return "dimmed";
+    }
+
+    function setStatus(type, message) {
+      const bar = document.getElementById("statusBar");
+      const ico = document.getElementById("statusIcon");
+      const txt = document.getElementById("statusText");
+
+      bar.className = "status-bar";
+      if (type === "warn") {
+        bar.classList.add("type-warn");
+        ico.textContent = "👆";
+      } else if (type === "success") {
+        bar.classList.add("type-success");
+        ico.textContent = "✨";
+      } else {
+        ico.textContent = "👉";
+      }
+      txt.textContent = message;
+    }
+
+    function triggerShake(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove("animate-shake");
+      void el.offsetWidth;
+      el.classList.add("animate-shake");
+    }
+
+    // =========================================================================
+    // 7. MEKANIK TAP-TO-BORROW (CORET MERAH & LENCANA +10 MELUNCUR)
+    // =========================================================================
+    function handleBorrowTap(tappedCol) {
+      if (state.isAnimating || state.isQuestionClosed || isAnyModalOpen()) return;
+
+      const tappedVal = getCurrentTop(tappedCol);
+
+      // Level 3: Mengetuk 0 di puluhan -> getar lembut + instruksi singkat
+      if (tappedVal === 0) {
+        sfx.wrong();
+        state.showBorrowPulse = true;
+        renderBoard();
+        triggerShake(`active-digit-${tappedCol}`);
+        const hundredsDigit = getCurrentTop(tappedCol + 1);
+        setStatus("warn", `Puluhan 0! Ketuk angka ${hundredsDigit} dulu!`);
+        return;
+      }
+
+      const requiredDonor = getRequiredDonorCol();
+      if (tappedCol !== requiredDonor) return;
+
+      const receiverCol = tappedCol - 1;
+      state.isAnimating = true;
+      sfx.borrow();
+
+      const donorEl = document.getElementById(`active-digit-${tappedCol}`);
+      const recvEl = document.getElementById(`active-digit-${receiverCol}`);
+      const donorRect = donorEl ? donorEl.getBoundingClientRect() : null;
+      const recvRect = recvEl ? recvEl.getBoundingClientRect() : null;
+
+      const oldRecvVal = getCurrentTop(receiverCol);
+      const newDonorVal = tappedVal - 1;
+      const newRecvVal = oldRecvVal + 10;
+
+      // Coret angka peminjam
+      state.topHistory[tappedCol].push(newDonorVal);
+      state.showBorrowPulse = false;
+      renderBoard();
+
+      // Animasi +10 meluncur ke kanan
+      animatePlusTen(donorRect, recvRect, () => {
+        state.topHistory[receiverCol].push(newRecvVal);
+        state.isAnimating = false;
+
+        if (needsBorrow(state.activeCol)) {
+          state.showBorrowPulse = true;
+        }
+
+        renderBoard();
+
+        // Kilasan singkat nilai tempat (misal: "40 + 2 → 30 + 12")
+        const donorMult = Math.pow(10, tappedCol);
+        const recvMult = Math.pow(10, receiverCol);
+        const beforeVal = `${tappedVal * donorMult} + ${oldRecvVal * recvMult}`;
+        const afterVal = `${newDonorVal * donorMult} + ${newRecvVal * recvMult}`;
+        setStatus("success", `Pinjam: ${beforeVal} → ${afterVal}`);
+      });
+    }
+
+    function animatePlusTen(fromRect, toRect, onDone) {
+      if (!fromRect || !toRect) {
+        onDone();
+        return;
+      }
+
+      const badge = document.createElement("div");
+      badge.className = "flying-badge";
+      badge.textContent = "+10";
+      document.body.appendChild(badge);
+
+      const startX = fromRect.left + fromRect.width / 2 - 22;
+      const startY = fromRect.top + fromRect.height / 2 - 14;
+      const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+      const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2) - 18;
+
+      badge.style.left = `${startX}px`;
+      badge.style.top = `${startY}px`;
+      badge.style.transform = "translate(0, 0) scale(0.8)";
+      badge.style.opacity = "1";
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          badge.style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`;
+        });
+      });
+
+      setTimeout(() => {
+        badge.style.opacity = "0";
+        onDone();
+        setTimeout(() => badge.remove(), 180);
+      }, 440);
+    }
+
+    // =========================================================================
+    // 8. INPUT NUMPAD, 3 KESEMPATAN, POP-UP HINT RINGKAS & POP-UP JAWABAN
+    // =========================================================================
+    function handleNumberInput(digit) {
+      if (state.isAnimating || state.isQuestionClosed || isAnyModalOpen()) return;
+
+      const p = state.activeCol;
+      const topVal = getCurrentTop(p);
+      const botVal = state.bottomDigits[p];
+
+      // Salah karena belum meminjam padahal angka atas < angka bawah
+      if (needsBorrow(p)) {
+        state.showBorrowPulse = true;
+        handleWrongAttempt("borrow", { col: p, topVal, botVal });
+        return;
+      }
+
+      const expected = topVal - botVal;
+      if (digit === expected) {
+        state.answers[p] = digit;
+        state.showBorrowPulse = false;
+
+        if (state.activeCol + 1 < state.digitsCount) {
+          sfx.correct();
+          state.activeCol++;
+          renderBoard();
+          setStatus("info", `Lanjut kolom ${PLACE_NAMES[state.activeCol]} (${PLACE_SHORT[state.activeCol]})!`);
+        } else {
+          // Soal berhasil dijawab benar
+          state.isQuestionClosed = true;
+          state.questionResults[state.currentIndex] = "done";
+          sfx.questionWin();
+          renderProgressAndLives();
+          renderBoard();
+
+          const res = state.topNumber - state.bottomNumber;
+          setStatus("success", `Keren! ${state.topNumber} − ${state.bottomNumber} = ${res}`);
+
+          const nextBtn = document.getElementById("nextQuestionBtn");
+          nextBtn.querySelector("span").textContent =
+            state.currentIndex + 1 < QUESTIONS_PER_SESSION
+              ? "Benar! Lanjut ▶"
+              : "Lihat Hasil ★";
+          nextBtn.classList.add("show");
+
+          state.timers.correctAdvance = setTimeout(() => {
+            advanceToNextQuestion();
+          }, 1500);
+        }
+      } else {
+        handleWrongAttempt("calc", { col: p, topVal, botVal });
+      }
+    }
+
+    function handleWrongAttempt(errorType, info) {
+      state.chancesLeft = Math.max(0, state.chancesLeft - 1);
+      renderProgressAndLives();
+      renderBoard();
+      triggerShake(`ans-box-${info.col}`);
+
+      if (state.chancesLeft > 0) {
+        sfx.wrong();
+        openHintModal(errorType, info);
+      } else {
+        state.isQuestionClosed = true;
+        state.questionResults[state.currentIndex] = "failed";
+        sfx.outOfLives();
+        renderProgressAndLives();
+        openAnswerModal();
+      }
+    }
+
+    /**
+     * Pop-up Hint: SUPER SINGKAT, VISUAL, TO-THE-POINT (tanpa paragraf guru)
+     */
+    function openHintModal(errorType, info) {
+      const iconEl = document.getElementById("hintIcon");
+      const titleEl = document.getElementById("hintTitle");
+      const visualEl = document.getElementById("hintVisual");
+      const heartsEl = document.getElementById("hintHearts");
+
+      heartsEl.textContent = `${"❤️".repeat(state.chancesLeft)} tersisa`;
+
+      if (errorType === "borrow") {
+        iconEl.textContent = "💡";
+        const leftCol = info.col + 1;
+        const leftVal = getCurrentTop(leftCol);
+        const donorCol = getRequiredDonorCol();
+        const donorVal = donorCol >= 0 ? getCurrentTop(donorCol) : leftVal;
+
+        if (leftVal === 0 && donorCol > leftCol) {
+          // Case B: Lupa pinjam melewati nol di Lv 3
+          titleEl.textContent = "Puluhan Kosong!";
+          visualEl.innerHTML = `
+            <div class="action-cue-pill">👆 Ketuk angka ${donorVal} dulu!</div>
+          `;
+        } else {
+          // Case A: Lupa pinjam biasa
+          titleEl.textContent = "Pinjam Dulu!";
+          visualEl.innerHTML = `
+            <div class="big-pill compare">${info.topVal} &lt; ${info.botVal}</div>
+            <div class="action-cue-pill">👆 Ketuk angka ${donorVal}</div>
+          `;
+        }
+      } else {
+        // Case C: Salah hitung pengurangan pada kolom aktif
+        iconEl.textContent = "🤔";
+        titleEl.textContent = "Hampir Benar!";
+        visualEl.innerHTML = `
+          <div class="big-pill math">${info.topVal} − ${info.botVal} = ?</div>
+        `;
+      }
+
+      document.getElementById("hintModal").classList.add("open");
+    }
+
+    function closeHintModal() {
+      document.getElementById("hintModal").classList.remove("open");
+    }
+
+    /**
+     * Pop-up Kesempatan Habis: Jawaban besar + mini pills per kolom + bar 4 detik
+     */
+    function openAnswerModal() {
+      clearAllTimers();
+
+      const res = state.topNumber - state.bottomNumber;
+      document.getElementById("answerEquation").textContent =
+        `${state.topNumber} − ${state.bottomNumber} = ${res}`;
+
+      const pills = buildColumnMiniPills(state.topNumber, state.bottomNumber, state.digitsCount);
+      document.getElementById("answerMiniPills").innerHTML = pills
+        .map((p) => `<span class="mini-pill p-${p.place}">${p.expr}</span>`)
+        .join("");
+
+      const fillEl = document.getElementById("countdownFill");
+      fillEl.style.transition = "none";
+      fillEl.style.transform = "scaleX(1)";
+      void fillEl.offsetWidth;
+
+      document.getElementById("answerModal").classList.add("open");
+
+      requestAnimationFrame(() => {
+        fillEl.style.transition = `transform ${ANSWER_AUTO_MS}ms linear`;
+        fillEl.style.transform = "scaleX(0)";
+      });
+
+      state.timers.answerAuto = setTimeout(() => {
+        advanceToNextQuestion();
+      }, ANSWER_AUTO_MS);
+    }
+
+    // =========================================================================
+    // 9. POP-UP AKHIR LEVEL & KONFETI CANVAS RINGAN
+    // =========================================================================
+    function openLevelModal() {
+      clearAllTimers();
+      closeAllModals();
+
+      const correctCount = state.questionResults.filter((r) => r === "done").length;
+      const passed = correctCount >= MIN_PASS_SCORE;
+
+      const starsEl = document.getElementById("levelStars");
+      const titleEl = document.getElementById("levelModalTitle");
+      const scoreEl = document.getElementById("levelScorePill");
+      const nextBtn = document.getElementById("nextLevelBtn");
+      const replayBtn = document.getElementById("replayLevelBtn");
+
+      scoreEl.textContent = `${correctCount} / ${QUESTIONS_PER_SESSION} Benar`;
+
+      if (!passed) {
+        sfx.outOfLives();
+        starsEl.textContent = "💪";
+        titleEl.textContent = "Yuk Coba Lagi!";
+        scoreEl.classList.add("fail");
+
+        nextBtn.classList.add("hidden");
+        replayBtn.className = "btn-game btn-warn";
+        replayBtn.textContent = "↻ Ulangi Level";
+      } else {
+        sfx.levelPass();
+        scoreEl.classList.remove("fail");
+        starsEl.textContent = correctCount === 5 ? "⭐⭐⭐" : "⭐⭐";
+        titleEl.textContent = correctCount === 5 ? "Sempurna!" : "Keren!";
+
+        if (state.level < 3) {
+          nextBtn.classList.remove("hidden");
+          nextBtn.textContent = "Level Berikutnya ▶";
+          replayBtn.className = "btn-game btn-secondary";
+          replayBtn.textContent = "↻ Main Lagi";
+        } else {
+          nextBtn.classList.add("hidden");
+          replayBtn.className = "btn-game btn-primary";
+          replayBtn.textContent = "↻ Main Lagi";
+        }
+
+        startConfetti();
+      }
+
+      document.getElementById("levelModal").classList.add("open");
+    }
+
+    function startConfetti() {
+      stopConfetti();
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#06b6d4"];
+      const particles = Array.from({ length: 72 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.45,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: 2.2 + Math.random() * 3.2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.16,
+      }));
+
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < canvas.height + 24) alive = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = elapsed > 2800 ? Math.max(0, 1 - (elapsed - 2800) / 800) : 1;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+
+        if (alive && elapsed < 3600) {
+          state.timers.confettiRaf = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          state.timers.confettiRaf = null;
+        }
+      }
+
+      state.timers.confettiRaf = requestAnimationFrame(frame);
+    }
+
+    function stopConfetti() {
+      if (state.timers.confettiRaf) {
+        cancelAnimationFrame(state.timers.confettiRaf);
+        state.timers.confettiRaf = null;
+      }
+      const canvas = document.getElementById("confettiCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & INISIALISASI
+    // =========================================================================
+    function initEvents() {
+      // Tombol "Ayo Main! ▶" di Welcome Pop-up
+      document.getElementById("startGameBtn").addEventListener("click", () => {
+        getAudioCtx();
+        sfx.correct();
+        document.getElementById("welcomeModal").classList.remove("open");
+        if (!state.hasStarted) {
+          state.hasStarted = true;
+          startLevelSession(1);
+        }
+      });
+
+      // Tombol Bantuan (?) untuk membuka kembali panduan singkat
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        if (!isAnyModalOpen()) {
+          document.getElementById("startGameBtn").textContent = "Lanjut Main! ▶";
+          document.getElementById("welcomeModal").classList.add("open");
+        }
+      });
+
+      // Pemilih 3 Level
+      document.querySelectorAll(".level-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.hasStarted = true;
+          startLevelSession(Number(btn.dataset.level));
+        });
+      });
+
+      // Toggle Suara
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById("soundIcon").textContent = state.soundEnabled ? "🔊" : "🔇";
+        if (state.soundEnabled) sfx.correct();
+      });
+
+      // Numpad 0-9
+      document.querySelectorAll(".num-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleNumberInput(Number(btn.dataset.num));
+        });
+      });
+
+      // Tombol Cepat Soal Berikutnya
+      document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+        advanceToNextQuestion();
+      });
+
+      // Tutup Hint Pop-up
+      document.getElementById("closeHintBtn").addEventListener("click", () => {
+        closeHintModal();
+      });
+
+      // Tombol Skip di Pop-up Jawaban
+      document.getElementById("skipAnswerBtn").addEventListener("click", () => {
+        advanceToNextQuestion();
+      });
+
+      // Tombol Pop-up Akhir Level
+      document.getElementById("replayLevelBtn").addEventListener("click", () => {
+        startLevelSession(state.level);
+      });
+      document.getElementById("nextLevelBtn").addEventListener("click", () => {
+        if (state.level < 3) startLevelSession(state.level + 1);
+      });
+
+      // Dukungan Keyboard Fisik
+      window.addEventListener("keydown", (e) => {
+        if (document.getElementById("welcomeModal").classList.contains("open")) {
+          if (e.key === "Enter") document.getElementById("startGameBtn").click();
+          return;
+        }
+        if (document.getElementById("hintModal").classList.contains("open")) {
+          if (e.key === "Enter" || e.key === "Escape") closeHintModal();
+          return;
+        }
+        if (document.getElementById("answerModal").classList.contains("open")) {
+          if (e.key === "Enter") advanceToNextQuestion();
+          return;
+        }
+        if (document.getElementById("levelModal").classList.contains("open")) {
+          return;
+        }
+
+        if (e.key >= "0" && e.key <= "9") {
+          handleNumberInput(Number(e.key));
+        } else if (e.key === "Enter" && state.isQuestionClosed) {
+          advanceToNextQuestion();
+        }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initEvents();
+      // Siapkan soal Level 1 di belakang pop-up awal agar layar terlihat hidup
+      startLevelSession(1, true);
+    });
+  </script>
+</body>
+</html>
