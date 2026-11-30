@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Game Porogapit — Mode Mobile & Desktop</title>
+  <style>
+    /* =========================================================================
+     * 1. DESIGN TOKENS & RESET (100% OFFLINE PURE CSS, MOBILE-FIRST DEFAULT)
+     * ========================================================================= */
+    :root {
+      --bg-outer: #e2ecf8;
+      --bg-page: #f0f7ff;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --grid-line: rgba(147, 197, 253, 0.38);
+
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-100: #dcfce7;
+      --green-50: #f0fdf4;
+
+      --orange-500: #f97316;
+      --orange-600: #ea580c;
+      --orange-100: #ffedd5;
+      --orange-50: #fff7ed;
+
+      --purple-600: #9333ea;
+      --purple-700: #7e22ce;
+      --purple-100: #f3e8ff;
+      --purple-50: #faf5ff;
+
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+
+      --amber-500: #f59e0b;
+      --amber-200: #fde68a;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      /* Ukuran sel default untuk Mode Mobile (Mobile-First) */
+      --cell-size: 44px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(180deg, #e7f0fc 0%, #f1f5f9 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .font-math {
+      font-family: 'Trebuchet MS', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+     * 2. APP SHELL: MOBILE-FIRST DEFAULT VS DESKTOP BROWSER MODE
+     * ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      display: flex;
+      flex-direction: column;
+      transition: max-width 0.25s ease;
+    }
+
+    /* Bingkai elegan saat Mode Mobile dibuka di layar lebar */
+    @media (min-width: 480px) {
+      body[data-view-mode="mobile"] .app-shell {
+        box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
+        border-left: 1px solid #cbd5e1;
+        border-right: 1px solid #cbd5e1;
+      }
+    }
+
+    /* Mode Desktop: Lebar penuh hingga 1120px */
+    body[data-view-mode="desktop"] {
+      --cell-size: 56px;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+    }
+
+    body[data-view-mode="desktop"] .app-shell {
+      max-width: 1120px;
+      box-shadow: none;
+      border: none;
+      background: transparent;
+    }
+
+    /* Jika Mode Desktop diaktifkan pada layar sempit (< 768px), jaga ukuran sel aman */
+    @media (max-width: 767px) {
+      body[data-view-mode="desktop"] {
+        --cell-size: 44px;
+      }
+    }
+
+    /* =========================================================================
+     * 3. HEADER, TOGGLE VIEW MODE, & STATUS BAR
+     * ========================================================================= */
+    .topbar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    body[data-view-mode="desktop"] .topbar-inner {
+      padding: 12px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    body[data-view-mode="desktop"] .brand-title {
+      font-size: 1.15rem;
+    }
+
+    body[data-view-mode="desktop"] .brand-sub {
+      font-size: 0.76rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Segmented View Switcher: 📱 Mobile | 💻 Desktop */
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+
+    .view-switch-btn {
+      padding: 5px 9px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+
+    .view-switch-btn.active {
+      background: #ffffff;
+      color: var(--blue-700);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-scratchpad {
+      background: var(--amber-100);
+      color: #92400e;
+      border: 1.5px solid var(--amber-200);
+    }
+
+    .btn-scratchpad:hover {
+      background: #fde68a;
+    }
+
+    /* Di Mode Desktop, Kertas Buram sudah permanen di sidebar kanan */
+    body[data-view-mode="desktop"] #btn-toggle-scratchpad {
+      display: none;
+    }
+
+    .btn-menu {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-menu:hover {
+      background: #e2e8f0;
+    }
+
+    /* Status Strip: Level, Soal X/5, Benar, 5 Hati */
+    .status-strip {
+      padding: 0 12px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    body[data-view-mode="desktop"] .status-strip {
+      padding: 0 20px 12px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    body[data-view-mode="desktop"] .badge {
+      font-size: 0.82rem;
+      padding: 5px 12px;
+    }
+
+    .badge-level {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1.5px solid #bfdbfe;
+    }
+
+    .level-select {
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+      padding-right: 6px;
+    }
+
+    .level-select:focus {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .badge-progress {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .badge-score {
+      background: var(--green-50);
+      color: var(--green-700);
+      border: 1.5px solid #bbf7d0;
+    }
+
+    /* 5 Hati */
+    .hearts-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--rose-50);
+      border: 1.5px solid #fecdd3;
+      padding: 4px 8px;
+      border-radius: 11px;
+    }
+
+    .heart-item {
+      font-size: 0.98rem;
+      line-height: 1;
+      transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    body[data-view-mode="desktop"] .heart-item {
+      font-size: 1.12rem;
+    }
+
+    .heart-item.lost {
+      opacity: 0.24;
+      filter: grayscale(1);
+      transform: scale(0.8);
+    }
+
+    .heart-item.breaking {
+      animation: heart-pop 0.45s ease;
+    }
+
+    @keyframes heart-pop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.45) rotate(-10deg); }
+      100% { transform: scale(0.8); opacity: 0.24; filter: grayscale(1); }
+    }
+
+    /* =========================================================================
+     * 4. LAYOUT UTAMA: 1 KOLOM (MOBILE) VS 2 KOLOM 62% / 38% (DESKTOP)
+     * ========================================================================= */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      padding: 12px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .area-left,
+    .area-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Mode Desktop: 2 Kolom Grid (~62% kiri, ~38% kanan) pada layar >= 768px */
+    body[data-view-mode="desktop"] .main-wrap {
+      padding: 20px 20px 32px;
+      gap: 18px;
+    }
+
+    @media (min-width: 768px) {
+      body[data-view-mode="desktop"] .main-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 62fr) minmax(300px, 38fr);
+        align-items: start;
+        gap: 22px;
+      }
+
+      body[data-view-mode="desktop"] .area-right {
+        position: sticky;
+        top: 118px;
+      }
+    }
+
+    /* Elemen khusus Sidebar Desktop: sembunyi di Mode Mobile */
+    .desktop-only-panel {
+      display: none;
+    }
+
+    body[data-view-mode="desktop"] .desktop-only-panel {
+      display: block;
+    }
+
+    /* =========================================================================
+     * 5. INDIKATOR 4 LANGKAH B-K-K-T
+     * ========================================================================= */
+    .steps-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .step-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 11px;
+      border: 2px solid var(--border-soft);
+      background: #f8fafc;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+
+    body[data-view-mode="desktop"] .step-pill {
+      flex-direction: row;
+      gap: 7px;
+      font-size: 0.88rem;
+      padding: 10px 8px;
+    }
+
+    @media (max-width: 520px) {
+      body[data-view-mode="desktop"] .step-pill {
+        flex-direction: column;
+        font-size: 0.72rem;
+        padding: 6px 4px;
+      }
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(148, 163, 184, 0.2);
+      flex-shrink: 0;
+    }
+
+    .step-pill.active-BAGI { background: var(--blue-600); border-color: var(--blue-600); color: #fff; transform: scale(1.02); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
+    .step-pill.active-KALI { background: var(--green-600); border-color: var(--green-600); color: #fff; transform: scale(1.02); box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25); }
+    .step-pill.active-KURANG { background: var(--orange-500); border-color: var(--orange-500); color: #fff; transform: scale(1.02); box-shadow: 0 3px 10px rgba(249, 115, 22, 0.25); }
+    .step-pill.active-TURUNKAN { background: var(--purple-600); border-color: var(--purple-600); color: #fff; transform: scale(1.02); box-shadow: 0 3px 10px rgba(147, 51, 234, 0.25); }
+
+    .step-pill.active-BAGI .step-num,
+    .step-pill.active-KALI .step-num,
+    .step-pill.active-KURANG .step-num,
+    .step-pill.active-TURUNKAN .step-num {
+      background: rgba(255, 255, 255, 0.26);
+      color: #fff;
+    }
+
+    .step-pill.done-BAGI { background: var(--blue-50); border-color: #bfdbfe; color: var(--blue-700); }
+    .step-pill.done-KALI { background: var(--green-50); border-color: #bbf7d0; color: var(--green-700); }
+    .step-pill.done-KURANG { background: var(--orange-50); border-color: #fed7aa; color: var(--orange-600); }
+    .step-pill.done-TURUNKAN { background: var(--purple-50); border-color: #e9d5ff; color: var(--purple-700); }
+    .step-pill.done-ALL { background: var(--green-50); border-color: #86efac; color: var(--green-700); }
+
+    /* =========================================================================
+     * 6. KERTAS BUKU KOTAK MATEMATIKA & GRID POROGAPIT
+     * ========================================================================= */
+    .notebook-card {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 26px 26px;
+      background-position: -1px -1px;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    body[data-view-mode="desktop"] .notebook-card {
+      padding: 22px 26px;
+      min-height: 410px;
+      justify-content: space-between;
+    }
+
+    .notebook-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid rgba(191, 219, 254, 0.85);
+      gap: 8px;
+    }
+
+    .equation-tag {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 3px 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    body[data-view-mode="desktop"] .equation-tag {
+      font-size: 1.15rem;
+      padding: 4px 14px;
+    }
+
+    .mode-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #4338ca;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      padding: 4px 9px;
+      border-radius: 10px;
+    }
+
+    .board-scroll {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 12px;
+      overflow-x: auto;
+    }
+
+    .porogapit-grid {
+      display: grid;
+      grid-auto-rows: var(--cell-size);
+      align-items: center;
+      justify-items: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .p-cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 1.55rem;
+      font-weight: 900;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    body[data-view-mode="desktop"] .p-cell {
+      font-size: 2.05rem;
+    }
+
+    @media (max-width: 767px) {
+      body[data-view-mode="desktop"] .p-cell {
+        font-size: 1.55rem;
+      }
+    }
+
+    .porogapit-roof {
+      border-top: 3.5px solid #1e293b;
+      border-radius: 0 !important;
+    }
+
+    .porogapit-bracket {
+      width: 22px;
+      height: var(--cell-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .porogapit-bracket svg {
+      width: 100%;
+      height: calc(var(--cell-size) + 4px);
+      overflow: visible;
+    }
+
+    .sub-line {
+      position: absolute;
+      bottom: -2px;
+      left: 2px;
+      right: 2px;
+      height: 3px;
+      background-color: #334155;
+      border-radius: 99px;
+    }
+
+    .sub-line.active-kurang {
+      background-color: var(--orange-600);
+      height: 3.5px;
+    }
+
+    .minus-sign {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      height: 100%;
+      padding-bottom: 2px;
+      padding-left: 4px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #64748b;
+    }
+
+    .minus-sign.active-kurang {
+      color: var(--orange-600);
+    }
+
+    .ghost-slot {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px dashed rgba(148, 163, 184, 0.45);
+    }
+
+    .input-box {
+      width: calc(var(--cell-size) - 6px);
+      height: calc(var(--cell-size) - 6px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      border: 2.5px solid;
+      background: #ffffff;
+    }
+
+    .input-bagi { border-color: #3b82f6; color: var(--blue-700); animation: pulse-blue 1.5s infinite; }
+    .input-kali { border-color: #22c55e; color: var(--green-700); animation: pulse-green 1.5s infinite; }
+    .input-kurang { border-color: #f97316; color: var(--orange-600); animation: pulse-orange 1.5s infinite; }
+
+    .hl-bagi { background: var(--blue-100); color: var(--blue-700); box-shadow: inset 0 0 0 2px #93c5fd; }
+    .hl-kali { background: var(--green-100); color: var(--green-700); box-shadow: inset 0 0 0 2px #86efac; }
+    .hl-kurang { background: var(--orange-100); color: var(--orange-600); box-shadow: inset 0 0 0 2px #fdba74; }
+    .hl-done { color: var(--green-700); }
+    .hl-rem-done { background: var(--green-100); color: var(--green-700); }
+    .dim-digit { color: #94a3b8; }
+    .clickable-wrong-digit { cursor: pointer; }
+
+    .hl-turunkan-source {
+      background: var(--purple-100);
+      color: var(--purple-700);
+      box-shadow: 0 0 0 3px #c084fc;
+      cursor: pointer;
+      z-index: 20;
+      animation: bounce-purple 1.2s infinite;
+    }
+
+    .hl-turunkan-target {
+      border: 2.5px dashed #a855f7;
+      background: rgba(243, 232, 255, 0.72);
+      border-radius: 12px;
+      width: calc(var(--cell-size) - 6px);
+      height: calc(var(--cell-size) - 6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--purple-600);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .drop-arrow-overlay {
+      position: absolute;
+      pointer-events: none;
+      z-index: 15;
+      width: 100%;
+      height: 100%;
+      padding-top: calc(var(--cell-size) * 0.85);
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Banner Panduan Kontekstual (Hanya tampil pada Mode Belajar) */
+    .guidance-banner {
+      width: 100%;
+      margin-top: 8px;
+      border-radius: 15px;
+      padding: 11px 13px;
+      border: 1.5px solid;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 1.4;
+    }
+
+    body[data-view-mode="desktop"] .guidance-banner {
+      font-size: 0.95rem;
+      padding: 13px 16px;
+    }
+
+    .guidance-BAGI { background: var(--blue-50); border-color: #bfdbfe; color: #1e3a8a; }
+    .guidance-KALI { background: var(--green-50); border-color: #bbf7d0; color: #14532d; }
+    .guidance-KURANG { background: var(--orange-50); border-color: #fed7aa; color: #7c2d12; }
+    .guidance-TURUNKAN { background: var(--purple-50); border-color: #e9d5ff; color: #581c87; }
+
+    /* Banner Soal Benar */
+    .solved-banner {
+      width: 100%;
+      margin-top: 10px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+      border: 2px solid #6ee7b7;
+      padding: 15px;
+      text-align: center;
+      animation: pop-in 0.28s ease;
+    }
+
+    .solved-title { font-size: 1.18rem; font-weight: 900; color: #047857; margin-bottom: 4px; }
+    .solved-eq { font-size: 1.4rem; font-weight: 900; color: #065f46; margin-bottom: 6px; }
+    .solved-sub { font-size: 0.82rem; color: #475569; font-weight: 600; margin-bottom: 12px; }
+
+    /* =========================================================================
+     * 7. NUMPAD (COMPACT 6-KOLOM DI MOBILE, 3-KOLOM KALKULATOR DI DESKTOP)
+     * ========================================================================= */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .controls-title {
+      display: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    body[data-view-mode="desktop"] .controls-title {
+      display: block;
+    }
+
+    /* Mobile Default: 6 kolom ringkas untuk jempol */
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+
+    /* Desktop Mode: 3 kolom kalkulator yang rapi di sidebar kanan */
+    body[data-view-mode="desktop"] .numpad-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    body[data-view-mode="desktop"] .num-btn[data-key="1"] { order: 1; }
+    body[data-view-mode="desktop"] .num-btn[data-key="2"] { order: 2; }
+    body[data-view-mode="desktop"] .num-btn[data-key="3"] { order: 3; }
+    body[data-view-mode="desktop"] .num-btn[data-key="4"] { order: 4; }
+    body[data-view-mode="desktop"] .num-btn[data-key="5"] { order: 5; }
+    body[data-view-mode="desktop"] .num-btn[data-key="6"] { order: 6; }
+    body[data-view-mode="desktop"] .num-btn[data-key="7"] { order: 7; }
+    body[data-view-mode="desktop"] .num-btn[data-key="8"] { order: 8; }
+    body[data-view-mode="desktop"] .num-btn[data-key="9"] { order: 9; }
+    body[data-view-mode="desktop"] .num-btn[data-key="BACKSPACE"] { order: 10; }
+    body[data-view-mode="desktop"] .num-btn[data-key="0"] { order: 11; }
+    body[data-view-mode="desktop"] .num-btn[data-key="ENTER"] { order: 12; }
+
+    .num-btn {
+      padding: 12px 4px;
+      border-radius: 13px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--text-main);
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body[data-view-mode="desktop"] .num-btn {
+      padding: 11px 6px;
+      font-size: 1.25rem;
+    }
+
+    .num-btn:hover { background: #f1f5f9; }
+    .num-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+
+    .num-btn-del {
+      background: var(--rose-50);
+      border-color: #fecdd3;
+      color: var(--rose-600);
+      font-size: 1.12rem;
+      box-shadow: 0 3px 0 #fda4af;
+    }
+    .num-btn-del:active { box-shadow: 0 1px 0 #fda4af; }
+
+    .num-btn-check {
+      color: #ffffff;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .num-btn-check.phase-BAGI { background: var(--blue-600); box-shadow: 0 3px 0 #1e40af; }
+    .num-btn-check.phase-KALI { background: var(--green-600); box-shadow: 0 3px 0 #166534; }
+    .num-btn-check.phase-KURANG { background: var(--orange-500); box-shadow: 0 3px 0 #c2410c; }
+    .num-btn-check:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+
+    .btn-bringdown-big {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      background: var(--purple-600);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 #6b21a8;
+      transition: transform 0.08s ease;
+    }
+
+    .btn-bringdown-big:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #6b21a8;
+    }
+
+    .bringdown-tip {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 7px;
+    }
+
+    /* =========================================================================
+     * 8. PANEL SIDEBAR DESKTOP: KERTAS BURAM PERMANEN & SHORTCUT KEYBOARD
+     * ========================================================================= */
+    .scratchpad-panel {
+      background: var(--amber-50);
+      border: 2px solid var(--amber-200);
+      border-radius: var(--radius-xl);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scratchpad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid var(--amber-200);
+    }
+
+    .scratchpad-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scratchpad-desc {
+      font-size: 0.76rem;
+      color: #92400e;
+      font-weight: 600;
+      margin-bottom: 9px;
+      line-height: 1.35;
+    }
+
+    .scratchpad-grid-compact {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .scratchpad-list-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mult-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1.5px solid var(--amber-200);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .mult-row .m-idx { color: var(--blue-600); }
+    .mult-row .m-eq { color: #94a3b8; font-weight: 700; }
+    .mult-row .m-res { color: var(--green-700); }
+
+    /* Panel Panduan Shortcut Keyboard (Khusus Desktop Mode) */
+    .shortcut-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shortcut-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    kbd {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+     * 9. MODAL SYSTEM (MENU UTAMA, HINT, KESEMPATAN HABIS, EVALUASI, BURAM)
+     * ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 450px;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--shadow-modal);
+      animation: pop-in 0.24s cubic-bezier(0.34, 1.45, 0.64, 1);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header-center {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .modal-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .modal-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .rules-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 11px 13px;
+      margin-bottom: 13px;
+      font-size: 0.8rem;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .rules-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+
+    .r-chip {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .r-chip-b { background: var(--blue-100); color: var(--blue-700); }
+    .r-chip-k { background: var(--green-100); color: var(--green-700); }
+    .r-chip-u { background: var(--orange-100); color: var(--orange-600); }
+    .r-chip-t { background: var(--purple-100); color: var(--purple-700); }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-weight: 600;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .level-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    .level-card {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .level-card:hover:not(:disabled) {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .level-card.selected {
+      border-color: var(--blue-600);
+      background: var(--blue-50);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .level-card.locked {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #94a3b8;
+    }
+
+    .lc-title { font-size: 0.9rem; font-weight: 800; display: block; }
+    .lc-desc { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+    .lc-status { font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    .lc-open { background: var(--green-100); color: var(--green-700); }
+    .lc-lock { background: #e2e8f0; color: #64748b; }
+
+    .toggle-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .option-card {
+      padding: 9px 8px;
+      border-radius: 13px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .option-card.selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .option-card strong { display: block; font-size: 0.84rem; font-weight: 800; }
+    .option-card span { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+
+    .btn-block {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-block:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3); }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #059669); color: #fff; box-shadow: 0 5px 15px rgba(22, 163, 74, 0.28); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 5px 15px rgba(234, 88, 12, 0.25); }
+    .btn-secondary { background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .hint-detail-box {
+      background: var(--amber-50);
+      border: 2px solid var(--amber-200);
+      border-radius: 15px;
+      padding: 13px;
+      margin: 12px 0;
+      color: #78350f;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .hint-extra {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px dashed #f59e0b;
+      font-size: 0.82rem;
+      color: #92400e;
+    }
+
+    .hearts-left-note {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--rose-600);
+      margin-bottom: 6px;
+    }
+
+    .score-highlight {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 17px;
+      padding: 14px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .score-big { font-size: 1.9rem; font-weight: 900; color: var(--blue-700); }
+
+    .note-box {
+      background: var(--blue-50);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e40af;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* =========================================================================
+     * 10. ANIMASI & CONFETTI
+     * ========================================================================= */
+    @keyframes pulse-blue {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24); }
+      50% { box-shadow: 0 0 0 7px rgba(59, 130, 246, 0.08); }
+    }
+    @keyframes pulse-green {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24); }
+      50% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0.08); }
+    }
+    @keyframes pulse-orange {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.24); }
+      50% { box-shadow: 0 0 0 7px rgba(249, 115, 22, 0.08); }
+    }
+    @keyframes bounce-purple {
+      0%, 100% { transform: translateY(0); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.45); }
+      50% { transform: translateY(-4px); box-shadow: 0 6px 12px rgba(168, 85, 247, 0.35); }
+    }
+    @keyframes shake-gentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake-gentle 0.36s ease;
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      color: #b91c1c !important;
+    }
+    @keyframes drop-in {
+      0% { transform: translateY(-28px) scale(1.15); opacity: 0.25; }
+      75% { transform: translateY(2px) scale(1.02); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-drop {
+      animation: drop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pop-in {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confetti-fall linear forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body data-view-mode="mobile">
+
+  <!-- =========================================================================
+       APP SHELL (MOBILE-FIRST MAX-WIDTH 440PX DEFAULT -> 1120PX DI DESKTOP)
+       ========================================================================= -->
+  <div class="app-shell">
+
+    <!-- HEADER & SWITCHER MODE MOBILE / DESKTOP -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon font-math">÷</div>
+          <div>
+            <div class="brand-title">Game Porogapit</div>
+            <div class="brand-sub">Bagi • Kali • Kurang • Turunkan</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- Toggle Mode Tampilan Real-Time -->
+          <div class="view-switcher" role="group" aria-label="Pilih Mode Tampilan">
+            <button type="button" data-view-switch="mobile" class="view-switch-btn active" title="Tampilan Mobile-First">
+              📱 Mobile
+            </button>
+            <button type="button" data-view-switch="desktop" class="view-switch-btn" title="Tampilan Web Browser Desktop">
+              💻 Desktop
+            </button>
+          </div>
+          <button id="btn-toggle-scratchpad" type="button" class="btn-pill btn-scratchpad" aria-label="Lihat Bantuan Hafalan Kelipatan">
+            <span>📝</span>
+            <span>Lihat</span>
+          </button>
+          <button id="btn-open-menu" type="button" class="btn-pill btn-menu" aria-label="Ganti Mode">
+            <span>⚙️</span>
+            <span>Ganti Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STATUS BAR: LEVEL, SOAL X/5, SKOR, 5 HATI -->
+      <div class="status-strip">
+        <div class="status-group">
+          <select id="level-select" class="badge badge-level level-select" aria-label="Pilih Level">
+            <option value="1">Level 1: Dasar</option>
+          </select>
+          <span id="badge-progress" class="badge badge-progress">Soal 1 / 5</span>
+          <span id="badge-score" class="badge badge-score">Benar: 0</span>
+        </div>
+        <div id="hearts-bar" class="hearts-bar" aria-label="Sisa kesempatan hati">
+          <!-- 5 hati dirender dinamis -->
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================================================
+         AREA KERJA UTAMA
+         - Mode Mobile: 1 kolom vertikal (Steps -> Board -> Numpad)
+         - Mode Desktop: 2 kolom Grid (Kiri 62%: Steps + Board | Kanan 38%: Buram + Numpad + Shortcut)
+         ========================================================================= -->
+    <main class="main-wrap">
+
+      <!-- KOLOM KIRI / UTAMA -->
+      <section class="area-left">
+        <!-- Indikator 4 Langkah B-K-K-T -->
+        <div class="steps-card">
+          <div class="steps-grid">
+            <div id="step-pill-BAGI" class="step-pill">
+              <span class="step-num">1</span>
+              <span>Bagi</span>
+            </div>
+            <div id="step-pill-KALI" class="step-pill">
+              <span class="step-num">2</span>
+              <span>Kali</span>
+            </div>
+            <div id="step-pill-KURANG" class="step-pill">
+              <span class="step-num">3</span>
+              <span>Kurang</span>
+            </div>
+            <div id="step-pill-TURUNKAN" class="step-pill">
+              <span class="step-num">4</span>
+              <span>Turunkan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Papan Kertas Buku Kotak Matematika -->
+        <div class="notebook-card">
+          <div class="notebook-header">
+            <span id="mode-indicator" class="mode-tag">💡 Mode Belajar</span>
+            <span id="problem-equation" class="equation-tag font-math">75 ÷ 3 = ?</span>
+          </div>
+
+          <div class="board-scroll">
+            <div id="porogapit-board" class="porogapit-grid font-math">
+              <!-- Grid Porogapit dirender oleh JavaScript -->
+            </div>
+          </div>
+
+          <!-- Panduan Kontekstual (Tampil di Mode Belajar, tersembunyi di Mode Latihan) -->
+          <div id="guidance-box" class="guidance-banner guidance-BAGI">
+            <span id="guidance-icon">🔵</span>
+            <div id="guidance-text">Langkah 1 (Bagi): ...</div>
+          </div>
+
+          <!-- Banner Soal Selesai Benar -->
+          <div id="solved-banner" class="solved-banner hidden">
+            <div class="solved-title">🎉 Benar Sekali!</div>
+            <div id="solved-equation" class="solved-eq font-math">75 ÷ 3 = 25</div>
+            <div class="solved-sub">Langkah porogapitmu rapi dan tepat!</div>
+            <button id="btn-next-question" type="button" class="btn-block btn-success" style="max-width: 280px;">
+              <span id="btn-next-question-label">Lanjut Soal Berikutnya</span>
+              <span>➜</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- KOLOM KANAN (SIDEBAR DI DESKTOP / BAWAH DI MOBILE) -->
+      <aside class="area-right">
+
+        <!-- 1. Bantuan Hafalan Kelipatan Permanen (Hanya tampil langsung di Mode Desktop) -->
+        <div class="scratchpad-panel desktop-only-panel">
+          <div class="scratchpad-head">
+            <div class="scratchpad-title">
+              <span>📝</span>
+              <span>Bantuan Hafalan Kelipatan</span>
+            </div>
+          </div>
+          <p class="scratchpad-desc">
+            Daftar kelipatan pembagi untuk membantu menaksir hasil bagi:
+          </p>
+          <div id="scratchpad-list-desktop" class="scratchpad-grid-compact font-math">
+            <!-- Diisi dinamis -->
+          </div>
+        </div>
+
+        <!-- 2. Numpad & Tombol Turunkan (Tampil di Mobile maupun Desktop) -->
+        <div id="controls-panel" class="controls-card">
+          <div class="controls-title">⌨️ Panel Angka</div>
+
+          <div id="bringdown-action" class="hidden">
+            <button id="btn-bring-down" type="button" class="btn-bringdown-big">
+              <span>⬇️</span>
+              <span id="btn-bring-down-label">Turunkan Angka</span>
+            </button>
+            <p class="bringdown-tip">Ketuk angka ungu di papan, klik tombol ini, atau tekan Spasi</p>
+          </div>
+
+          <div id="numpad-container" class="numpad-grid">
+            <button data-key="1" class="num-btn font-math">1</button>
+            <button data-key="2" class="num-btn font-math">2</button>
+            <button data-key="3" class="num-btn font-math">3</button>
+            <button data-key="4" class="num-btn font-math">4</button>
+            <button data-key="5" class="num-btn font-math">5</button>
+            <button data-key="BACKSPACE" class="num-btn num-btn-del" title="Hapus">⌫</button>
+
+            <button data-key="6" class="num-btn font-math">6</button>
+            <button data-key="7" class="num-btn font-math">7</button>
+            <button data-key="8" class="num-btn font-math">8</button>
+            <button data-key="9" class="num-btn font-math">9</button>
+            <button data-key="0" class="num-btn font-math">0</button>
+            <button data-key="ENTER" id="btn-check" class="num-btn num-btn-check phase-BAGI">Cek ✓</button>
+          </div>
+        </div>
+
+        <!-- 3. Panduan Shortcut Keyboard (Khusus Mode Desktop) -->
+        <div class="shortcut-card desktop-only-panel">
+          <div class="shortcut-title">
+            <span>⚡</span>
+            <span>Shortcut Keyboard</span>
+          </div>
+          <div class="shortcut-grid">
+            <div class="shortcut-item"><kbd>0–9</kbd> <span>Ketik angka</span></div>
+            <div class="shortcut-item"><kbd>Backspace</kbd> <span>Hapus</span></div>
+            <div class="shortcut-item"><kbd>Enter</kbd> <span>Cek / Lanjut</span></div>
+            <div class="shortcut-item"><kbd>Spasi</kbd> <span>Turunkan angka</span></div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 1: POPUP JUDUL "GAME POROGAPIT" & MENU UTAMA
+       ========================================================================= -->
+  <div id="modal-menu" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="modal-card">
+      <div class="modal-header-center">
+        <span class="modal-emoji">🧮</span>
+        <h1 id="menu-title" class="modal-title">Game Porogapit</h1>
+        <p class="modal-subtitle">Belajar pembagian bersusun SD 4 langkah seperti di buku kotak matematika!</p>
+      </div>
+
+      <!-- Ringkasan Aturan Main -->
+      <div class="rules-box">
+        <div class="rules-chips">
+          <span class="r-chip r-chip-b">1. Bagi</span>
+          <span class="r-chip r-chip-k">2. Kali</span>
+          <span class="r-chip r-chip-u">3. Kurang</span>
+          <span class="r-chip r-chip-t">4. Turunkan</span>
+        </div>
+        <ul class="rules-list">
+          <li>• Tiap level berisi <strong>5 soal acak</strong> yang berbeda di setiap sesi.</li>
+          <li>• Kesempatan <strong>5 hati (❤️❤️❤️❤️❤️)</strong> di setiap soal.</li>
+          <li>• Minimal <strong>4 soal benar</strong> untuk membuka level berikutnya!</li>
+        </ul>
+      </div>
+
+      <!-- Pilihan Mode (Belajar / Latihan) -->
+      <div class="section-label">Pilih Mode</div>
+      <div class="toggle-2col">
+        <button type="button" data-menu-mode="belajar" class="option-card selected">
+          <strong>💡 Mode Belajar</strong>
+          <span>Panduan langkah lengkap + sorotan</span>
+        </button>
+        <button type="button" data-menu-mode="latihan" class="option-card">
+          <strong>🎯 Mode Latihan</strong>
+          <span>Tanpa teks panduan, sorotan kotak saja</span>
+        </button>
+      </div>
+
+      <button id="btn-start-game" type="button" class="btn-block btn-primary">
+        <span id="btn-start-game-label">🚀 Mulai Bermain</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: POPUP HINT SAAT JAWABAN SALAH
+       ========================================================================= -->
+  <div id="modal-hint" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hint-title">
+    <div class="modal-card">
+      <div class="modal-header-center">
+        <span class="modal-emoji">💡</span>
+        <h2 id="hint-title" class="modal-title">Yuk, Coba Lagi!</h2>
+        <p id="hint-phase-sub" class="modal-subtitle">Petunjuk langkah aktif</p>
+      </div>
+
+      <div id="hint-hearts-note" class="hearts-left-note">Sisa kesempatan: ❤️❤️❤️❤️ (4 hati)</div>
+
+      <div class="hint-detail-box">
+        <div id="hint-main-text">Petunjuk muncul di sini.</div>
+        <div id="hint-extra-text" class="hint-extra font-math hidden"></div>
+      </div>
+
+      <button id="btn-close-hint" type="button" class="btn-block btn-warning">
+        <span>Mengerti, Coba Lagi</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: POPUP KESEMPATAN (5 HATI) HABIS
+       ========================================================================= -->
+  <div id="modal-out-of-hearts" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ooh-title">
+    <div class="modal-card">
+      <div class="modal-header-center">
+        <span class="modal-emoji">💔</span>
+        <h2 id="ooh-title" class="modal-title">Kesempatan Habis!</h2>
+        <p class="modal-subtitle">
+          5 hati pada soal ini sudah habis. Tidak apa-apa, belajar porogapit memang butuh latihan!
+        </p>
+      </div>
+
+      <div class="score-highlight">
+        <div style="font-size: 0.82rem; font-weight: 700; color: #64748b;">Jawaban benar soal tadi:</div>
+        <div id="ooh-answer-reveal" class="score-big font-math">75 ÷ 3 = 25</div>
+      </div>
+
+      <div id="ooh-can-continue-note" class="note-box hidden">
+        ✨ Kamu masih bisa lulus level ini jika semua soal sisanya benar!
+      </div>
+
+      <div class="btn-stack">
+        <button id="btn-ooh-continue" type="button" class="btn-block btn-success hidden">
+          <span>Lanjut Soal Berikutnya ➜</span>
+        </button>
+        <button id="btn-ooh-retry" type="button" class="btn-block btn-primary">
+          <span>↻ Ulang Level</span>
+        </button>
+        <button id="btn-ooh-stop" type="button" class="btn-block btn-secondary">
+          <span>🏠 Berhenti Dulu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: POPUP EVALUASI AKHIR LEVEL (5 SOAL SELESAI)
+       ========================================================================= -->
+  <div id="modal-level-result" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card">
+      <div class="modal-header-center">
+        <span id="result-emoji" class="modal-emoji">🏆</span>
+        <h2 id="result-title" class="modal-title">Level Lulus!</h2>
+        <p id="result-subtitle" class="modal-subtitle">Kamu berhasil menyelesaikan 5 soal!</p>
+      </div>
+
+      <div class="score-highlight">
+        <div style="font-size: 0.82rem; font-weight: 700; color: #64748b;">Skor Akhir Level</div>
+        <div id="result-score-big" class="score-big font-math">5 / 5 Soal Benar</div>
+        <div id="result-pass-note" style="font-size: 0.8rem; font-weight: 700; color: #047857; margin-top: 4px;">
+          Syarat lulus: minimal 4 soal benar
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="btn-result-next" type="button" class="btn-block btn-success hidden">
+          <span id="btn-result-next-label">Lanjut Level Berikutnya ➜</span>
+        </button>
+        <button id="btn-result-retry" type="button" class="btn-block btn-primary">
+          <span>↻ Ulang Level</span>
+        </button>
+        <button id="btn-result-stop" type="button" class="btn-block btn-secondary">
+          <span>🏠 Berhenti Dulu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 5: BANTUAN HAFALAN KELIPATAN (DRAWER / MODAL UNTUK MODE MOBILE)
+       ========================================================================= -->
+  <div id="modal-scratchpad" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scratchpad-modal-title">
+    <div class="modal-card" style="background: var(--amber-50); border: 2px solid var(--amber-200);">
+      <div class="scratchpad-head">
+        <div id="scratchpad-modal-title" class="scratchpad-title" style="font-size: 1rem;">
+          <span>📝</span>
+          <span>Bantuan Hafalan Kelipatan</span>
+        </div>
+        <button id="btn-close-modal-scratchpad" type="button" class="btn-pill" style="background: #fde68a; color: #78350f;">
+          ✕
+        </button>
+      </div>
+      <p class="scratchpad-desc">
+        Cari kelipatan yang paling dekat dengan angka target (tetapi tidak melebihi):
+      </p>
+      <div id="scratchpad-list-mobile" class="scratchpad-list-2col font-math">
+        <!-- Diisi dinamis -->
+      </div>
+      <div class="btn-stack">
+        <button id="btn-done-modal-scratchpad" type="button" class="btn-block btn-warning">
+          <span>Mengerti, Kembali ke Soal</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT ENGINE: GAME POROGAPIT (MOBILE-FIRST + DESKTOP REAL-TIME)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+       * 1. KONSTANTA & METADATA LEVEL
+       * ======================================================================= */
+      const STORAGE_KEY = 'game_porogapit_save_v3';
+      const QUESTIONS_PER_LEVEL = 5;
+      const MIN_PASS_SCORE = 4;
+      const MAX_HEARTS = 5;
+
+      const LEVELS = [
+        {
+          id: 1,
+          key: 'dasar',
+          name: 'Level 1: Dasar',
+          shortName: 'Level 1: Dasar',
+          desc: '2 digit ÷ 1 digit (contoh: 75 ÷ 3, 84 ÷ 4)'
+        },
+        {
+          id: 2,
+          key: 'menengah',
+          name: 'Level 2: Menengah',
+          shortName: 'Level 2: Menengah',
+          desc: '3 digit ÷ 1 digit (1 & 2 digit awal: 144 ÷ 6, 432 ÷ 3)'
+        },
+        {
+          id: 3,
+          key: 'jebakan_nol',
+          name: 'Level 3: Jebakan Nol',
+          shortName: 'Level 3: Jebakan Nol',
+          desc: '3–4 digit ÷ 1 digit dengan 0 di tengah (412 ÷ 4, 1218 ÷ 3)'
+        }
+      ];
+
+      /* =======================================================================
+       * 2. STATE APLIKASI
+       * ======================================================================= */
+      const state = {
+        // Progres tersimpan di localStorage
+        unlockedLevel: 1,
+        mode: 'belajar',      // 'belajar' | 'latihan'
+        viewMode: 'mobile',   // DEFAULT MOBILE-FIRST ('mobile' | 'desktop')
+
+        // State sesi level aktif (5 soal unik acak)
+        selectedLevelId: 1,
+        hasStartedSession: false,
+        sessionQuestions: [],
+        questionIndex: 0,
+        correctCount: 0,
+        failedCount: 0,
+        lastSessionKeysByLevel: { 1: [], 2: [], 3: [] },
+
+        // State soal porogapit aktif
+        dividend: 75,
+        divisor: 3,
+        digits: [7, 5],
+        startCol: 0,
+        quotientDigits: [],
+        history: [],
+        stepIndex: 0,
+        phase: 'BAGI',        // 'BAGI' | 'KALI' | 'KURANG' | 'TURUNKAN' | 'SOLVED' | 'FAILED'
+        currentTarget: 7,
+        inputBuffer: '',
+        hearts: MAX_HEARTS,
+        justDroppedCol: -1,
+        activeModal: 'menu'   // 'menu' | 'hint' | 'out_of_hearts' | 'result' | 'scratchpad' | null
+      };
+
+      /* =======================================================================
+       * 3. PERSISTENSI LOCALSTORAGE & REAL-TIME VIEW SWITCHER
+       * ======================================================================= */
+      function loadSaveData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.unlockedLevel === 'number') {
+              state.unlockedLevel = Math.max(1, Math.min(3, parsed.unlockedLevel));
+            }
+            if (parsed && (parsed.mode === 'belajar' || parsed.mode === 'latihan')) {
+              state.mode = parsed.mode;
+            }
+          }
+        } catch (err) {
+          console.warn('Gagal membaca localStorage:', err);
+        }
+        // Selalu default ke 'mobile' saat pertama kali dibuka sesuai prinsip Mobile-First
+        state.viewMode = 'mobile';
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              unlockedLevel: state.unlockedLevel,
+              mode: state.mode
+            })
+          );
+        } catch (err) {
+          console.warn('Gagal menyimpan localStorage:', err);
+        }
+      }
+
+      /**
+       * Mengubah tampilan antara Mode Mobile dan Mode Desktop secara real-time
+       * TANPA mereset soal, langkah, hati, atau skor yang sedang berjalan.
+       */
+      function setViewMode(nextMode) {
+        if (nextMode !== 'mobile' && nextMode !== 'desktop') return;
+        state.viewMode = nextMode;
+        document.body.setAttribute('data-view-mode', nextMode);
+
+        // Tutup modal Kertas Buram mobile jika sedang terbuka lalu pindah ke Desktop
+        if (nextMode === 'desktop' && state.activeModal === 'scratchpad') {
+          document.getElementById('modal-scratchpad').classList.add('hidden');
+          state.activeModal = null;
+        }
+
+        // Sinkronkan semua tombol switcher (di Header & di Popup Judul)
+        document.querySelectorAll('[data-view-switch]').forEach((btn) => {
+          const isMatch = btn.dataset.viewSwitch === nextMode;
+          btn.classList.toggle('active', isMatch);
+          btn.classList.toggle('selected', isMatch);
+        });
+      }
+
+      /* =======================================================================
+       * 4. GENERATOR SOAL PROSEDURAL (5 SOAL UNIK & ACAK TIAP SESI)
+       * ======================================================================= */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function buildProblemPool(levelId) {
+        if (levelId === 1) {
+          // Level 1 (Dasar): 2 digit ÷ 1 digit, habis dibagi, digit pertama >= pembagi, tanpa 0
+          const pool = [];
+          for (let d = 2; d <= 9; d++) {
+            for (let q = 11; q <= 49; q++) {
+              if (q % 10 === 0) continue;
+              const D = d * q;
+              if (D >= 10 && D <= 99 && Math.floor(D / 10) >= d) {
+                pool.push({ dividend: D, divisor: d });
+              }
+            }
+          }
+          return pool;
+        }
+
+        if (levelId === 2) {
+          // Level 2 (Menengah): 3 digit ÷ 1 digit (1 digit awal & 2 digit awal)
+          const oneDigitStart = [];
+          const twoDigitStart = [];
+
+          for (let d = 2; d <= 9; d++) {
+            for (let h = 1; h <= 4; h++) {
+              for (let t = 1; t <= 9; t++) {
+                for (let u = 1; u <= 9; u++) {
+                  const q = h * 100 + t * 10 + u;
+                  const D = d * q;
+                  if (D >= 100 && D <= 999 && Math.floor(D / 100) >= d) {
+                    oneDigitStart.push({ dividend: D, divisor: d });
+                  }
+                }
+              }
+            }
+            for (let t = 1; t <= 9; t++) {
+              for (let u = 1; u <= 9; u++) {
+                const q = t * 10 + u;
+                const D = d * q;
+                if (D >= 100 && D <= 999 && Math.floor(D / 100) < d) {
+                  twoDigitStart.push({ dividend: D, divisor: d });
+                }
+              }
+            }
+          }
+          return { oneDigitStart, twoDigitStart };
+        }
+
+        // Level 3 (Jebakan Nol): 3 digit & 4 digit ÷ 1 digit dengan angka 0 di tengah hasil
+        const threeDigitZero = [];
+        const fourDigitZero = [];
+
+        for (let d = 2; d <= 9; d++) {
+          for (let h = 1; h <= 9; h++) {
+            for (let u = 1; u <= 9; u++) {
+              const q = h * 100 + u;
+              const D = d * q;
+              if (D >= 100 && D <= 999) {
+                const firstDigit = Math.floor(D / 100);
+                const middleDigit = Math.floor((D % 100) / 10);
+                if (firstDigit >= d && firstDigit % d === 0 && middleDigit > 0 && middleDigit < d) {
+                  threeDigitZero.push({ dividend: D, divisor: d });
+                }
+              } else if (D >= 1000 && D <= 9999) {
+                const firstDigit = Math.floor(D / 1000);
+                const firstTwo = Math.floor(D / 100);
+                const tensDigit = Math.floor((D % 100) / 10);
+                if (firstDigit < d && firstTwo % d === 0 && tensDigit > 0 && tensDigit < d) {
+                  fourDigitZero.push({ dividend: D, divisor: d });
+                }
+              }
+            }
+          }
+        }
+        return { threeDigitZero, fourDigitZero };
+      }
+
+      function generateSessionQuestions(levelId) {
+        const prevKeys = new Set(state.lastSessionKeysByLevel[levelId] || []);
+        const pickUnique = (arr, count) => {
+          const fresh = shuffleArray(arr.filter((p) => !prevKeys.has(`${p.dividend}/${p.divisor}`)));
+          const src = fresh.length >= count ? fresh : shuffleArray(arr);
+          return src.slice(0, count);
+        };
+
+        let chosen = [];
+        if (levelId === 1) {
+          chosen = pickUnique(buildProblemPool(1), QUESTIONS_PER_LEVEL);
+        } else if (levelId === 2) {
+          const { oneDigitStart, twoDigitStart } = buildProblemPool(2);
+          chosen = shuffleArray([...pickUnique(twoDigitStart, 3), ...pickUnique(oneDigitStart, 2)]);
+        } else {
+          const { threeDigitZero, fourDigitZero } = buildProblemPool(3);
+          chosen = shuffleArray([...pickUnique(threeDigitZero, 3), ...pickUnique(fourDigitZero, 2)]);
+        }
+
+        state.lastSessionKeysByLevel[levelId] = chosen.map((p) => `${p.dividend}/${p.divisor}`);
+        return chosen;
+      }
+
+      /* =======================================================================
+       * 5. MANAJEMEN SESI LEVEL & INISIALISASI SOAL
+       * ======================================================================= */
+      function startLevelSession(levelId) {
+        state.selectedLevelId = levelId;
+        state.hasStartedSession = true;
+        state.sessionQuestions = generateSessionQuestions(levelId);
+        state.questionIndex = 0;
+        state.correctCount = 0;
+        state.failedCount = 0;
+
+        closeAllModals();
+        loadQuestion(0);
+      }
+
+      function loadQuestion(index) {
+        const q = state.sessionQuestions[index];
+        state.questionIndex = index;
+        state.dividend = q.dividend;
+        state.divisor = q.divisor;
+        state.digits = String(q.dividend).split('').map(Number);
+
+        if (state.digits[0] >= state.divisor) {
+          state.startCol = 0;
+          state.currentTarget = state.digits[0];
+        } else {
+          state.startCol = 1;
+          state.currentTarget = state.digits[0] * 10 + state.digits[1];
+        }
+
+        state.quotientDigits = new Array(state.digits.length).fill(null);
+        state.history = [];
+        state.stepIndex = state.startCol;
+        state.phase = 'BAGI';
+        state.inputBuffer = '';
+        state.hearts = MAX_HEARTS;
+        state.justDroppedCol = -1;
+
+        renderScratchpad();
+        renderAll();
+      }
+
+      /* =======================================================================
+       * 6. HELPER MATEMATIKA STEP AKTIF
+       * ======================================================================= */
+      function getExpectedValues() {
+        const target = state.currentTarget;
+        const d = state.divisor;
+        const qDigit = Math.floor(target / d);
+        const product = qDigit * d;
+        const remainder = target - product;
+        const nextDigit = state.stepIndex + 1 < state.digits.length
+          ? state.digits[state.stepIndex + 1]
+          : null;
+
+        return { target, d, qDigit, product, remainder, nextDigit };
+      }
+
+      function getCurrentHistoryRecord() {
+        return state.history.find((h) => h.col === state.stepIndex) || null;
+      }
+
+      function getRequiredInputLength() {
+        if (state.phase === 'KALI') {
+          const { product } = getExpectedValues();
+          return String(product).length;
+        }
+        return 1;
+      }
+
+      /* =======================================================================
+       * 7. PENANGANAN JAWABAN SALAH, 5 HATI, & POPUP HINT KONTEKSTUAL
+       * ======================================================================= */
+      function buildContextualHint(phase, userVal) {
+        const { target, d, qDigit, product, nextDigit } = getExpectedValues();
+
+        if (phase === 'BAGI') {
+          if (target < d) {
+            return {
+              sub: 'Langkah 1: Bagi (Jebakan Nol)',
+              main: `Perhatikan angka ${target}. Karena ${target} lebih kecil dari pembagi ${d}, maka ${target} belum cukup dibagi ${d}. Jadi hasil baginya adalah angka berapa?`,
+              extra: `Ingat: jika angka target belum cukup dibagi pembagi, kita tulis angka 0 di atas atap dulu!`
+            };
+          }
+          let reason = '';
+          if (typeof userVal === 'number' && !isNaN(userVal)) {
+            if (userVal * d > target) {
+              reason = `Angka ${userVal} terlalu besar karena ${userVal} × ${d} = ${userVal * d} (melebihi ${target}). `;
+            } else {
+              reason = `Angka ${userVal} masih terlalu kecil karena ${userVal} × ${d} = ${userVal * d}, masih bisa lebih dekat ke ${target}. `;
+            }
+          }
+          return {
+            sub: 'Langkah 1: Bagi',
+            main: `${reason}Cari angka yang jika dikalikan ${d} hasilnya paling dekat dengan ${target}, tetapi tidak melebihi ${target}.`,
+            extra: `Tips: Cek daftar perkalian ${d} di Bantuan Hafalan Kelipatan!`
+          };
+        }
+
+        if (phase === 'KALI') {
+          return {
+            sub: 'Langkah 2: Kali',
+            main: `Kalikan angka hasil yang baru saja kamu tulis di atas atap (${qDigit}) dengan angka pembagi di kiri (${d}).`,
+            extra: `Hitung pelan-pelan: ${qDigit} × ${d} = ? (Boleh intip Bantuan Hafalan Kelipatan!)`
+          };
+        }
+
+        if (phase === 'KURANG') {
+          return {
+            sub: 'Langkah 3: Kurang',
+            main: `Kurangkan angka yang sedang dibagi (${target}) dengan hasil perkalian tepat di bawahnya (${product}).`,
+            extra: `Hitung pelan-pelan: ${target} − ${product} = ?`
+          };
+        }
+
+        return {
+          sub: 'Langkah 4: Turunkan',
+          main: `Ketuk angka ${nextDigit} yang berkedip ungu di dalam kurung porogapit agar turun ke sebelah angka sisa.`,
+          extra: `Kamu juga bisa menekan tombol ungu "Turunkan Angka ${nextDigit}" atau tombol Spasi.`
+        };
+      }
+
+      function handleWrongAttempt(userVal) {
+        const lostHeartIndex = state.hearts - 1;
+        state.hearts = Math.max(0, state.hearts - 1);
+        state.inputBuffer = '';
+
+        renderBoard();
+        renderHearts(lostHeartIndex);
+        triggerShakeOnActiveInputs();
+
+        if (state.hearts <= 0) {
+          state.phase = 'FAILED';
+          state.failedCount += 1;
+          renderControls();
+          setTimeout(openOutOfHeartsModal, 280);
+        } else {
+          const hintData = buildContextualHint(state.phase, userVal);
+          setTimeout(() => openHintModal(hintData), 220);
+        }
+      }
+
+      /* =======================================================================
+       * 8. LOGIKA INPUT & STATE MACHINE B-K-K-T
+       * ======================================================================= */
+      function handleDigitKey(digitStr) {
+        if (state.activeModal !== null) return;
+        if (state.phase === 'SOLVED' || state.phase === 'FAILED' || state.phase === 'TURUNKAN') return;
+
+        const maxLen = getRequiredInputLength();
+        if (maxLen === 1) {
+          state.inputBuffer = digitStr;
+        } else {
+          state.inputBuffer = state.inputBuffer.length < maxLen
+            ? state.inputBuffer + digitStr
+            : digitStr;
+        }
+        renderBoard();
+      }
+
+      function handleBackspace() {
+        if (state.activeModal !== null) return;
+        if (state.phase === 'SOLVED' || state.phase === 'FAILED' || state.phase === 'TURUNKAN') return;
+        state.inputBuffer = state.inputBuffer.slice(0, -1);
+        renderBoard();
+      }
+
+      function triggerShakeOnActiveInputs() {
+        document.querySelectorAll('.active-input-cell').forEach((el) => {
+          el.classList.remove('animate-shake');
+          void el.offsetWidth;
+          el.classList.add('animate-shake');
+        });
+      }
+
+      function handleSubmit() {
+        if (state.activeModal !== null) return;
+        if (state.phase === 'SOLVED' || state.phase === 'FAILED') return;
+
+        if (state.phase === 'TURUNKAN') {
+          handleBringDown();
+          return;
+        }
+
+        const reqLen = getRequiredInputLength();
+        if (state.inputBuffer.length < reqLen) {
+          triggerShakeOnActiveInputs();
+          return;
+        }
+
+        const userVal = parseInt(state.inputBuffer, 10);
+        const { target, qDigit, product, remainder, nextDigit } = getExpectedValues();
+
+        if (state.phase === 'BAGI') {
+          if (userVal === qDigit) {
+            state.quotientDigits[state.stepIndex] = qDigit;
+            state.history.push({
+              col: state.stepIndex,
+              targetVal: target,
+              qDigit: qDigit,
+              productVal: null,
+              remainderVal: null,
+              broughtDownDigit: null
+            });
+            state.phase = 'KALI';
+            state.inputBuffer = '';
+            renderAll();
+          } else {
+            handleWrongAttempt(userVal);
+          }
+        } else if (state.phase === 'KALI') {
+          if (userVal === product) {
+            const rec = getCurrentHistoryRecord();
+            if (rec) rec.productVal = product;
+            state.phase = 'KURANG';
+            state.inputBuffer = '';
+            renderAll();
+          } else {
+            handleWrongAttempt(userVal);
+          }
+        } else if (state.phase === 'KURANG') {
+          if (userVal === remainder) {
+            const rec = getCurrentHistoryRecord();
+            if (rec) rec.remainderVal = remainder;
+            state.inputBuffer = '';
+
+            if (nextDigit !== null) {
+              state.phase = 'TURUNKAN';
+              renderAll();
+            } else {
+              state.phase = 'SOLVED';
+              state.correctCount += 1;
+              renderAll();
+              launchConfetti();
+            }
+          } else {
+            handleWrongAttempt(userVal);
+          }
+        }
+      }
+
+      function handleBringDown() {
+        if (state.activeModal !== null || state.phase !== 'TURUNKAN') return;
+
+        const { remainder, nextDigit } = getExpectedValues();
+        const rec = getCurrentHistoryRecord();
+        if (rec) rec.broughtDownDigit = nextDigit;
+
+        state.stepIndex += 1;
+        state.currentTarget = remainder * 10 + nextDigit;
+        state.phase = 'BAGI';
+        state.inputBuffer = '';
+        state.justDroppedCol = state.stepIndex;
+
+        renderAll();
+        setTimeout(() => {
+          state.justDroppedCol = -1;
+        }, 450);
+      }
+
+      function handleWrongDigitClickDuringBringDown() {
+        if (state.activeModal !== null || state.phase !== 'TURUNKAN') return;
+        handleWrongAttempt(null);
+      }
+
+      function proceedToNextQuestionOrFinish() {
+        if (state.questionIndex + 1 < QUESTIONS_PER_LEVEL) {
+          loadQuestion(state.questionIndex + 1);
+        } else {
+          openLevelResultModal();
+        }
+      }
+
+      /* =======================================================================
+       * 9. RENDER GRID POROGAPIT PRESISI (2, 3, & 4 DIGIT)
+       * ======================================================================= */
+      function renderBoard() {
+        const board = document.getElementById('porogapit-board');
+        const N = state.digits.length;
+        board.style.gridTemplateColumns = `var(--cell-size) 22px repeat(${N}, var(--cell-size)) 28px`;
+        board.innerHTML = '';
+
+        const activeCol = state.stepIndex;
+        const isFinished = state.phase === 'SOLVED' || state.phase === 'FAILED';
+
+        function addCell(row, col, content, extraClasses = '', attrs = {}) {
+          const el = document.createElement('div');
+          el.className = `p-cell ${extraClasses}`;
+          el.style.gridRow = row;
+          el.style.gridColumn = col;
+          if (typeof content === 'string' || typeof content === 'number') {
+            el.textContent = content;
+          } else if (content instanceof Node) {
+            el.appendChild(content);
+          }
+          Object.entries(attrs).forEach(([k, v]) => {
+            if (k === 'onClick') el.addEventListener('click', v);
+            else el.setAttribute(k, v);
+          });
+          board.appendChild(el);
+          return el;
+        }
+
+        /* --- BARIS 1: HASIL BAGI DI ATAS ATAP --- */
+        for (let i = state.startCol; i < N; i++) {
+          const gridCol = 3 + i;
+          const qVal = state.quotientDigits[i];
+
+          if (qVal !== null) {
+            let hl = '';
+            if (state.phase === 'KALI' && i === activeCol) hl = 'hl-kali';
+            else if (state.phase === 'SOLVED') hl = 'hl-done';
+            addCell(1, gridCol, qVal, hl);
+          } else if (state.phase === 'BAGI' && i === activeCol) {
+            const box = document.createElement('div');
+            box.className = 'input-box input-bagi active-input-cell';
+            box.textContent = state.inputBuffer || '?';
+            addCell(1, gridCol, box);
+          } else {
+            const ghost = document.createElement('div');
+            ghost.className = 'ghost-slot';
+            addCell(1, gridCol, ghost);
+          }
+        }
+
+        /* --- BARIS 2: PEMBAGI, KURUNG POROGAPIT, DAN DIGIT SOAL --- */
+        let divisorHL = '';
+        if (state.phase === 'BAGI') divisorHL = 'hl-bagi';
+        else if (state.phase === 'KALI') divisorHL = 'hl-kali';
+        addCell(2, 1, state.divisor, divisorHL);
+
+        const bracketWrap = document.createElement('div');
+        bracketWrap.className = 'porogapit-bracket';
+        bracketWrap.style.gridRow = 2;
+        bracketWrap.style.gridColumn = 2;
+        bracketWrap.innerHTML = `
+          <svg viewBox="0 0 22 52" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 4 50 Q 17 26 16 1.5 L 22 1.5" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        `;
+        board.appendChild(bracketWrap);
+
+        for (let i = 0; i < N; i++) {
+          const gridCol = 3 + i;
+          let cls = 'porogapit-roof';
+          let attrs = {};
+
+          const isInitialStep = activeCol === state.startCol && !isFinished;
+          if (isInitialStep && i <= state.startCol) {
+            if (state.phase === 'BAGI') cls += ' hl-bagi';
+            else if (state.phase === 'KURANG') cls += ' hl-kurang';
+          }
+
+          if (state.phase === 'TURUNKAN') {
+            if (i === activeCol + 1) {
+              cls += ' hl-turunkan-source';
+              attrs = {
+                role: 'button',
+                tabindex: '0',
+                title: 'Ketuk untuk menurunkan angka ini',
+                onClick: handleBringDown
+              };
+            } else {
+              cls += ' clickable-wrong-digit';
+              attrs = { onClick: handleWrongDigitClickDuringBringDown };
+            }
+          } else if (i > activeCol && !isFinished) {
+            cls += ' dim-digit';
+          }
+
+          addCell(2, gridCol, state.digits[i], cls, attrs);
+        }
+
+        /* --- BARIS PROSES PERKALIAN & PENGURANGAN --- */
+        for (let idx = 0; idx < state.history.length; idx++) {
+          const rec = state.history[idx];
+          const productRow = 3 + idx * 2;
+          const remainderRow = 4 + idx * 2;
+          const isCurrentStep = rec.col === activeCol && !isFinished;
+
+          const expectedProdLen = String(rec.qDigit * state.divisor).length;
+          const startDigitCol = rec.col - expectedProdLen + 1;
+          const targetLen = idx === 0 ? state.startCol + 1 : 2;
+          const lineStartDigitCol = Math.max(0, rec.col - Math.max(expectedProdLen, targetLen) + 1);
+
+          // 1. Baris Hasil Kali (KALI)
+          if (rec.productVal !== null) {
+            const prodStr = String(rec.productVal);
+            for (let c = lineStartDigitCol; c <= rec.col; c++) {
+              const gridCol = 3 + c;
+              const charIdx = c - startDigitCol;
+              const char = charIdx >= 0 && charIdx < prodStr.length ? prodStr[charIdx] : '';
+              let hl = '';
+              if (char !== '' && isCurrentStep && state.phase === 'KURANG') hl = 'hl-kurang';
+
+              const cell = addCell(productRow, gridCol, char, hl);
+              const line = document.createElement('div');
+              line.className = `sub-line ${isCurrentStep && state.phase === 'KURANG' ? 'active-kurang' : ''}`;
+              cell.appendChild(line);
+            }
+
+            const minusEl = document.createElement('div');
+            minusEl.style.gridRow = productRow;
+            minusEl.style.gridColumn = 3 + N;
+            minusEl.className = `minus-sign ${isCurrentStep && state.phase === 'KURANG' ? 'active-kurang' : ''}`;
+            minusEl.textContent = '−';
+            board.appendChild(minusEl);
+          } else if (isCurrentStep && state.phase === 'KALI') {
+            for (let k = 0; k < expectedProdLen; k++) {
+              const digitCol = startDigitCol + k;
+              const gridCol = 3 + digitCol;
+              const box = document.createElement('div');
+              box.className = 'input-box input-kali active-input-cell';
+              box.textContent = state.inputBuffer[k] !== undefined ? state.inputBuffer[k] : '?';
+              addCell(productRow, gridCol, box);
+            }
+          }
+
+          // 2. Baris Sisa (KURANG) & Angka Turun (TURUNKAN)
+          if (rec.remainderVal !== null) {
+            const remGridCol = 3 + rec.col;
+            const isActiveTargetRow = (rec.col + 1 === activeCol) && !isFinished;
+            let remHL = '';
+
+            if (isActiveTargetRow) {
+              if (state.phase === 'BAGI') remHL = 'hl-bagi';
+              else if (state.phase === 'KURANG') remHL = 'hl-kurang';
+            } else if (state.phase === 'SOLVED' && rec.col === N - 1) {
+              remHL = 'hl-rem-done';
+            }
+
+            addCell(remainderRow, remGridCol, rec.remainderVal, remHL);
+
+            if (rec.broughtDownDigit !== null) {
+              const downGridCol = 3 + rec.col + 1;
+              let downHL = '';
+              if (isActiveTargetRow) {
+                if (state.phase === 'BAGI') downHL = 'hl-bagi';
+                else if (state.phase === 'KURANG') downHL = 'hl-kurang';
+              }
+              if (state.justDroppedCol === rec.col + 1) downHL += ' animate-drop';
+              addCell(remainderRow, downGridCol, rec.broughtDownDigit, downHL);
+            } else if (isCurrentStep && state.phase === 'TURUNKAN') {
+              const downGridCol = 3 + rec.col + 1;
+              const targetBox = document.createElement('div');
+              targetBox.className = 'hl-turunkan-target';
+              targetBox.textContent = '↓';
+              addCell(remainderRow, downGridCol, targetBox, '', {
+                role: 'button',
+                title: 'Ketuk untuk menurunkan angka',
+                onClick: handleBringDown
+              });
+
+              const arrowOverlay = document.createElement('div');
+              arrowOverlay.className = 'drop-arrow-overlay';
+              arrowOverlay.style.gridColumn = downGridCol;
+              arrowOverlay.style.gridRow = `2 / ${remainderRow}`;
+              arrowOverlay.innerHTML = `
+                <svg width="20" height="100%" preserveAspectRatio="none" viewBox="0 0 20 100" style="overflow:visible;">
+                  <line x1="10" y1="0" x2="10" y2="88" stroke="#9333ea" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />
+                  <path d="M 4 82 L 10 94 L 16 82" fill="none" stroke="#9333ea" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              `;
+              board.appendChild(arrowOverlay);
+            }
+          } else if (isCurrentStep && state.phase === 'KURANG') {
+            const remGridCol = 3 + rec.col;
+            const box = document.createElement('div');
+            box.className = 'input-box input-kurang active-input-cell';
+            box.textContent = state.inputBuffer || '?';
+            addCell(remainderRow, remGridCol, box);
+          }
+        }
+      }
+
+      /* =======================================================================
+       * 10. RENDER STATUS BAR, HATI, LANGKAH, PANDUAN, KONTROL & KERTAS BURAM
+       * ======================================================================= */
+      function renderHearts(breakingIdx = -1) {
+        const container = document.getElementById('hearts-bar');
+        container.innerHTML = '';
+        for (let i = 0; i < MAX_HEARTS; i++) {
+          const span = document.createElement('span');
+          span.className = 'heart-item';
+          span.textContent = '❤️';
+          if (i >= state.hearts) {
+            span.classList.add('lost');
+            if (i === breakingIdx) span.classList.add('breaking');
+          }
+          container.appendChild(span);
+        }
+      }
+
+      function renderStatusBar() {
+        const levelSelect = document.getElementById('level-select');
+        levelSelect.innerHTML = '';
+        LEVELS.forEach((lvl) => {
+          const isUnlocked = lvl.id <= state.unlockedLevel;
+          const opt = document.createElement('option');
+          opt.value = String(lvl.id);
+          opt.disabled = !isUnlocked;
+          opt.textContent = isUnlocked ? lvl.shortName : `${lvl.shortName} 🔒`;
+          if (lvl.id === state.selectedLevelId) opt.selected = true;
+          levelSelect.appendChild(opt);
+        });
+
+        document.getElementById('badge-progress').textContent = `Soal ${state.questionIndex + 1} / ${QUESTIONS_PER_LEVEL}`;
+        document.getElementById('badge-score').textContent = `Benar: ${state.correctCount}`;
+        document.getElementById('mode-indicator').textContent =
+          state.mode === 'belajar' ? '💡 Mode Belajar' : '🎯 Mode Latihan';
+        document.getElementById('problem-equation').textContent =
+          state.phase === 'SOLVED'
+            ? `${state.dividend} ÷ ${state.divisor} = ${state.dividend / state.divisor}`
+            : `${state.dividend} ÷ ${state.divisor} = ?`;
+      }
+
+      function renderStepPills() {
+        const phases = ['BAGI', 'KALI', 'KURANG', 'TURUNKAN'];
+        const activeIdx = phases.indexOf(state.phase);
+
+        phases.forEach((p, idx) => {
+          const el = document.getElementById(`step-pill-${p}`);
+          el.className = 'step-pill';
+          if (state.phase === 'SOLVED') {
+            el.classList.add('done-ALL');
+          } else if (idx === activeIdx) {
+            el.classList.add(`active-${p}`);
+          } else if (idx < activeIdx) {
+            el.classList.add(`done-${p}`);
+          }
+        });
+      }
+
+      function renderGuidance() {
+        const box = document.getElementById('guidance-box');
+        const icon = document.getElementById('guidance-icon');
+        const text = document.getElementById('guidance-text');
+        const solvedBanner = document.getElementById('solved-banner');
+
+        if (state.phase === 'SOLVED') {
+          box.classList.add('hidden');
+          solvedBanner.classList.remove('hidden');
+          document.getElementById('solved-equation').textContent =
+            `${state.dividend} ÷ ${state.divisor} = ${state.dividend / state.divisor}`;
+          document.getElementById('btn-next-question-label').textContent =
+            state.questionIndex + 1 < QUESTIONS_PER_LEVEL ? 'Lanjut Soal Berikutnya' : 'Lihat Hasil Level';
+          return;
+        }
+
+        solvedBanner.classList.add('hidden');
+
+        // Pada Mode Latihan atau saat Failed, sembunyikan teks panduan detail
+        if (state.phase === 'FAILED' || state.mode === 'latihan') {
+          box.classList.add('hidden');
+          return;
+        }
+
+        const { target, d, qDigit, product, nextDigit } = getExpectedValues();
+        const icons = { BAGI: '🔵', KALI: '🟢', KURANG: '🟠', TURUNKAN: '🟣' };
+
+        box.classList.remove('hidden');
+        box.className = `guidance-banner guidance-${state.phase}`;
+        icon.textContent = icons[state.phase];
+
+        if (state.phase === 'BAGI') {
+          if (target < d) {
+            text.textContent = `Jebakan Nol! ${target} lebih kecil dari ${d}. Tulis 0 di atas atap dulu!`;
+          } else {
+            text.textContent = `Langkah 1 (Bagi): Berapa ${target} dibagi ${d} yang paling dekat tanpa melebihi?`;
+          }
+        } else if (state.phase === 'KALI') {
+          text.textContent = `Langkah 2 (Kali): Kalikan ${qDigit} × ${d} = ?`;
+        } else if (state.phase === 'KURANG') {
+          text.textContent = `Langkah 3 (Kurang): Kurangkan ${target} − ${product} = ?`;
+        } else if (state.phase === 'TURUNKAN') {
+          text.textContent = `Langkah 4 (Turunkan): Ketuk angka ${nextDigit} yang berkedip ungu untuk menurunkannya!`;
+        }
+      }
+
+      function renderControls() {
+        const panel = document.getElementById('controls-panel');
+        const bringdown = document.getElementById('bringdown-action');
+        const numpad = document.getElementById('numpad-container');
+        const btnCheck = document.getElementById('btn-check');
+
+        if (state.phase === 'SOLVED' || state.phase === 'FAILED') {
+          panel.classList.add('hidden');
+          return;
+        }
+
+        panel.classList.remove('hidden');
+
+        if (state.phase === 'TURUNKAN') {
+          const { nextDigit } = getExpectedValues();
+          bringdown.classList.remove('hidden');
+          numpad.classList.add('hidden');
+          document.getElementById('btn-bring-down-label').textContent = `Turunkan Angka ${nextDigit}`;
+        } else {
+          bringdown.classList.add('hidden');
+          numpad.classList.remove('hidden');
+          btnCheck.className = `num-btn num-btn-check phase-${state.phase}`;
+        }
+      }
+
+      function renderScratchpad() {
+        const d = state.divisor;
+        let html = '';
+        for (let i = 1; i <= 9; i++) {
+          html += `
+            <div class="mult-row">
+              <span>${d}×<span class="m-idx">${i}</span></span>
+              <span class="m-eq">=</span>
+              <span class="m-res">${d * i}</span>
+            </div>
+          `;
+        }
+        document.getElementById('scratchpad-list-desktop').innerHTML = html;
+        document.getElementById('scratchpad-list-mobile').innerHTML = html;
+      }
+
+      function renderAll() {
+        renderStatusBar();
+        renderHearts();
+        renderStepPills();
+        renderBoard();
+        renderGuidance();
+        renderControls();
+      }
+
+      /* =======================================================================
+       * 11. MANAJEMEN SEMUA POPUP MODAL
+       * ======================================================================= */
+      function closeAllModals() {
+        ['modal-menu', 'modal-hint', 'modal-out-of-hearts', 'modal-level-result', 'modal-scratchpad'].forEach((id) => {
+          document.getElementById(id).classList.add('hidden');
+        });
+        state.activeModal = null;
+      }
+
+      function openMenuModal(isStopping = false) {
+        if (isStopping) {
+          state.hasStartedSession = false;
+        }
+        closeAllModals();
+        renderMenuModeButtons();
+        document.getElementById('btn-start-game-label').textContent = state.hasStartedSession
+          ? '▶️ Lanjutkan'
+          : '🚀 Mulai Bermain';
+        document.getElementById('modal-menu').classList.remove('hidden');
+        state.activeModal = 'menu';
+      }
+
+      function renderMenuModeButtons() {
+        document.querySelectorAll('[data-menu-mode]').forEach((btn) => {
+          btn.classList.toggle('selected', btn.dataset.menuMode === state.mode);
+        });
+      }
+
+      function openHintModal(hintData) {
+        closeAllModals();
+        document.getElementById('hint-phase-sub').textContent = hintData.sub;
+        document.getElementById('hint-hearts-note').textContent =
+          `Sisa kesempatan: ${'❤️'.repeat(state.hearts)} (${state.hearts} hati)`;
+        document.getElementById('hint-main-text').textContent = hintData.main;
+
+        const extraEl = document.getElementById('hint-extra-text');
+        if (hintData.extra) {
+          extraEl.textContent = hintData.extra;
+          extraEl.classList.remove('hidden');
+        } else {
+          extraEl.classList.add('hidden');
+        }
+
+        document.getElementById('modal-hint').classList.remove('hidden');
+        state.activeModal = 'hint';
+      }
+
+      function openOutOfHeartsModal() {
+        closeAllModals();
+        const quotient = state.dividend / state.divisor;
+        document.getElementById('ooh-answer-reveal').textContent =
+          `${state.dividend} ÷ ${state.divisor} = ${quotient}`;
+
+        const remainingQuestions = QUESTIONS_PER_LEVEL - (state.questionIndex + 1);
+        const maxPossibleCorrect = state.correctCount + remainingQuestions;
+        const canStillPass = remainingQuestions > 0 && maxPossibleCorrect >= MIN_PASS_SCORE;
+
+        document.getElementById('btn-ooh-continue').classList.toggle('hidden', !canStillPass);
+        document.getElementById('ooh-can-continue-note').classList.toggle('hidden', !canStillPass);
+
+        document.getElementById('modal-out-of-hearts').classList.remove('hidden');
+        state.activeModal = 'out_of_hearts';
+      }
+
+      function openLevelResultModal() {
+        closeAllModals();
+        const passed = state.correctCount >= MIN_PASS_SCORE;
+        const isLastLevel = state.selectedLevelId >= LEVELS.length;
+
+        const emojiEl = document.getElementById('result-emoji');
+        const titleEl = document.getElementById('result-title');
+        const subEl = document.getElementById('result-subtitle');
+        const scoreEl = document.getElementById('result-score-big');
+        const passNoteEl = document.getElementById('result-pass-note');
+        const btnNext = document.getElementById('btn-result-next');
+        const btnNextLabel = document.getElementById('btn-result-next-label');
+
+        scoreEl.textContent = `${state.correctCount} / ${QUESTIONS_PER_LEVEL} Soal Benar`;
+
+        if (passed) {
+          emojiEl.textContent = isLastLevel ? '👑' : '🏆';
+          titleEl.textContent = isLastLevel ? 'Juara Porogapit!' : 'Selamat, Level Lulus!';
+          subEl.textContent = isLastLevel
+            ? 'Hebat! Kamu sudah menaklukkan semua level porogapit!'
+            : 'Keren! Kamu berhasil melewati level ini dan membuka level berikutnya.';
+          passNoteEl.style.color = '#047857';
+          passNoteEl.textContent = `Syarat lulus tercapai (minimal ${MIN_PASS_SCORE} soal benar)`;
+
+          if (!isLastLevel && state.unlockedLevel < state.selectedLevelId + 1) {
+            state.unlockedLevel = state.selectedLevelId + 1;
+            saveProgress();
+            renderStatusBar();
+          }
+
+          if (!isLastLevel) {
+            btnNext.classList.remove('hidden');
+            btnNextLabel.textContent = `Lanjut ke ${LEVELS[state.selectedLevelId].shortName} ➜`;
+          } else {
+            btnNext.classList.add('hidden');
+          }
+
+          launchConfetti();
+        } else {
+          emojiEl.textContent = '💪';
+          titleEl.textContent = 'Belum Lulus, Yuk Coba Lagi!';
+          subEl.textContent = 'Jangan menyerah! Latihan sebentar lagi pasti bisa.';
+          passNoteEl.style.color = '#b91c1c';
+          passNoteEl.textContent = `Butuh minimal ${MIN_PASS_SCORE} soal benar untuk lulus level ini.`;
+          btnNext.classList.add('hidden');
+        }
+
+        document.getElementById('modal-level-result').classList.remove('hidden');
+        state.activeModal = 'result';
+      }
+
+      /* =======================================================================
+       * 12. EFEK CONFETTI RINGAN (TANPA LIBRARY EKSTERNAL)
+       * ======================================================================= */
+      function launchConfetti() {
+        const colors = ['#2563eb', '#16a34a', '#f97316', '#9333ea', '#f59e0b', '#e11d48'];
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+          piece.style.animationDelay = `${Math.random() * 0.35}s`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 3200);
+        }
+      }
+
+      /* =======================================================================
+       * 13. EVENT LISTENERS (VIEW SWITCHER, MODAL, NUMPAD, KEYBOARD)
+       * ======================================================================= */
+      function bindEvents() {
+        // Switcher Mode Mobile / Desktop Real-Time
+        document.querySelectorAll('[data-view-switch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setViewMode(btn.dataset.viewSwitch);
+          });
+        });
+
+        // Tombol Pilih Mode di Header
+        document.getElementById('btn-open-menu').addEventListener('click', () => {
+          openMenuModal(false);
+        });
+
+        // Dropdown Ganti Level Terbuka di Header
+        document.getElementById('level-select').addEventListener('change', (e) => {
+          const nextLvl = parseInt(e.target.value, 10);
+          if (nextLvl >= 1 && nextLvl <= state.unlockedLevel) {
+            startLevelSession(nextLvl);
+          }
+        });
+
+        // Pilihan Mode Belajar / Latihan di Popup Awal
+        document.querySelectorAll('[data-menu-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.menuMode;
+            saveProgress();
+            renderMenuModeButtons();
+          });
+        });
+
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+          if (state.hasStartedSession) {
+            closeAllModals();
+            renderAll();
+          } else {
+            startLevelSession(state.selectedLevelId);
+          }
+        });
+
+        // Popup Hint
+        document.getElementById('btn-close-hint').addEventListener('click', closeAllModals);
+
+        // Popup Kesempatan Habis
+        document.getElementById('btn-ooh-continue').addEventListener('click', () => {
+          closeAllModals();
+          proceedToNextQuestionOrFinish();
+        });
+        document.getElementById('btn-ooh-retry').addEventListener('click', () => {
+          startLevelSession(state.selectedLevelId);
+        });
+        document.getElementById('btn-ooh-stop').addEventListener('click', () => {
+          openMenuModal(true);
+        });
+
+        // Popup Evaluasi Akhir Level
+        document.getElementById('btn-result-next').addEventListener('click', () => {
+          const nextLvl = state.selectedLevelId < LEVELS.length ? state.selectedLevelId + 1 : LEVELS.length;
+          startLevelSession(nextLvl);
+        });
+        document.getElementById('btn-result-retry').addEventListener('click', () => {
+          startLevelSession(state.selectedLevelId);
+        });
+        document.getElementById('btn-result-stop').addEventListener('click', () => {
+          openMenuModal(true);
+        });
+
+        // Banner Lanjut Soal Berikutnya & Tombol Turunkan
+        document.getElementById('btn-next-question').addEventListener('click', proceedToNextQuestionOrFinish);
+        document.getElementById('btn-bring-down').addEventListener('click', handleBringDown);
+
+        // Numpad di Layar
+        document.querySelectorAll('#numpad-container button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.key;
+            if (key === 'BACKSPACE') handleBackspace();
+            else if (key === 'ENTER') handleSubmit();
+            else handleDigitKey(key);
+          });
+        });
+
+        // Kertas Buram Modal (Mode Mobile)
+        const mobileModal = document.getElementById('modal-scratchpad');
+        document.getElementById('btn-toggle-scratchpad').addEventListener('click', () => {
+          mobileModal.classList.remove('hidden');
+          state.activeModal = 'scratchpad';
+        });
+
+        const closeMobileScratchpad = () => {
+          mobileModal.classList.add('hidden');
+          if (state.activeModal === 'scratchpad') state.activeModal = null;
+        };
+        document.getElementById('btn-close-modal-scratchpad').addEventListener('click', closeMobileScratchpad);
+        document.getElementById('btn-done-modal-scratchpad').addEventListener('click', closeMobileScratchpad);
+        mobileModal.addEventListener('click', (e) => {
+          if (e.target === mobileModal) closeMobileScratchpad();
+        });
+
+        // Keyboard Fisik (0-9, Backspace, Enter, Spasi, Escape)
+        document.addEventListener('keydown', (e) => {
+          if (state.activeModal === 'hint') {
+            if (e.key === 'Enter' || e.key === 'Escape') {
+              e.preventDefault();
+              closeAllModals();
+            }
+            return;
+          }
+          if (state.activeModal === 'scratchpad') {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              closeMobileScratchpad();
+            }
+            return;
+          }
+          if (state.activeModal !== null) return;
+
+          if (state.phase === 'SOLVED') {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              proceedToNextQuestionOrFinish();
+            }
+            return;
+          }
+
+          if (e.key >= '0' && e.key <= '9') {
+            e.preventDefault();
+            handleDigitKey(e.key);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            handleBackspace();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit();
+          } else if (e.key === ' ' && state.phase === 'TURUNKAN') {
+            e.preventDefault();
+            handleBringDown();
+          }
+        });
+      }
+
+      /* =======================================================================
+       * 14. BOOTSTRAP APLIKASI
+       * ======================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        loadSaveData();
+        bindEvents();
+        setViewMode('mobile'); // Default Mobile-First
+        state.selectedLevelId = 1;
+        state.sessionQuestions = generateSessionQuestions(state.selectedLevelId);
+        loadQuestion(0);
+        openMenuModal(true);
+      });
+    })();
+  </script>
+</body>
+</html>
