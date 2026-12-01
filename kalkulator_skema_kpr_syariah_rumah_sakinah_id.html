@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah Sakinah — Kalkulator KPR Syariah & Cash Bertahap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styling untuk range slider agar lebih modern */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- HEADER & BRANDING AGENCY -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Inline SVG Logo Rumah Sakinah -->
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5" />
+                        <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" />
+                        <path d="M12 11.5c.8-1 2.2-1 3 0 .8 1 .8 2.5 0 3.5L12 18l-3-3c-.8-1-.8-2.5 0-3.5.8-1 2.2-1 3 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Rumah Sakinah</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-full">Property Syariah</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Kalkulator Simulasi KPR Syariah & Cash Bertahap</p>
+                </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3 py-1.5 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Tanpa Riba • Tanpa Denda • Cicilan Flat</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- PANEL KIRI: KONTROL INPUT SIMULASI (5 KOLOM PADA DESKTOP) -->
+            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-6">
+                
+                <!-- 1. Switcher Skema Utama -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Pilih Skema Utama</label>
+                    <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-xl">
+                        <button type="button" id="tab-kpr" onclick="switchScheme('kpr')"
+                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-700 shadow-xs">
+                            KPR Syariah
+                        </button>
+                        <button type="button" id="tab-bertahap" onclick="switchScheme('bertahap')"
+                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                            Cash Bertahap
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Harga Properti -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="input-harga" class="text-sm font-bold text-slate-700">Harga Properti (Normal)</label>
+                        <span class="text-xs text-slate-400">Cash Keras</span>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 font-bold text-sm pointer-events-none">Rp</span>
+                        <input type="text" id="input-harga" inputmode="numeric" value="500.000.000"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-extrabold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                    </div>
+                    <!-- Preset Harga -->
+                    <div class="grid grid-cols-4 gap-2 mt-2.5">
+                        <button type="button" onclick="setPresetHarga(350000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">350 Jt</button>
+                        <button type="button" onclick="setPresetHarga(500000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">500 Jt</button>
+                        <button type="button" onclick="setPresetHarga(750000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">750 Jt</button>
+                        <button type="button" onclick="setPresetHarga(1000000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">1 M</button>
+                    </div>
+                </div>
+
+                <!-- 3. Uang Muka / DP (Sinkronisasi 2 Arah) -->
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-bold text-slate-700">Uang Muka (DP)</label>
+                        <span id="label-plafon-info" class="text-xs font-medium text-slate-500">Plafon: Rp400.000.000</span>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2.5 mb-3">
+                        <!-- Input Persen DP -->
+                        <div class="col-span-4 relative">
+                            <input type="number" id="input-dp-persen" min="0" max="100" step="1" value="20"
+                                class="w-full pl-3 pr-7 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 font-bold text-xs pointer-events-none">%</span>
+                        </div>
+                        <!-- Input Nominal DP -->
+                        <div class="col-span-8 relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs pointer-events-none">Rp</span>
+                            <input type="text" id="input-dp-nominal" inputmode="numeric" value="100.000.000"
+                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- Slider DP -->
+                    <input type="range" id="slider-dp" min="0" max="90" step="1" value="20" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                        <span>0% (Tanpa DP)</span>
+                        <span>30%</span>
+                        <span>60%</span>
+                        <span>90%</span>
+                    </div>
+                </div>
+
+                <!-- 4. Tenor & Margin -->
+                <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Tenor -->
+                    <div>
+                        <label for="input-tenor" class="block text-sm font-bold text-slate-700 mb-1.5">Tenor Cicilan</label>
+                        <div class="flex rounded-xl overflow-hidden border border-slate-300 bg-slate-50 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:bg-white">
+                            <input type="number" id="input-tenor" min="1" max="360" value="10"
+                                class="w-full px-3 py-2 bg-transparent text-slate-900 font-bold text-sm focus:outline-none">
+                            <select id="select-tenor-unit" class="px-2.5 py-2 bg-slate-100 border-l border-slate-300 text-xs font-bold text-slate-700 focus:outline-none">
+                                <option value="tahun" selected>Tahun</option>
+                                <option value="bulan">Bulan</option>
+                            </select>
+                        </div>
+                        <!-- Preset Tenor -->
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <button type="button" onclick="setPresetTenor(1, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">1 Thn</button>
+                            <button type="button" onclick="setPresetTenor(2, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">2 Thn</button>
+                            <button type="button" onclick="setPresetTenor(5, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">5 Thn</button>
+                            <button type="button" onclick="setPresetTenor(10, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">10 Thn</button>
+                            <button type="button" onclick="setPresetTenor(15, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">15 Thn</button>
+                        </div>
+                    </div>
+
+                    <!-- Margin Flat / Markup -->
+                    <div>
+                        <label for="input-margin" id="label-margin-title" class="block text-sm font-bold text-slate-700 mb-1.5">Margin Flat / Thn</label>
+                        <div class="relative">
+                            <input type="number" id="input-margin" min="0" max="50" step="0.1" value="8.5"
+                                class="w-full pl-3.5 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 font-bold text-xs pointer-events-none">%</span>
+                        </div>
+                        <p id="label-margin-desc" class="text-[11px] text-slate-400 mt-2">Margin tetap per tahun (Murabahah)</p>
+                    </div>
+                </div>
+
+                <!-- 5. Diskon Khusus Cash Keras -->
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div>
+                            <label for="input-diskon-keras" class="text-sm font-bold text-slate-700 block">Diskon Cash Keras</label>
+                            <span class="text-[11px] text-slate-400">Potongan harga untuk pembelian tunai</span>
+                        </div>
+                        <div class="relative w-24">
+                            <input type="number" id="input-diskon-keras" min="0" max="50" step="0.5" value="5"
+                                class="w-full pl-2.5 pr-6 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 font-bold text-xs pointer-events-none">%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between px-3.5 py-2.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl text-xs mt-2">
+                        <span class="font-semibold text-emerald-900">Harga Bersih Cash Keras:</span>
+                        <div class="text-right">
+                            <span id="display-harga-diskon" class="font-extrabold text-emerald-700 block text-sm">Rp475.000.000</span>
+                            <span id="display-hemat-diskon" class="text-[11px] text-emerald-600 font-medium">Hemat Rp25.000.000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Personalisasi Calon Pembeli -->
+                <div class="pt-4 border-t border-slate-100">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Personalisasi Penawaran WA</label>
+                    <div class="grid grid-cols-12 gap-2.5">
+                        <div class="col-span-5">
+                            <label for="select-sapaan" class="block text-[11px] font-semibold text-slate-600 mb-1">Sapaan</label>
+                            <select id="select-sapaan" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-semibold text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="Bapak">Bapak</option>
+                                <option value="Ibu">Ibu</option>
+                                <option value="Kak">Kak</option>
+                                <option value="Bapak/Ibu">Bapak/Ibu</option>
+                            </select>
+                        </div>
+                        <div class="col-span-7">
+                            <label for="input-nama-pembeli" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Calon Pembeli</label>
+                            <input type="text" id="input-nama-pembeli" placeholder="Contoh: Hendra / Aisyah"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- PANEL KANAN: HASIL KALKULASI, KOMPARASI & GENERATOR WA (7 KOLOM PADA DESKTOP) -->
+            <section class="lg:col-span-7 space-y-6">
+
+                <!-- 1. KARTU UTAMA HASIL SIMULASI -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 p-6 sm:p-7 text-white">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span id="badge-skema-aktif" class="px-3 py-1 bg-white/15 backdrop-blur-xs rounded-full text-xs font-bold tracking-wide">
+                                KPR Syariah • Tenor 10 Tahun (120 Bln)
+                            </span>
+                            <span class="text-xs text-emerald-100 font-medium">Cicilan Flat Hingga Lunas</span>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-emerald-100 mb-1">Estimasi Cicilan per Bulan</p>
+                        <div class="flex items-baseline gap-2">
+                            <h2 id="res-cicilan" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Rp6.166.667</h2>
+                            <span class="text-sm text-emerald-200 font-medium">/ bulan</span>
+                        </div>
+
+                        <!-- Bar Proporsi DP vs Pokok vs Margin -->
+                        <div class="mt-6">
+                            <div class="flex justify-between text-[11px] text-emerald-100 mb-1.5 font-medium">
+                                <span id="legend-dp">DP: 12%</span>
+                                <span id="legend-pokok">Pokok: 48%</span>
+                                <span id="legend-margin">Margin: 40%</span>
+                            </div>
+                            <div class="w-full h-3 bg-emerald-950/50 rounded-full overflow-hidden flex p-0.5 gap-0.5">
+                                <div id="bar-dp" class="h-full bg-teal-300 rounded-l-full transition-all duration-300" style="width: 12%"></div>
+                                <div id="bar-pokok" class="h-full bg-white transition-all duration-300" style="width: 48%"></div>
+                                <div id="bar-margin" class="h-full bg-amber-300 rounded-r-full transition-all duration-300" style="width: 40%"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-emerald-100/90">
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-300 inline-block"></span>Uang Muka (DP)</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span>Pokok Pembiayaan</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></span>Total Margin</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Grid 4 Metrik -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 bg-white">
+                        <div class="p-4 sm:p-5">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Uang Muka (DP)</p>
+                            <p id="res-dp" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Rp100.000.000</p>
+                            <p id="res-dp-persen" class="text-[11px] text-emerald-600 font-semibold mt-0.5">20% dari harga</p>
+                        </div>
+                        <div class="p-4 sm:p-5">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Plafon Pembiayaan</p>
+                            <p id="res-plafon" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Rp400.000.000</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Sisa pokok unit</p>
+                        </div>
+                        <div class="p-4 sm:p-5">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Total Harga Akad</p>
+                            <p id="res-total-akad" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Rp840.000.000</p>
+                            <p id="res-total-margin" class="text-[11px] text-amber-600 font-semibold mt-0.5">Margin Rp340 Jt</p>
+                        </div>
+                        <div class="p-4 sm:p-5 bg-slate-50/60">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Min. Penghasilan</p>
+                            <p id="res-min-income" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-1">Rp18.500.000</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Rasio 3x cicilan</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. TABEL KOMPARASI 3 SKEMA PEMBAYARAN -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Perbandingan 3 Skema Pembayaran</h3>
+                            <p class="text-xs text-slate-500">Bantu calon pembeli memilih opsi terbaik sesuai kesiapan dana</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                                    <th class="py-3.5 px-4">Komponen</th>
+                                    <th class="py-3.5 px-4">
+                                        <span class="block text-slate-900">Cash Keras</span>
+                                        <span id="tbl-keras-sub" class="text-[11px] font-medium text-emerald-600">Diskon 5% • Lunas</span>
+                                    </th>
+                                    <th class="py-3.5 px-4">
+                                        <span class="block text-slate-900">Cash Bertahap</span>
+                                        <span class="text-[11px] font-normal text-slate-500">DP 30% • 24 Bln (0%)</span>
+                                    </th>
+                                    <th class="py-3.5 px-4 bg-emerald-50/70">
+                                        <span id="tbl-aktif-title" class="block text-emerald-900">KPR Syariah</span>
+                                        <span id="tbl-aktif-sub" class="text-[11px] font-medium text-emerald-700">DP 20% • 10 Thn</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                <tr>
+                                    <td class="py-3 px-4 font-semibold text-slate-600">Uang Muka (DP)</td>
+                                    <td class="py-3 px-4">
+                                        <span id="cmp-keras-normal" class="text-[11px] text-slate-400 line-through block">Rp500.000.000</span>
+                                        <span id="cmp-keras-dp" class="font-bold text-slate-900">Rp475.000.000</span>
+                                    </td>
+                                    <td id="cmp-bertahap-dp" class="py-3 px-4 font-semibold text-slate-800">Rp150.000.000</td>
+                                    <td id="cmp-aktif-dp" class="py-3 px-4 font-bold text-emerald-900 bg-emerald-50/40">Rp100.000.000</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-semibold text-slate-600">Cicilan / Bulan</td>
+                                    <td class="py-3 px-4 font-semibold text-slate-400">Rp0 (Lunas)</td>
+                                    <td id="cmp-bertahap-cicilan" class="py-3 px-4 font-semibold text-slate-800">Rp14.583.333</td>
+                                    <td id="cmp-aktif-cicilan" class="py-3 px-4 font-bold text-emerald-700 bg-emerald-50/40">Rp6.166.667</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-semibold text-slate-600">Potongan / Margin</td>
+                                    <td id="cmp-keras-potongan" class="py-3 px-4 font-semibold text-emerald-600">-Rp25.000.000</td>
+                                    <td class="py-3 px-4 font-medium text-slate-600">Rp0 (0%)</td>
+                                    <td id="cmp-aktif-margin" class="py-3 px-4 font-semibold text-amber-700 bg-emerald-50/40">+Rp340.000.000</td>
+                                </tr>
+                                <tr class="bg-slate-50/50">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">Total Pembayaran</td>
+                                    <td class="py-3.5 px-4">
+                                        <span id="cmp-keras-total" class="font-extrabold text-emerald-700 block">Rp475.000.000</span>
+                                        <span id="cmp-keras-badge" class="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded">Hemat Rp25 Jt</span>
+                                    </td>
+                                    <td id="cmp-bertahap-total" class="py-3.5 px-4 font-bold text-slate-900">Rp500.000.000</td>
+                                    <td id="cmp-aktif-total" class="py-3.5 px-4 font-extrabold text-emerald-950 bg-emerald-50/70">Rp840.000.000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. GENERATOR RINGKASAN WHATSAPP (EDITABLE) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                <!-- Inline SVG Chat/WA Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ringkasan Penawaran WhatsApp</h3>
+                                <p id="wa-edit-status" class="text-xs text-slate-500">Otomatis sinkron dengan simulasi • Dapat diedit langsung</p>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="resetWaTemplate()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 rounded-xl transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                <path d="M3 3v5h5" />
+                            </svg>
+                            <span>Reset Template</span>
+                        </button>
+                    </div>
+
+                    <!-- Textarea Editable -->
+                    <textarea id="wa-textarea" rows="15"
+                        class="w-full p-4 bg-emerald-50/40 border border-emerald-200 rounded-xl text-xs sm:text-[13px] font-mono text-slate-800 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y mb-4"></textarea>
+
+                    <!-- Tombol Aksi Salin & Kirim WA -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <button type="button" id="btn-copy-wa" onclick="copySummaryToClipboard()"
+                            class="sm:col-span-7 py-3 px-4 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 transition">
+                            <svg id="icon-copy" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                            <svg id="icon-check" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span id="text-copy-btn">Salin Ringkasan WA</span>
+                        </button>
+
+                        <a id="btn-direct-wa" href="https://wa.me/" target="_blank" rel="noopener noreferrer"
+                            class="sm:col-span-5 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13" />
+                                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                            </svg>
+                            <span>Kirim ke WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200/80 bg-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-semibold text-slate-700">Rumah Sakinah — Konsultan Properti Syariah Terpercaya</p>
+            <p>Angka simulasi bersifat estimasi & mengikuti akad Murabahah / Istishna yang disepakati.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- STATE APLIKASI ---
+        const state = {
+            scheme: 'kpr',              // 'kpr' atau 'bertahap'
+            harga: 500000000,           // Harga dasar properti
+            dpPersen: 20,               // Persentase DP
+            dpNominal: 100000000,       // Nominal DP
+            tenorValue: 10,             // Angka tenor
+            tenorUnit: 'tahun',         // 'tahun' atau 'bulan'
+            marginPersen: 8.5,          // Margin flat per tahun (%)
+            diskonKerasPersen: 5,       // Diskon cash keras (%)
+            sapaan: 'Bapak',            // Sapaan pembeli
+            namaPembeli: '',            // Nama calon pembeli
+            isWaManuallyEdited: false   // Penanda jika user mengedit textarea secara manual
+        };
+
+        // --- REFERENSI ELEMEN DOM ---
+        const elTabKpr = document.getElementById('tab-kpr');
+        const elTabBertahap = document.getElementById('tab-bertahap');
+        const elInputHarga = document.getElementById('input-harga');
+        const elInputDpPersen = document.getElementById('input-dp-persen');
+        const elInputDpNominal = document.getElementById('input-dp-nominal');
+        const elSliderDp = document.getElementById('slider-dp');
+        const elInputTenor = document.getElementById('input-tenor');
+        const elSelectTenorUnit = document.getElementById('select-tenor-unit');
+        const elInputMargin = document.getElementById('input-margin');
+        const elInputDiskonKeras = document.getElementById('input-diskon-keras');
+        const elSelectSapaan = document.getElementById('select-sapaan');
+        const elInputNamaPembeli = document.getElementById('input-nama-pembeli');
+        const elWaTextarea = document.getElementById('wa-textarea');
+
+        // --- HELPER FORMAT RUPIAH & ANGKA ---
+        const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        });
+
+        const numberFormatter = new Intl.NumberFormat('id-ID');
+
+        function formatRupiah(angka) {
+            if (!isFinite(angka) || isNaN(angka)) return 'Rp0';
+            return rupiahFormatter.format(Math.round(angka)).replace(/\s/g, '');
+        }
+
+        function formatRibuan(angka) {
+            if (!isFinite(angka) || isNaN(angka) || angka <= 0) return '0';
+            return numberFormatter.format(Math.round(angka));
+        }
+
+        function parseAngkaBersih(str) {
+            if (typeof str === 'number') return str;
+            const cleaned = String(str).replace(/[^0-9]/g, '');
+            return cleaned ? parseInt(cleaned, 10) : 0;
+        }
+
+        // --- SWITCH SKEMA UTAMA ---
+        function switchScheme(scheme) {
+            state.scheme = scheme;
+            if (scheme === 'kpr') {
+                elTabKpr.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-700 shadow-xs';
+                elTabBertahap.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                document.getElementById('label-margin-title').textContent = 'Margin Flat / Thn';
+                document.getElementById('label-margin-desc').textContent = 'Margin tetap per tahun (Murabahah)';
+                state.tenorValue = 10;
+                state.tenorUnit = 'tahun';
+                state.marginPersen = 8.5;
+                state.dpPersen = 20;
+            } else {
+                elTabBertahap.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-700 shadow-xs';
+                elTabKpr.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                document.getElementById('label-margin-title').textContent = 'Kenaikan / Markup';
+                document.getElementById('label-margin-desc').textContent = 'Umumnya 0% untuk tenor pendek';
+                state.tenorValue = 2;
+                state.tenorUnit = 'tahun';
+                state.marginPersen = 0;
+                state.dpPersen = 30;
+            }
+
+            state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
+            syncAllInputsFromState();
+            calculateAndRender();
+        }
+
+        // --- PRESET HANDLERS ---
+        function setPresetHarga(nominal) {
+            state.harga = nominal;
+            state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
+            syncAllInputsFromState();
+            calculateAndRender();
+        }
+
+        function setPresetTenor(val, unit) {
+            state.tenorValue = val;
+            state.tenorUnit = unit;
+            elInputTenor.value = val;
+            elSelectTenorUnit.value = unit;
+            calculateAndRender();
+        }
+
+        function syncAllInputsFromState() {
+            elInputHarga.value = formatRibuan(state.harga);
+            elInputDpPersen.value = state.dpPersen;
+            elSliderDp.value = Math.min(90, state.dpPersen);
+            elInputDpNominal.value = formatRibuan(state.dpNominal);
+            elInputTenor.value = state.tenorValue;
+            elSelectTenorUnit.value = state.tenorUnit;
+            elInputMargin.value = state.marginPersen;
+            elInputDiskonKeras.value = state.diskonKerasPersen;
+        }
+
+        // --- KALKULASI & RENDER UTAMA ---
+        function calculateAndRender() {
+            const harga = Math.max(0, state.harga);
+            const dpNominal = Math.min(Math.max(0, state.dpNominal), harga);
+            const plafon = Math.max(0, harga - dpNominal);
+
+            // Konversi tenor ke bulan & tahun
+            const tenorBulan = state.tenorUnit === 'tahun'
+                ? Math.max(1, state.tenorValue * 12)
+                : Math.max(1, state.tenorValue);
+            const tenorTahun = tenorBulan / 12;
+
+            // Perhitungan Margin Flat (Murabahah)
+            const totalMargin = plafon * (state.marginPersen / 100) * tenorTahun;
+            const totalPembiayaanKredit = plafon + totalMargin;
+            const cicilanBulanan = totalPembiayaanKredit / tenorBulan;
+            const totalHargaAkad = dpNominal + totalPembiayaanKredit;
+            const minIncome = cicilanBulanan * 3;
+
+            // Perhitungan Cash Keras + Diskon
+            const nominalDiskonKeras = Math.round(harga * (state.diskonKerasPersen / 100));
+            const hargaSetelahDiskonKeras = Math.max(0, harga - nominalDiskonKeras);
+
+            // Update info plafon & diskon di panel kiri
+            document.getElementById('label-plafon-info').textContent = `Plafon: ${formatRupiah(plafon)}`;
+            document.getElementById('display-harga-diskon').textContent = formatRupiah(hargaSetelahDiskonKeras);
+            document.getElementById('display-hemat-diskon').textContent = state.diskonKerasPersen > 0
+                ? `Hemat ${formatRupiah(nominalDiskonKeras)} (${state.diskonKerasPersen}%)`
+                : 'Tanpa potongan diskon';
+
+            // Update Kartu Utama Panel Kanan
+            const schemeLabel = state.scheme === 'kpr' ? 'KPR Syariah' : 'Cash Bertahap';
+            const tenorText = state.tenorUnit === 'tahun'
+                ? `${state.tenorValue} Tahun (${tenorBulan} Bln)`
+                : `${tenorBulan} Bulan`;
+
+            document.getElementById('badge-skema-aktif').textContent = `${schemeLabel} • Tenor ${tenorText}`;
+            document.getElementById('res-cicilan').textContent = formatRupiah(cicilanBulanan);
+            document.getElementById('res-dp').textContent = formatRupiah(dpNominal);
+            document.getElementById('res-dp-persen').textContent = `${state.dpPersen}% dari harga`;
+            document.getElementById('res-plafon').textContent = formatRupiah(plafon);
+            document.getElementById('res-total-akad').textContent = formatRupiah(totalHargaAkad);
+            document.getElementById('res-total-margin').textContent = `Margin ${formatRupiah(totalMargin)}`;
+            document.getElementById('res-min-income').textContent = formatRupiah(minIncome);
+
+            // Update Visual Bar Proporsi (anti pembagian nol)
+            if (totalHargaAkad > 0) {
+                const pctDp = Math.round((dpNominal / totalHargaAkad) * 100);
+                const pctPokok = Math.round((plafon / totalHargaAkad) * 100);
+                const pctMargin = Math.max(0, 100 - pctDp - pctPokok);
+
+                document.getElementById('bar-dp').style.width = `${pctDp}%`;
+                document.getElementById('bar-pokok').style.width = `${pctPokok}%`;
+                document.getElementById('bar-margin').style.width = `${pctMargin}%`;
+
+                document.getElementById('legend-dp').textContent = `DP: ${pctDp}%`;
+                document.getElementById('legend-pokok').textContent = `Pokok: ${pctPokok}%`;
+                document.getElementById('legend-margin').textContent = `Margin: ${pctMargin}%`;
+            } else {
+                document.getElementById('bar-dp').style.width = '0%';
+                document.getElementById('bar-pokok').style.width = '0%';
+                document.getElementById('bar-margin').style.width = '0%';
+                document.getElementById('legend-dp').textContent = 'DP: 0%';
+                document.getElementById('legend-pokok').textContent = 'Pokok: 0%';
+                document.getElementById('legend-margin').textContent = 'Margin: 0%';
+            }
+
+            // Update Tabel Komparasi 3 Skema
+            // Kolom 1: Cash Keras
+            document.getElementById('tbl-keras-sub').textContent = state.diskonKerasPersen > 0
+                ? `Diskon ${state.diskonKerasPersen}% • Lunas`
+                : 'Harga Dasar • Lunas';
+            const elKerasNormal = document.getElementById('cmp-keras-normal');
+            if (state.diskonKerasPersen > 0) {
+                elKerasNormal.textContent = formatRupiah(harga);
+                elKerasNormal.classList.remove('hidden');
+            } else {
+                elKerasNormal.classList.add('hidden');
+            }
+            document.getElementById('cmp-keras-dp').textContent = formatRupiah(hargaSetelahDiskonKeras);
+            document.getElementById('cmp-keras-potongan').textContent = state.diskonKerasPersen > 0
+                ? `-${formatRupiah(nominalDiskonKeras)}`
+                : 'Rp0';
+            document.getElementById('cmp-keras-total').textContent = formatRupiah(hargaSetelahDiskonKeras);
+
+            const elKerasBadge = document.getElementById('cmp-keras-badge');
+            if (state.diskonKerasPersen > 0) {
+                elKerasBadge.textContent = `Hemat ${formatRupiah(nominalDiskonKeras)}`;
+                elKerasBadge.classList.remove('hidden');
+            } else {
+                elKerasBadge.classList.add('hidden');
+            }
+
+            // Kolom 2: Cash Bertahap Benchmark (DP 30%, 24 Bln, 0%)
+            const bertahapDp = Math.round(harga * 0.30);
+            const bertahapCicilan = (harga - bertahapDp) / 24;
+            document.getElementById('cmp-bertahap-dp').textContent = formatRupiah(bertahapDp);
+            document.getElementById('cmp-bertahap-cicilan').textContent = formatRupiah(bertahapCicilan);
+            document.getElementById('cmp-bertahap-total').textContent = formatRupiah(harga);
+
+            // Kolom 3: Skema Simulasi Aktif
+            document.getElementById('tbl-aktif-title').textContent = schemeLabel;
+            document.getElementById('tbl-aktif-sub').textContent = `DP ${state.dpPersen}% • ${tenorText}`;
+            document.getElementById('cmp-aktif-dp').textContent = formatRupiah(dpNominal);
+            document.getElementById('cmp-aktif-cicilan').textContent = formatRupiah(cicilanBulanan);
+            document.getElementById('cmp-aktif-margin').textContent = `+${formatRupiah(totalMargin)}`;
+            document.getElementById('cmp-aktif-total').textContent = formatRupiah(totalHargaAkad);
+
+            // Generate Template Pesan WhatsApp (jika tidak sedang mode edit manual)
+            if (!state.isWaManuallyEdited) {
+                generateWhatsAppMessage({
+                    schemeLabel,
+                    harga,
+                    dpNominal,
+                    dpPersen: state.dpPersen,
+                    plafon,
+                    tenorText,
+                    cicilanBulanan,
+                    totalHargaAkad,
+                    minIncome,
+                    diskonKerasPersen: state.diskonKerasPersen,
+                    nominalDiskonKeras,
+                    hargaSetelahDiskonKeras
+                });
+            }
+        }
+
+        // --- GENERATOR RINGKASAN WHATSAPP ---
+        function generateWhatsAppMessage(data) {
+            const namaClean = state.namaPembeli.trim();
+            const sapaanLengkap = namaClean ? `${state.sapaan} ${namaClean}` : state.sapaan;
+
+            const blokPromoKeras = data.diskonKerasPersen > 0
+                ? `*Opsi Promo Cash Keras (Diskon ${data.diskonKerasPersen}%):*\n• Harga Normal: ~${formatRupiah(data.harga)}~\n• Harga Promo Tunai: *${formatRupiah(data.hargaSetelahDiskonKeras)}* (Hemat ${formatRupiah(data.nominalDiskonKeras)})`
+                : `*Opsi Pembelian Cash Keras:*\n• Harga Tunai Lunas: *${formatRupiah(data.harga)}*`;
+
+            const message = `Assalamu'alaikum *${sapaanLengkap}*, berikut kami lampirkan rincian simulasi kepemilikan properti syariah dari *Rumah Sakinah*:
+
+*SIMULASI PEMBAYARAN PROPERTI*
+-----------------------------------
+Harga Unit (Normal): ${formatRupiah(data.harga)}
+Skema Pilihan: *${data.schemeLabel} (${data.tenorText})*
+
+*Rincian Dana Awal & Plafon:*
+• Uang Muka (DP ${data.dpPersen}%): ${formatRupiah(data.dpNominal)}
+• Sisa Plafon Pembiayaan: ${formatRupiah(data.plafon)}
+
+*Estimasi Angsuran Flat:*
+• Cicilan Tetap: *${formatRupiah(data.cicilanBulanan)} / bulan*
+• Total Harga Akad: ${formatRupiah(data.totalHargaAkad)}
+• Rekomendasi Penghasilan: ±${formatRupiah(data.minIncome)} / bulan
+
+${blokPromoKeras}
+
+_Catatan: Simulasi ini bersifat estimasi dengan skema cicilan flat hingga lunas (tanpa bunga majemuk & tanpa denda)._
+
+Salam hangat,
+*Tim Konsultan Rumah Sakinah*`;
+
+            elWaTextarea.value = message;
+            updateDirectWaHref(message);
+        }
+
+        function updateDirectWaHref(text) {
+            document.getElementById('btn-direct-wa').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        }
+
+        function resetWaTemplate() {
+            state.isWaManuallyEdited = false;
+            const statusEl = document.getElementById('wa-edit-status');
+            statusEl.textContent = 'Otomatis sinkron dengan simulasi • Dapat diedit langsung';
+            statusEl.className = 'text-xs text-slate-500';
+            calculateAndRender();
+        }
+
+        // --- CLIPBOARD COPY DENGAN FALLBACK IFRAME ---
+        function copySummaryToClipboard() {
+            const text = elWaTextarea.value;
+
+            const fallbackCopy = () => {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = text;
+                tempArea.style.position = 'fixed';
+                tempArea.style.left = '-9999px';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                try {
+                    document.execCommand('copy');
+                    triggerCopySuccessUI();
+                } catch (err) {
+                    console.error('Gagal menyalin ringkasan:', err);
+                } finally {
+                    document.body.removeChild(tempArea);
+                }
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(triggerCopySuccessUI)
+                    .catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function triggerCopySuccessUI() {
+            const btn = document.getElementById('btn-copy-wa');
+            const textSpan = document.getElementById('text-copy-btn');
+            const iconCopy = document.getElementById('icon-copy');
+            const iconCheck = document.getElementById('icon-check');
+
+            btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+            btn.classList.add('bg-emerald-800');
+            textSpan.textContent = 'Tersalin ke Clipboard!';
+            iconCopy.classList.add('hidden');
+            iconCheck.classList.remove('hidden');
+
+            setTimeout(() => {
+                btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+                btn.classList.remove('bg-emerald-800');
+                textSpan.textContent = 'Salin Ringkasan WA';
+                iconCopy.classList.remove('hidden');
+                iconCheck.classList.add('hidden');
+            }, 2200);
+        }
+
+        // --- EVENT LISTENERS INPUT (SINKRONISASI STABIL) ---
+        elInputHarga.addEventListener('input', (e) => {
+            const rawVal = parseAngkaBersih(e.target.value);
+            state.harga = rawVal;
+            e.target.value = rawVal > 0 ? formatRibuan(rawVal) : '';
+
+            // Pertahankan persentase DP saat harga berubah
+            state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
+            elInputDpNominal.value = state.dpNominal > 0 ? formatRibuan(state.dpNominal) : '0';
+            calculateAndRender();
+        });
+
+        elInputHarga.addEventListener('blur', (e) => {
+            if (state.harga <= 0) {
+                state.harga = 100000000;
+                state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
+                syncAllInputsFromState();
+                calculateAndRender();
+            }
+        });
+
+        // Sinkronisasi DP dari Persen -> Nominal & Slider
+        elInputDpPersen.addEventListener('input', (e) => {
+            let pct = parseFloat(e.target.value);
+            if (isNaN(pct)) pct = 0;
+            pct = Math.max(0, Math.min(100, pct));
+
+            state.dpPersen = pct;
+            state.dpNominal = Math.round(state.harga * (pct / 100));
+
+            elSliderDp.value = Math.min(90, pct);
+            elInputDpNominal.value = formatRibuan(state.dpNominal);
+            calculateAndRender();
+        });
+
+        // Sinkronisasi DP dari Slider -> Persen & Nominal
+        elSliderDp.addEventListener('input', (e) => {
+            const pct = parseFloat(e.target.value) || 0;
+            state.dpPersen = pct;
+            state.dpNominal = Math.round(state.harga * (pct / 100));
+
+            elInputDpPersen.value = pct;
+            elInputDpNominal.value = formatRibuan(state.dpNominal);
+            calculateAndRender();
+        });
+
+        // Sinkronisasi DP dari Nominal -> Persen & Slider
+        elInputDpNominal.addEventListener('input', (e) => {
+            let nom = parseAngkaBersih(e.target.value);
+            if (nom > state.harga) nom = state.harga;
+
+            state.dpNominal = nom;
+            e.target.value = nom > 0 ? formatRibuan(nom) : '';
+
+            const pct = state.harga > 0 ? Math.round((nom / state.harga) * 1000) / 10 : 0;
+            state.dpPersen = pct;
+
+            elInputDpPersen.value = pct;
+            elSliderDp.value = Math.min(90, Math.round(pct));
+            calculateAndRender();
+        });
+
+        elInputTenor.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            state.tenorValue = isNaN(val) || val < 1 ? 1 : val;
+            calculateAndRender();
+        });
+
+        elSelectTenorUnit.addEventListener('change', (e) => {
+            state.tenorUnit = e.target.value;
+            calculateAndRender();
+        });
+
+        elInputMargin.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            state.marginPersen = isNaN(val) || val < 0 ? 0 : val;
+            calculateAndRender();
+        });
+
+        elInputDiskonKeras.addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value);
+            if (isNaN(val) || val < 0) val = 0;
+            if (val > 90) val = 90;
+            state.diskonKerasPersen = val;
+            calculateAndRender();
+        });
+
+        elSelectSapaan.addEventListener('change', (e) => {
+            state.sapaan = e.target.value;
+            calculateAndRender();
+        });
+
+        elInputNamaPembeli.addEventListener('input', (e) => {
+            state.namaPembeli = e.target.value;
+            calculateAndRender();
+        });
+
+        elWaTextarea.addEventListener('input', (e) => {
+            state.isWaManuallyEdited = true;
+            const statusEl = document.getElementById('wa-edit-status');
+            statusEl.textContent = 'Mode edit manual aktif (klik "Reset Template" untuk sinkronisasi ulang)';
+            statusEl.className = 'text-xs font-semibold text-amber-600';
+            updateDirectWaHref(e.target.value);
+        });
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            syncAllInputsFromState();
+            calculateAndRender();
+        });
+    </script>
+</body>
+</html>
