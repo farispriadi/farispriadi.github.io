@@ -17,7 +17,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         /* Custom styling untuk range slider agar lebih modern */
@@ -197,45 +197,27 @@
                     </div>
                 </div>
 
-                <!-- 5. Diskon Khusus Cash Keras -->
-                <div class="pt-4 border-t border-slate-100">
+                <!-- 5. Diskon Khusus Cash Keras (Otomatis disable saat skema Cash Bertahap dipilih) -->
+                <div id="section-diskon-keras" class="pt-4 border-t border-slate-100 transition-opacity duration-200">
                     <div class="flex items-center justify-between mb-1.5">
                         <div>
-                            <label for="input-diskon-keras" class="text-sm font-bold text-slate-700 block">Diskon Cash Keras</label>
-                            <span class="text-[11px] text-slate-400">Potongan harga untuk pembelian tunai</span>
+                            <div class="flex items-center gap-1.5">
+                                <label for="input-diskon-keras" id="label-diskon-keras-title" class="text-sm font-bold text-slate-700 block">Diskon Khusus Cash Keras</label>
+                                <span id="badge-diskon-disabled" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-600 rounded-full">Nonaktif</span>
+                            </div>
+                            <span id="label-diskon-keras-desc" class="text-[11px] text-slate-400">Potongan harga untuk pembelian tunai</span>
                         </div>
                         <div class="relative w-24">
                             <input type="number" id="input-diskon-keras" min="0" max="50" step="0.5" value="5"
-                                class="w-full pl-2.5 pr-6 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                class="w-full pl-2.5 pr-6 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed transition">
                             <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 font-bold text-xs pointer-events-none">%</span>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between px-3.5 py-2.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl text-xs mt-2">
-                        <span class="font-semibold text-emerald-900">Harga Bersih Cash Keras:</span>
+                    <div id="box-harga-diskon" class="flex items-center justify-between px-3.5 py-2.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl text-xs mt-2 transition-colors">
+                        <span id="label-harga-diskon" class="font-semibold text-emerald-900">Harga Bersih Cash Keras:</span>
                         <div class="text-right">
                             <span id="display-harga-diskon" class="font-extrabold text-emerald-700 block text-sm">Rp475.000.000</span>
-                            <span id="display-hemat-diskon" class="text-[11px] text-emerald-600 font-medium">Hemat Rp25.000.000</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 6. Personalisasi Calon Pembeli -->
-                <div class="pt-4 border-t border-slate-100">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Personalisasi Penawaran WA</label>
-                    <div class="grid grid-cols-12 gap-2.5">
-                        <div class="col-span-5">
-                            <label for="select-sapaan" class="block text-[11px] font-semibold text-slate-600 mb-1">Sapaan</label>
-                            <select id="select-sapaan" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-semibold text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                <option value="Bapak">Bapak</option>
-                                <option value="Ibu">Ibu</option>
-                                <option value="Kak">Kak</option>
-                                <option value="Bapak/Ibu">Bapak/Ibu</option>
-                            </select>
-                        </div>
-                        <div class="col-span-7">
-                            <label for="input-nama-pembeli" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Calon Pembeli</label>
-                            <input type="text" id="input-nama-pembeli" placeholder="Contoh: Hendra / Aisyah"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span id="display-hemat-diskon" class="text-[11px] text-emerald-600 font-medium">Hemat Rp25.000.000 (5%)</span>
                         </div>
                     </div>
                 </div>
@@ -360,7 +342,7 @@
                                     <td class="py-3.5 px-4 font-bold text-slate-800">Total Pembayaran</td>
                                     <td class="py-3.5 px-4">
                                         <span id="cmp-keras-total" class="font-extrabold text-emerald-700 block">Rp475.000.000</span>
-                                        <span id="cmp-keras-badge" class="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded">Hemat Rp25 Jt</span>
+                                        <span id="cmp-keras-badge" class="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded">Hemat Rp25.000.000</span>
                                     </td>
                                     <td id="cmp-bertahap-total" class="py-3.5 px-4 font-bold text-slate-900">Rp500.000.000</td>
                                     <td id="cmp-aktif-total" class="py-3.5 px-4 font-extrabold text-emerald-950 bg-emerald-50/70">Rp840.000.000</td>
@@ -372,7 +354,7 @@
 
                 <!-- 3. GENERATOR RINGKASAN WHATSAPP (EDITABLE) -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div class="flex items-center gap-2.5">
                             <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                                 <!-- Inline SVG Chat/WA Icon -->
@@ -394,6 +376,26 @@
                             </svg>
                             <span>Reset Template</span>
                         </button>
+                    </div>
+
+                    <!-- Personalisasi Calon Pembeli (Ditempatkan langsung di atas pratinjau WA) -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl mb-3.5">
+                        <div class="grid grid-cols-12 gap-2.5">
+                            <div class="col-span-4 sm:col-span-4">
+                                <label for="select-sapaan" class="block text-[11px] font-bold text-slate-600 mb-1">Sapaan</label>
+                                <select id="select-sapaan" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Bapak">Bapak</option>
+                                    <option value="Ibu">Ibu</option>
+                                    <option value="Kak">Kak</option>
+                                    <option value="Bapak/Ibu">Bapak/Ibu</option>
+                                </select>
+                            </div>
+                            <div class="col-span-8 sm:col-span-8">
+                                <label for="input-nama-pembeli" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Calon Pembeli</label>
+                                <input type="text" id="input-nama-pembeli" placeholder="Ketik nama pembeli (misal: Hendra / Aisyah)..."
+                                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 font-medium text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Textarea Editable -->
@@ -463,6 +465,7 @@
         const elInputTenor = document.getElementById('input-tenor');
         const elSelectTenorUnit = document.getElementById('select-tenor-unit');
         const elInputMargin = document.getElementById('input-margin');
+        const elSectionDiskonKeras = document.getElementById('section-diskon-keras');
         const elInputDiskonKeras = document.getElementById('input-diskon-keras');
         const elSelectSapaan = document.getElementById('select-sapaan');
         const elInputNamaPembeli = document.getElementById('input-nama-pembeli');
@@ -497,11 +500,31 @@
         // --- SWITCH SKEMA UTAMA ---
         function switchScheme(scheme) {
             state.scheme = scheme;
+            const badgeDiskonDisabled = document.getElementById('badge-diskon-disabled');
+            const labelDiskonTitle = document.getElementById('label-diskon-keras-title');
+            const labelDiskonDesc = document.getElementById('label-diskon-keras-desc');
+            const boxHargaDiskon = document.getElementById('box-harga-diskon');
+            const labelHargaDiskon = document.getElementById('label-harga-diskon');
+            const displayHargaDiskon = document.getElementById('display-harga-diskon');
+            const displayHematDiskon = document.getElementById('display-hemat-diskon');
+
             if (scheme === 'kpr') {
                 elTabKpr.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-700 shadow-xs';
                 elTabBertahap.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
                 document.getElementById('label-margin-title').textContent = 'Margin Flat / Thn';
                 document.getElementById('label-margin-desc').textContent = 'Margin tetap per tahun (Murabahah)';
+
+                // Aktifkan kembali input diskon cash keras
+                elInputDiskonKeras.disabled = false;
+                elSectionDiskonKeras.classList.remove('opacity-60');
+                badgeDiskonDisabled.classList.add('hidden');
+                labelDiskonTitle.className = 'text-sm font-bold text-slate-700 block';
+                labelDiskonDesc.textContent = 'Potongan harga untuk pembelian tunai';
+                boxHargaDiskon.className = 'flex items-center justify-between px-3.5 py-2.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl text-xs mt-2 transition-colors';
+                labelHargaDiskon.className = 'font-semibold text-emerald-900';
+                displayHargaDiskon.className = 'font-extrabold text-emerald-700 block text-sm';
+                displayHematDiskon.className = 'text-[11px] text-emerald-600 font-medium';
+
                 state.tenorValue = 10;
                 state.tenorUnit = 'tahun';
                 state.marginPersen = 8.5;
@@ -511,22 +534,36 @@
                 elTabKpr.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
                 document.getElementById('label-margin-title').textContent = 'Kenaikan / Markup';
                 document.getElementById('label-margin-desc').textContent = 'Umumnya 0% untuk tenor pendek';
+
+                // Nonaktifkan (disable) input diskon cash keras saat Cash Bertahap dipilih
+                elInputDiskonKeras.disabled = true;
+                elSectionDiskonKeras.classList.add('opacity-60');
+                badgeDiskonDisabled.classList.remove('hidden');
+                labelDiskonTitle.className = 'text-sm font-bold text-slate-400 block';
+                labelDiskonDesc.textContent = 'Input dikunci saat mode Cash Bertahap';
+                boxHargaDiskon.className = 'flex items-center justify-between px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs mt-2 transition-colors';
+                labelHargaDiskon.className = 'font-semibold text-slate-500';
+                displayHargaDiskon.className = 'font-extrabold text-slate-500 block text-sm';
+                displayHematDiskon.className = 'text-[11px] text-slate-400 font-medium';
+
                 state.tenorValue = 2;
                 state.tenorUnit = 'tahun';
                 state.marginPersen = 0;
                 state.dpPersen = 30;
             }
 
-            state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
-            syncAllInputsFromState();
+            elInputTenor.value = state.tenorValue;
+            elSelectTenorUnit.value = state.tenorUnit;
+            elInputMargin.value = state.marginPersen;
+            syncDpFromPersen(state.dpPersen);
             calculateAndRender();
         }
 
-        // --- PRESET HANDLERS ---
+        // --- PRESET HARGA & TENOR ---
         function setPresetHarga(nominal) {
             state.harga = nominal;
-            state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
-            syncAllInputsFromState();
+            elInputHarga.value = formatRibuan(nominal);
+            syncDpFromPersen(state.dpPersen);
             calculateAndRender();
         }
 
@@ -538,104 +575,109 @@
             calculateAndRender();
         }
 
-        function syncAllInputsFromState() {
-            elInputHarga.value = formatRibuan(state.harga);
-            elInputDpPersen.value = state.dpPersen;
-            elSliderDp.value = Math.min(90, state.dpPersen);
+        // --- SINKRONISASI DP DUA ARAH ---
+        function syncDpFromPersen(persen) {
+            const clamped = Math.max(0, Math.min(100, isNaN(persen) ? 0 : persen));
+            state.dpPersen = clamped;
+            state.dpNominal = Math.round((clamped / 100) * state.harga);
+
+            elInputDpPersen.value = clamped;
+            elSliderDp.value = Math.min(90, clamped);
             elInputDpNominal.value = formatRibuan(state.dpNominal);
-            elInputTenor.value = state.tenorValue;
-            elSelectTenorUnit.value = state.tenorUnit;
-            elInputMargin.value = state.marginPersen;
-            elInputDiskonKeras.value = state.diskonKerasPersen;
         }
 
-        // --- KALKULASI & RENDER UTAMA ---
+        function syncDpFromNominal(nominal) {
+            const clampedNominal = Math.max(0, Math.min(state.harga, isNaN(nominal) ? 0 : nominal));
+            state.dpNominal = clampedNominal;
+            state.dpPersen = state.harga > 0 ? Math.round((clampedNominal / state.harga) * 100) : 0;
+
+            elInputDpNominal.value = formatRibuan(clampedNominal);
+            elInputDpPersen.value = state.dpPersen;
+            elSliderDp.value = Math.min(90, state.dpPersen);
+        }
+
+        // --- FUNGSI KALKULASI UTAMA & RENDER UI ---
         function calculateAndRender() {
             const harga = Math.max(0, state.harga);
-            const dpNominal = Math.min(Math.max(0, state.dpNominal), harga);
+            const dpNominal = Math.min(harga, Math.max(0, state.dpNominal));
+            const dpPersen = harga > 0 ? ((dpNominal / harga) * 100) : 0;
             const plafon = Math.max(0, harga - dpNominal);
 
-            // Konversi tenor ke bulan & tahun
-            const tenorBulan = state.tenorUnit === 'tahun'
-                ? Math.max(1, state.tenorValue * 12)
-                : Math.max(1, state.tenorValue);
+            const tenorVal = Math.max(1, state.tenorValue);
+            const tenorBulan = state.tenorUnit === 'tahun' ? tenorVal * 12 : tenorVal;
             const tenorTahun = tenorBulan / 12;
 
-            // Perhitungan Margin Flat (Murabahah)
-            const totalMargin = plafon * (state.marginPersen / 100) * tenorTahun;
+            // Margin Flat per tahun
+            const marginRate = Math.max(0, state.marginPersen) / 100;
+            const totalMargin = Math.round(plafon * marginRate * tenorTahun);
             const totalPembiayaanKredit = plafon + totalMargin;
-            const cicilanBulanan = totalPembiayaanKredit / tenorBulan;
+            const cicilanBulanan = tenorBulan > 0 ? Math.round(totalPembiayaanKredit / tenorBulan) : 0;
             const totalHargaAkad = dpNominal + totalPembiayaanKredit;
             const minIncome = cicilanBulanan * 3;
 
-            // Perhitungan Cash Keras + Diskon
-            const nominalDiskonKeras = Math.round(harga * (state.diskonKerasPersen / 100));
+            // Perhitungan Cash Keras + Diskon (Tetap dihitung untuk tabel perbandingan meski input diskon disabled)
+            const diskonKerasPersen = Math.max(0, state.diskonKerasPersen);
+            const nominalDiskonKeras = Math.round(harga * (diskonKerasPersen / 100));
             const hargaSetelahDiskonKeras = Math.max(0, harga - nominalDiskonKeras);
 
             // Update info plafon & diskon di panel kiri
             document.getElementById('label-plafon-info').textContent = `Plafon: ${formatRupiah(plafon)}`;
             document.getElementById('display-harga-diskon').textContent = formatRupiah(hargaSetelahDiskonKeras);
-            document.getElementById('display-hemat-diskon').textContent = state.diskonKerasPersen > 0
-                ? `Hemat ${formatRupiah(nominalDiskonKeras)} (${state.diskonKerasPersen}%)`
+            document.getElementById('display-hemat-diskon').textContent = diskonKerasPersen > 0
+                ? `Hemat ${formatRupiah(nominalDiskonKeras)} (${diskonKerasPersen}%)`
                 : 'Tanpa potongan diskon';
 
             // Update Kartu Utama Panel Kanan
-            const schemeLabel = state.scheme === 'kpr' ? 'KPR Syariah' : 'Cash Bertahap';
-            const tenorText = state.tenorUnit === 'tahun'
-                ? `${state.tenorValue} Tahun (${tenorBulan} Bln)`
+            const namaSkema = state.scheme === 'kpr' ? 'KPR Syariah' : 'Cash Bertahap';
+            const labelTenorText = state.tenorUnit === 'tahun'
+                ? `${tenorVal} Tahun (${tenorBulan} Bln)`
                 : `${tenorBulan} Bulan`;
 
-            document.getElementById('badge-skema-aktif').textContent = `${schemeLabel} • Tenor ${tenorText}`;
+            document.getElementById('badge-skema-aktif').textContent = `${namaSkema} • Tenor ${labelTenorText}`;
             document.getElementById('res-cicilan').textContent = formatRupiah(cicilanBulanan);
             document.getElementById('res-dp').textContent = formatRupiah(dpNominal);
-            document.getElementById('res-dp-persen').textContent = `${state.dpPersen}% dari harga`;
+            document.getElementById('res-dp-persen').textContent = `${Math.round(dpPersen)}% dari harga`;
             document.getElementById('res-plafon').textContent = formatRupiah(plafon);
             document.getElementById('res-total-akad').textContent = formatRupiah(totalHargaAkad);
-            document.getElementById('res-total-margin').textContent = `Margin ${formatRupiah(totalMargin)}`;
+            document.getElementById('res-total-margin').textContent = totalMargin > 0
+                ? `Margin ${formatRupiah(totalMargin)}`
+                : 'Tanpa Margin (0%)';
             document.getElementById('res-min-income').textContent = formatRupiah(minIncome);
 
-            // Update Visual Bar Proporsi (anti pembagian nol)
-            if (totalHargaAkad > 0) {
-                const pctDp = Math.round((dpNominal / totalHargaAkad) * 100);
-                const pctPokok = Math.round((plafon / totalHargaAkad) * 100);
-                const pctMargin = Math.max(0, 100 - pctDp - pctPokok);
+            // Update Bar Proporsi Visual
+            const denom = totalHargaAkad > 0 ? totalHargaAkad : 1;
+            const pctDp = Math.round((dpNominal / denom) * 100);
+            const pctPokok = Math.round((plafon / denom) * 100);
+            const pctMargin = Math.max(0, 100 - pctDp - pctPokok);
 
-                document.getElementById('bar-dp').style.width = `${pctDp}%`;
-                document.getElementById('bar-pokok').style.width = `${pctPokok}%`;
-                document.getElementById('bar-margin').style.width = `${pctMargin}%`;
+            document.getElementById('legend-dp').textContent = `DP: ${pctDp}%`;
+            document.getElementById('legend-pokok').textContent = `Pokok: ${pctPokok}%`;
+            document.getElementById('legend-margin').textContent = `Margin: ${pctMargin}%`;
 
-                document.getElementById('legend-dp').textContent = `DP: ${pctDp}%`;
-                document.getElementById('legend-pokok').textContent = `Pokok: ${pctPokok}%`;
-                document.getElementById('legend-margin').textContent = `Margin: ${pctMargin}%`;
-            } else {
-                document.getElementById('bar-dp').style.width = '0%';
-                document.getElementById('bar-pokok').style.width = '0%';
-                document.getElementById('bar-margin').style.width = '0%';
-                document.getElementById('legend-dp').textContent = 'DP: 0%';
-                document.getElementById('legend-pokok').textContent = 'Pokok: 0%';
-                document.getElementById('legend-margin').textContent = 'Margin: 0%';
-            }
+            document.getElementById('bar-dp').style.width = `${pctDp}%`;
+            document.getElementById('bar-pokok').style.width = `${pctPokok}%`;
+            document.getElementById('bar-margin').style.width = `${pctMargin}%`;
 
             // Update Tabel Komparasi 3 Skema
-            // Kolom 1: Cash Keras
-            document.getElementById('tbl-keras-sub').textContent = state.diskonKerasPersen > 0
-                ? `Diskon ${state.diskonKerasPersen}% • Lunas`
-                : 'Harga Dasar • Lunas';
+            // Kolom 1: Cash Keras (Selalu mencantumkan perhitungan diskon)
+            document.getElementById('tbl-keras-sub').textContent = diskonKerasPersen > 0
+                ? `Diskon ${diskonKerasPersen}% • Lunas`
+                : '0% (Harga Normal)';
             const elKerasNormal = document.getElementById('cmp-keras-normal');
-            if (state.diskonKerasPersen > 0) {
+            if (diskonKerasPersen > 0) {
                 elKerasNormal.textContent = formatRupiah(harga);
                 elKerasNormal.classList.remove('hidden');
             } else {
                 elKerasNormal.classList.add('hidden');
             }
             document.getElementById('cmp-keras-dp').textContent = formatRupiah(hargaSetelahDiskonKeras);
-            document.getElementById('cmp-keras-potongan').textContent = state.diskonKerasPersen > 0
+            document.getElementById('cmp-keras-potongan').textContent = diskonKerasPersen > 0
                 ? `-${formatRupiah(nominalDiskonKeras)}`
                 : 'Rp0';
             document.getElementById('cmp-keras-total').textContent = formatRupiah(hargaSetelahDiskonKeras);
 
             const elKerasBadge = document.getElementById('cmp-keras-badge');
-            if (state.diskonKerasPersen > 0) {
+            if (diskonKerasPersen > 0) {
                 elKerasBadge.textContent = `Hemat ${formatRupiah(nominalDiskonKeras)}`;
                 elKerasBadge.classList.remove('hidden');
             } else {
@@ -643,197 +685,141 @@
             }
 
             // Kolom 2: Cash Bertahap Benchmark (DP 30%, 24 Bln, 0%)
-            const bertahapDp = Math.round(harga * 0.30);
-            const bertahapCicilan = (harga - bertahapDp) / 24;
-            document.getElementById('cmp-bertahap-dp').textContent = formatRupiah(bertahapDp);
-            document.getElementById('cmp-bertahap-cicilan').textContent = formatRupiah(bertahapCicilan);
+            const benchDp = Math.round(harga * 0.30);
+            const benchPlafon = Math.max(0, harga - benchDp);
+            const benchCicilan = Math.round(benchPlafon / 24);
+            document.getElementById('cmp-bertahap-dp').textContent = formatRupiah(benchDp);
+            document.getElementById('cmp-bertahap-cicilan').textContent = formatRupiah(benchCicilan);
             document.getElementById('cmp-bertahap-total').textContent = formatRupiah(harga);
 
-            // Kolom 3: Skema Simulasi Aktif
-            document.getElementById('tbl-aktif-title').textContent = schemeLabel;
-            document.getElementById('tbl-aktif-sub').textContent = `DP ${state.dpPersen}% • ${tenorText}`;
+            // Kolom 3: Skema Aktif
+            document.getElementById('tbl-aktif-title').textContent = namaSkema;
+            document.getElementById('tbl-aktif-sub').textContent = `DP ${Math.round(dpPersen)}% • ${tenorBulan} Bln`;
             document.getElementById('cmp-aktif-dp').textContent = formatRupiah(dpNominal);
             document.getElementById('cmp-aktif-cicilan').textContent = formatRupiah(cicilanBulanan);
-            document.getElementById('cmp-aktif-margin').textContent = `+${formatRupiah(totalMargin)}`;
+            document.getElementById('cmp-aktif-margin').textContent = totalMargin > 0
+                ? `+${formatRupiah(totalMargin)}`
+                : 'Rp0 (0%)';
             document.getElementById('cmp-aktif-total').textContent = formatRupiah(totalHargaAkad);
 
-            // Generate Template Pesan WhatsApp (jika tidak sedang mode edit manual)
+            // Update Template WhatsApp jika tidak sedang dalam mode edit manual
             if (!state.isWaManuallyEdited) {
-                generateWhatsAppMessage({
-                    schemeLabel,
+                updateWaTemplate({
+                    namaSkema,
+                    labelTenorText,
                     harga,
+                    dpPersen: Math.round(dpPersen),
                     dpNominal,
-                    dpPersen: state.dpPersen,
                     plafon,
-                    tenorText,
                     cicilanBulanan,
                     totalHargaAkad,
                     minIncome,
-                    diskonKerasPersen: state.diskonKerasPersen,
+                    diskonKerasPersen,
                     nominalDiskonKeras,
                     hargaSetelahDiskonKeras
                 });
             }
         }
 
-        // --- GENERATOR RINGKASAN WHATSAPP ---
-        function generateWhatsAppMessage(data) {
-            const namaClean = state.namaPembeli.trim();
-            const sapaanLengkap = namaClean ? `${state.sapaan} ${namaClean}` : state.sapaan;
+        // --- GENERATOR TEMPLATE WHATSAPP ---
+        function updateWaTemplate(data) {
+            const namaTrim = state.namaPembeli.trim();
+            const sapaanLengkap = namaTrim ? `${state.sapaan} ${namaTrim}` : state.sapaan;
 
-            const blokPromoKeras = data.diskonKerasPersen > 0
-                ? `*Opsi Promo Cash Keras (Diskon ${data.diskonKerasPersen}%):*\n• Harga Normal: ~${formatRupiah(data.harga)}~\n• Harga Promo Tunai: *${formatRupiah(data.hargaSetelahDiskonKeras)}* (Hemat ${formatRupiah(data.nominalDiskonKeras)})`
-                : `*Opsi Pembelian Cash Keras:*\n• Harga Tunai Lunas: *${formatRupiah(data.harga)}*`;
+            let barisDiskonKeras = '';
+            if (state.scheme === 'kpr' && data.diskonKerasPersen > 0) {
+                barisDiskonKeras = `\n*Opsi Promo Cash Keras:*\n• Diskon Spesial ${data.diskonKerasPersen}%: *${formatRupiah(data.hargaSetelahDiskonKeras)}* (Hemat ${formatRupiah(data.nominalDiskonKeras)})\n`;
+            }
 
-            const message = `Assalamu'alaikum *${sapaanLengkap}*, berikut kami lampirkan rincian simulasi kepemilikan properti syariah dari *Rumah Sakinah*:
+            const pesan = `Assalamu'alaikum *${sapaanLengkap}*,\nBerikut kami sampaikan simulasi kepemilikan unit dari *Rumah Sakinah*:\n\n*SIMULASI PEMBAYARAN PROPERTI*\n-----------------------------------\nHarga Normal: ${formatRupiah(data.harga)}\nSkema Pilihan: *${data.namaSkema} (${data.labelTenorText})*\n\n*Rincian Dana Awal:*\n• Uang Muka (DP ${data.dpPersen}%): *${formatRupiah(data.dpNominal)}*\n• Sisa Plafon Pokok: ${formatRupiah(data.plafon)}\n\n*Estimasi Angsuran Flat:*\n• Cicilan / Bulan: *${formatRupiah(data.cicilanBulanan)}*\n• Total Harga Akad: ${formatRupiah(data.totalHargaAkad)}\n• Est. Min. Penghasilan: ±${formatRupiah(data.minIncome)} / bln\n${barisDiskonKeras}\n_Catatan: Akad jual beli syariah tanpa riba, tanpa denda, dan cicilan tetap hingga lunas._\n\nApakah ${sapaanLengkap} berkenan kami jadwalkan untuk survei lokasi pekan ini?\n\nSalam hangat,\n*Tim Konsultan Rumah Sakinah*`;
 
-*SIMULASI PEMBAYARAN PROPERTI*
------------------------------------
-Harga Unit (Normal): ${formatRupiah(data.harga)}
-Skema Pilihan: *${data.schemeLabel} (${data.tenorText})*
-
-*Rincian Dana Awal & Plafon:*
-• Uang Muka (DP ${data.dpPersen}%): ${formatRupiah(data.dpNominal)}
-• Sisa Plafon Pembiayaan: ${formatRupiah(data.plafon)}
-
-*Estimasi Angsuran Flat:*
-• Cicilan Tetap: *${formatRupiah(data.cicilanBulanan)} / bulan*
-• Total Harga Akad: ${formatRupiah(data.totalHargaAkad)}
-• Rekomendasi Penghasilan: ±${formatRupiah(data.minIncome)} / bulan
-
-${blokPromoKeras}
-
-_Catatan: Simulasi ini bersifat estimasi dengan skema cicilan flat hingga lunas (tanpa bunga majemuk & tanpa denda)._
-
-Salam hangat,
-*Tim Konsultan Rumah Sakinah*`;
-
-            elWaTextarea.value = message;
-            updateDirectWaHref(message);
+            elWaTextarea.value = pesan;
+            updateDirectWaLink();
         }
 
-        function updateDirectWaHref(text) {
-            document.getElementById('btn-direct-wa').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        function updateDirectWaLink() {
+            const encodedText = encodeURIComponent(elWaTextarea.value);
+            document.getElementById('btn-direct-wa').href = `https://wa.me/?text=${encodedText}`;
         }
 
         function resetWaTemplate() {
             state.isWaManuallyEdited = false;
-            const statusEl = document.getElementById('wa-edit-status');
-            statusEl.textContent = 'Otomatis sinkron dengan simulasi • Dapat diedit langsung';
-            statusEl.className = 'text-xs text-slate-500';
+            document.getElementById('wa-edit-status').textContent = 'Otomatis sinkron dengan simulasi • Dapat diedit langsung';
+            document.getElementById('wa-edit-status').className = 'text-xs text-slate-500';
             calculateAndRender();
         }
 
-        // --- CLIPBOARD COPY DENGAN FALLBACK IFRAME ---
+        // --- SALIN RINGKASAN KE CLIPBOARD ---
         function copySummaryToClipboard() {
-            const text = elWaTextarea.value;
+            elWaTextarea.select();
+            elWaTextarea.setSelectionRange(0, 99999);
 
-            const fallbackCopy = () => {
-                const tempArea = document.createElement('textarea');
-                tempArea.value = text;
-                tempArea.style.position = 'fixed';
-                tempArea.style.left = '-9999px';
-                document.body.appendChild(tempArea);
-                tempArea.select();
-                try {
-                    document.execCommand('copy');
-                    triggerCopySuccessUI();
-                } catch (err) {
-                    console.error('Gagal menyalin ringkasan:', err);
-                } finally {
-                    document.body.removeChild(tempArea);
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(elWaTextarea.value);
                 }
-            };
-
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text)
-                    .then(triggerCopySuccessUI)
-                    .catch(fallbackCopy);
-            } else {
-                fallbackCopy();
             }
-        }
 
-        function triggerCopySuccessUI() {
+            // Hilangkan highlight seleksi teks setelah menyalin
+            if (window.getSelection) {
+                window.getSelection().removeAllRanges();
+            }
+
             const btn = document.getElementById('btn-copy-wa');
-            const textSpan = document.getElementById('text-copy-btn');
             const iconCopy = document.getElementById('icon-copy');
             const iconCheck = document.getElementById('icon-check');
+            const textBtn = document.getElementById('text-copy-btn');
 
             btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-            btn.classList.add('bg-emerald-800');
-            textSpan.textContent = 'Tersalin ke Clipboard!';
+            btn.classList.add('bg-emerald-700');
             iconCopy.classList.add('hidden');
             iconCheck.classList.remove('hidden');
+            textBtn.textContent = 'Ringkasan Tersalin!';
 
             setTimeout(() => {
                 btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-                btn.classList.remove('bg-emerald-800');
-                textSpan.textContent = 'Salin Ringkasan WA';
+                btn.classList.remove('bg-emerald-700');
                 iconCopy.classList.remove('hidden');
                 iconCheck.classList.add('hidden');
+                textBtn.textContent = 'Salin Ringkasan WA';
             }, 2200);
         }
 
-        // --- EVENT LISTENERS INPUT (SINKRONISASI STABIL) ---
+        // --- EVENT LISTENERS ---
         elInputHarga.addEventListener('input', (e) => {
-            const rawVal = parseAngkaBersih(e.target.value);
-            state.harga = rawVal;
-            e.target.value = rawVal > 0 ? formatRibuan(rawVal) : '';
-
-            // Pertahankan persentase DP saat harga berubah
-            state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
-            elInputDpNominal.value = state.dpNominal > 0 ? formatRibuan(state.dpNominal) : '0';
+            const val = parseAngkaBersih(e.target.value);
+            state.harga = val;
+            e.target.value = val > 0 ? formatRibuan(val) : '';
+            syncDpFromPersen(state.dpPersen);
             calculateAndRender();
         });
 
         elInputHarga.addEventListener('blur', (e) => {
-            if (state.harga <= 0) {
-                state.harga = 100000000;
-                state.dpNominal = Math.round(state.harga * (state.dpPersen / 100));
-                syncAllInputsFromState();
-                calculateAndRender();
+            if (!state.harga || state.harga <= 0) {
+                state.harga = 500000000;
             }
+            e.target.value = formatRibuan(state.harga);
+            syncDpFromPersen(state.dpPersen);
+            calculateAndRender();
         });
 
-        // Sinkronisasi DP dari Persen -> Nominal & Slider
         elInputDpPersen.addEventListener('input', (e) => {
-            let pct = parseFloat(e.target.value);
-            if (isNaN(pct)) pct = 0;
-            pct = Math.max(0, Math.min(100, pct));
-
-            state.dpPersen = pct;
-            state.dpNominal = Math.round(state.harga * (pct / 100));
-
-            elSliderDp.value = Math.min(90, pct);
-            elInputDpNominal.value = formatRibuan(state.dpNominal);
+            const val = parseFloat(e.target.value);
+            syncDpFromPersen(isNaN(val) ? 0 : val);
             calculateAndRender();
         });
 
-        // Sinkronisasi DP dari Slider -> Persen & Nominal
         elSliderDp.addEventListener('input', (e) => {
-            const pct = parseFloat(e.target.value) || 0;
-            state.dpPersen = pct;
-            state.dpNominal = Math.round(state.harga * (pct / 100));
-
-            elInputDpPersen.value = pct;
-            elInputDpNominal.value = formatRibuan(state.dpNominal);
+            const val = parseFloat(e.target.value);
+            syncDpFromPersen(isNaN(val) ? 0 : val);
             calculateAndRender();
         });
 
-        // Sinkronisasi DP dari Nominal -> Persen & Slider
         elInputDpNominal.addEventListener('input', (e) => {
-            let nom = parseAngkaBersih(e.target.value);
-            if (nom > state.harga) nom = state.harga;
-
-            state.dpNominal = nom;
-            e.target.value = nom > 0 ? formatRibuan(nom) : '';
-
-            const pct = state.harga > 0 ? Math.round((nom / state.harga) * 1000) / 10 : 0;
-            state.dpPersen = pct;
-
-            elInputDpPersen.value = pct;
-            elSliderDp.value = Math.min(90, Math.round(pct));
+            const val = parseAngkaBersih(e.target.value);
+            syncDpFromNominal(val);
             calculateAndRender();
         });
 
@@ -855,10 +841,8 @@ Salam hangat,
         });
 
         elInputDiskonKeras.addEventListener('input', (e) => {
-            let val = parseFloat(e.target.value);
-            if (isNaN(val) || val < 0) val = 0;
-            if (val > 90) val = 90;
-            state.diskonKerasPersen = val;
+            const val = parseFloat(e.target.value);
+            state.diskonKerasPersen = isNaN(val) || val < 0 ? 0 : Math.min(100, val);
             calculateAndRender();
         });
 
@@ -872,17 +856,17 @@ Salam hangat,
             calculateAndRender();
         });
 
-        elWaTextarea.addEventListener('input', (e) => {
+        elWaTextarea.addEventListener('input', () => {
             state.isWaManuallyEdited = true;
             const statusEl = document.getElementById('wa-edit-status');
-            statusEl.textContent = 'Mode edit manual aktif (klik "Reset Template" untuk sinkronisasi ulang)';
-            statusEl.className = 'text-xs font-semibold text-amber-600';
-            updateDirectWaHref(e.target.value);
+            statusEl.textContent = 'Mode edit manual aktif • Klik "Reset Template" untuk sinkron ulang';
+            statusEl.className = 'text-xs text-amber-600 font-medium';
+            updateDirectWaLink();
         });
 
-        // Inisialisasi saat halaman dimuat
+        // Inisialisasi awal saat halaman dimuat
         window.addEventListener('DOMContentLoaded', () => {
-            syncAllInputsFromState();
+            syncDpFromPersen(state.dpPersen);
             calculateAndRender();
         });
     </script>
