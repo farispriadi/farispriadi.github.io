@@ -1,873 +1,1249 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rumah Sakinah — Kalkulator KPR Syariah & Cash Bertahap</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Detektif Kalimat - Fakta vs Opini</title>
+    <!-- Menggunakan Tailwind CSS untuk tata letak responsif -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
-        };
-    </script>
+    <!-- Font ramah anak (Fredoka & Nunito) dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Custom styling untuk range slider agar lebih modern */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            height: 6px;
-            background: #e2e8f0;
-            border-radius: 9999px;
-            outline: none;
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 50%, #FEF9C3 100%);
+            min-height: 100dvh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
         }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #059669;
-            cursor: pointer;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-            transition: transform 0.15s ease;
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
         }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.12);
+
+        /* Animasi Kustom untuk Maskot dan Kartu */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
         }
-        input[type="range"]::-moz-range-thumb {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #059669;
-            cursor: pointer;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Gaya Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important;
+        }
+
+        /* Pola Latar Halus */
+        .bg-dots {
+            background-image: radial-gradient(#38BDF8 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-dots flex flex-col items-center justify-between p-3 sm:p-5 text-slate-800">
 
-    <!-- HEADER & BRANDING AGENCY -->
-    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <!-- Inline SVG Logo Rumah Sakinah -->
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 10.5L12 3l9 7.5" />
-                        <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" />
-                        <path d="M12 11.5c.8-1 2.2-1 3 0 .8 1 .8 2.5 0 3.5L12 18l-3-3c-.8-1-.8-2.5 0-3.5.8-1 2.2-1 3 0z" />
+    <!-- Container Utama Mobile-First -->
+    <div id="app" class="w-full max-w-md flex flex-col flex-grow justify-between relative">
+
+        <!-- HEADER / TOP BAR -->
+        <header class="w-full flex items-center justify-between bg-white/90 backdrop-blur-sm px-4 py-2.5 rounded-3xl shadow-md border-2 border-sky-200 z-10">
+            <!-- Tombol Home (Muncul saat bermain) -->
+            <button id="btn-home" onclick="goHome()" class="hidden p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl transition active:scale-95" title="Kembali ke Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+            </button>
+
+            <!-- Info Brand di Layar Awal -->
+            <div id="header-brand" class="flex items-center gap-2">
+                <span class="bg-amber-400 text-amber-950 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">Kelas 2 SD</span>
+                <span class="font-display font-bold text-sky-700 text-sm sm:text-base">Detektif Kalimat - Fakta vs Opini</span>
+            </div>
+
+            <!-- Status HUD (Muncul saat bermain) -->
+            <div id="hud-stats" class="hidden flex items-center gap-2 sm:gap-3">
+                <!-- Nyawa (Hati) -->
+                <div id="lives-container" class="flex items-center gap-0.5" aria-label="Sisa Nyawa"></div>
+                <!-- Badge Kombo (Muncul saat jawaban benar beruntun >= 2) -->
+                <div id="combo-badge" class="hidden items-center gap-1 bg-orange-100 border-2 border-orange-300 px-2.5 py-1 rounded-2xl animate-bounce">
+                    <span class="text-xs sm:text-sm">🔥</span>
+                    <span id="combo-display" class="font-display font-bold text-orange-700 text-xs sm:text-sm">x2</span>
+                </div>
+                <!-- Skor -->
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1 rounded-2xl">
+                    <span class="text-amber-500 text-lg">⭐</span>
+                    <span id="score-display" class="font-display font-bold text-amber-800 text-lg">0</span>
+                </div>
+            </div>
+
+            <!-- Tombol Mute/Unmute Audio -->
+            <button id="btn-sound" onclick="toggleSound()" class="p-2 bg-sky-100 hover:bg-sky-200 text-sky-700 rounded-2xl transition active:scale-95" aria-label="Suara">
+                <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- 1. LAYAR MULAI (START SCREEN - BACKUP JIKA KLIK HOME)     -->
+        <!-- ========================================================= -->
+        <main id="screen-start" class="hidden flex-grow flex flex-col items-center justify-center my-3 animate-pop">
+            <div class="w-full bg-white rounded-[2rem] p-5 sm:p-6 shadow-xl border-4 border-sky-300 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400"></div>
+
+                <!-- Ikon Kucing Detektif SVG -->
+                <div class="w-28 h-28 mx-auto mb-2 animate-float">
+                    <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-md">
+                        <path d="M36 126 C36 102, 104 102, 104 126 Z" fill="#0284C7"/>
+                        <path d="M52 104 L70 120 L88 104 L78 98 L70 108 L62 98 Z" fill="#FDE68A"/>
+                        <polygon points="38,56 44,24 62,44" fill="#F59E0B"/>
+                        <polygon points="43,51 46,31 57,44" fill="#FDBA74"/>
+                        <polygon points="102,56 96,24 78,44" fill="#F59E0B"/>
+                        <polygon points="97,51 94,31 83,44" fill="#FDBA74"/>
+                        <ellipse cx="70" cy="67" rx="30" ry="26" fill="#FBBF24"/>
+                        <path d="M46 44 Q70 20 94 44 Z" fill="#B45309"/>
+                        <rect x="48" y="39" width="44" height="5" rx="2" fill="#F59E0B"/>
+                        <ellipse cx="70" cy="44" rx="35" ry="5.5" fill="#78350F"/>
+                        <circle cx="57" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="58.5" cy="62" r="2" fill="white"/>
+                        <circle cx="83" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="84.5" cy="62" r="2" fill="white"/>
+                        <ellipse cx="48" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <ellipse cx="92" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <polygon points="66,71 74,71 70,76" fill="#F43F5E"/>
+                        <path d="M62 78 Q66 82 70 76 Q74 82 78 78" fill="none" stroke="#1E293B" stroke-width="2.3" stroke-linecap="round"/>
+                        <line x1="33" y1="68" x2="49" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="33" y1="75" x2="49" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="68" x2="91" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="75" x2="91" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="96" y1="96" x2="84" y2="114" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="105" cy="84" r="16" fill="#E0F2FE" fill-opacity="0.85" stroke="#334155" stroke-width="4.5"/>
+                        <path d="M98 78 Q103 73 109 76" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Rumah Sakinah</span>
-                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-full">Property Syariah</span>
+
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-sky-800 leading-tight">
+                    Detektif Kalimat
+                </h1>
+                <p class="text-amber-600 font-display font-bold text-lg mb-4">Fakta vs Opini</p>
+
+                <!-- Aturan Singkat Ramah Anak -->
+                <div class="bg-sky-50 rounded-2xl p-4 mb-5 text-left border-2 border-sky-100 space-y-2.5 text-sm sm:text-base">
+                    <div class="flex items-start gap-2.5">
+                        <span class="bg-blue-600 text-white font-bold px-2 py-0.5 rounded-lg text-xs mt-0.5 shrink-0">FAKTA</span>
+                        <p class="text-slate-700 leading-snug"><b>Kenyataan</b> yang benar-benar terjadi dan bisa dibuktikan (angka, hari, ciri nyata).</p>
                     </div>
-                    <p class="text-xs text-slate-500">Kalkulator Simulasi KPR Syariah & Cash Bertahap</p>
+                    <div class="flex items-start gap-2.5">
+                        <span class="bg-orange-500 text-white font-bold px-2 py-0.5 rounded-lg text-xs mt-0.5 shrink-0">OPINI</span>
+                        <p class="text-slate-700 leading-snug"><b>Pendapat terhadap suatu hal</b> (<i>enak, lucu, cantik, seru, paling</i>).</p>
+                    </div>
+                </div>
+
+                <button onclick="startGame(1)" class="btn-3d w-full bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-display font-extrabold text-xl py-4 rounded-2xl shadow-[0_5px_0_#B45309] flex items-center justify-center gap-2">
+                    <span>🔎</span> Mulai Bermain!
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 2. LAYAR PERMAINAN UTAMA (GAMEPLAY SCREEN)                -->
+        <!-- ========================================================= -->
+        <main id="screen-game" class="hidden flex-grow flex flex-col justify-between my-2">
+            
+            <!-- Bar Progres Level & Soal -->
+            <div class="bg-white/90 rounded-2xl p-3 shadow-sm border-2 border-sky-200">
+                <div class="flex justify-between items-center text-xs font-extrabold text-sky-800 mb-1.5">
+                    <span id="level-badge" class="bg-sky-100 px-2.5 py-0.5 rounded-full">Level 1: Pemula</span>
+                    <span id="question-counter">Soal 1 / 8</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300 rounded-full" style="width: 12.5%"></div>
+                </div>
+                <!-- Timer Bar (Khusus Level 4) -->
+                <div id="timer-container" class="hidden mt-2 flex items-center gap-2">
+                    <span class="text-sm">⏱️</span>
+                    <div class="w-full h-2.5 bg-rose-100 rounded-full overflow-hidden">
+                        <div id="timer-bar" class="h-full bg-rose-500 transition-all duration-100" style="width: 100%"></div>
+                    </div>
+                    <span id="timer-text" class="text-xs font-extrabold text-rose-600 w-6 text-right">12s</span>
                 </div>
             </div>
 
-            <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3 py-1.5 rounded-xl">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="m9 12 2 2 4-4" />
-                </svg>
-                <span>Tanpa Riba • Tanpa Denda • Cicilan Flat</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- MAIN WORKSPACE -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-            <!-- PANEL KIRI: KONTROL INPUT SIMULASI (5 KOLOM PADA DESKTOP) -->
-            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-6">
+            <!-- KARTU KALIMAT UTAMA -->
+            <div id="sentence-card" class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-xl border-4 border-amber-300 flex flex-col items-center justify-center text-center min-h-[220px] sm:min-h-[250px] my-3 relative transition-all">
+                <!-- Ilustrasi Emoji Kontekstual -->
+                <div id="card-emoji" class="text-5xl sm:text-6xl mb-4 select-none drop-shadow-sm">🐱🐾</div>
                 
-                <!-- 1. Switcher Skema Utama -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Pilih Skema Utama</label>
-                    <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-xl">
-                        <button type="button" id="tab-kpr" onclick="switchScheme('kpr')"
-                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-700 shadow-xs">
-                            KPR Syariah
-                        </button>
-                        <button type="button" id="tab-bertahap" onclick="switchScheme('bertahap')"
-                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-                            Cash Bertahap
-                        </button>
+                <!-- Teks Kalimat Besar -->
+                <div id="card-sentence" class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-relaxed tracking-wide">
+                    Kucing memiliki <span class="text-blue-600 underline decoration-blue-300 decoration-4">empat</span> kaki.
+                </div>
+
+                <!-- Petunjuk Visual Level -->
+                <div id="card-hint" class="mt-4 text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
+                    Perhatikan kata kunci yang berwarna!
+                </div>
+
+                <!-- Overlay Umpan Balik Benar Singkat -->
+                <div id="correct-toast" class="hidden absolute inset-0 bg-emerald-500/95 rounded-[1.7rem] flex flex-col items-center justify-center text-white p-4 animate-pop">
+                    <div class="text-5xl mb-2">🎉</div>
+                    <div id="correct-toast-title" class="font-display font-extrabold text-2xl sm:text-3xl">Hebat Sekali!</div>
+                    <div id="correct-toast-points" class="font-bold text-emerald-100 text-base mt-1">+10 Poin</div>
+                </div>
+            </div>
+
+            <!-- DUA TOMBOL KONTROL BESAR RAMAH JEMPOL -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 mt-2 mb-1">
+                <!-- Tombol Kiri: FAKTA -->
+                <button id="btn-fakta" onclick="submitAnswer('fakta')" class="btn-3d bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#1D4ED8] flex flex-col items-center justify-center border-2 border-blue-300">
+                    <span class="text-2xl sm:text-3xl mb-1">🔍</span>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-wide">FAKTA</span>
+                </button>
+
+                <!-- Tombol Kanan: OPINI -->
+                <button id="btn-opini" onclick="submitAnswer('opini')" class="btn-3d bg-gradient-to-b from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#C2410C] flex flex-col items-center justify-center border-2 border-orange-300">
+                    <span class="text-2xl sm:text-3xl mb-1">💭</span>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-wide">OPINI</span>
+                </button>
+            </div>
+            <p class="text-center text-[11px] font-bold text-slate-500 hidden sm:block">
+                Tip Komputer: Tekan tombol ⬅️ Panah Kiri (Fakta) atau ➡️ Panah Kanan (Opini)
+            </p>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 3. LAYAR HASIL AKHIR RONDE (RESULT SCREEN)                -->
+        <!-- ========================================================= -->
+        <main id="screen-result" class="hidden flex-grow flex flex-col items-center justify-center my-3 animate-pop">
+            <div class="w-full bg-white rounded-[2rem] p-6 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
+                <span id="result-badge" class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                    Level 1 Selesai!
+                </span>
+                <h2 id="result-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mb-2">
+                    Hebat, Misi Berhasil!
+                </h2>
+                <div id="result-stars" class="text-4xl sm:text-5xl my-3 tracking-widest">
+                    ⭐⭐⭐
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-4">
+                    <span class="text-xs font-bold text-amber-700 uppercase">Total Skor Kamu</span>
+                    <div id="result-score" class="font-display font-extrabold text-3xl text-amber-600">0</div>
+                </div>
+                <p id="result-message" class="text-slate-600 font-bold text-sm mb-5">
+                    Sempurna! Tidak ada satu pun nyawa yang hilang!
+                </p>
+                <div class="space-y-3">
+                    <button id="btn-next-level" onclick="nextLevel()" class="btn-3d w-full bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-emerald-950 font-display font-extrabold text-lg py-3.5 rounded-2xl shadow-[0_5px_0_#047857]">
+                        Lanjut ke Level 2 ➡️
+                    </button>
+                    <button onclick="restartCurrentLevel()" class="btn-3d w-full bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-extrabold text-base py-3 rounded-2xl shadow-[0_4px_0_#0284C7]">
+                        🔄 Ulangi Level Ini
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- MODAL POP-UP PEMBUKA (WELCOME POPUP)                      -->
+        <!-- ========================================================= -->
+        <div id="modal-welcome" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-[2rem] p-6 border-4 border-sky-400 shadow-2xl text-center animate-pop relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400"></div>
+                
+                <!-- Ikon Kucing Detektif -->
+                <div class="w-24 h-24 bg-sky-100 rounded-full flex items-center justify-center mx-auto mt-1 mb-3 border-2 border-sky-200 shadow-inner p-1 animate-float">
+                    <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-sm">
+                        <path d="M36 126 C36 102, 104 102, 104 126 Z" fill="#0284C7"/>
+                        <path d="M52 104 L70 120 L88 104 L78 98 L70 108 L62 98 Z" fill="#FDE68A"/>
+                        <polygon points="38,56 44,24 62,44" fill="#F59E0B"/>
+                        <polygon points="43,51 46,31 57,44" fill="#FDBA74"/>
+                        <polygon points="102,56 96,24 78,44" fill="#F59E0B"/>
+                        <polygon points="97,51 94,31 83,44" fill="#FDBA74"/>
+                        <ellipse cx="70" cy="67" rx="30" ry="26" fill="#FBBF24"/>
+                        <path d="M46 44 Q70 20 94 44 Z" fill="#B45309"/>
+                        <rect x="48" y="39" width="44" height="5" rx="2" fill="#F59E0B"/>
+                        <ellipse cx="70" cy="44" rx="35" ry="5.5" fill="#78350F"/>
+                        <circle cx="57" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="58.5" cy="62" r="2" fill="white"/>
+                        <circle cx="83" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="84.5" cy="62" r="2" fill="white"/>
+                        <ellipse cx="48" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <ellipse cx="92" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <polygon points="66,71 74,71 70,76" fill="#F43F5E"/>
+                        <path d="M62 78 Q66 82 70 76 Q74 82 78 78" fill="none" stroke="#1E293B" stroke-width="2.3" stroke-linecap="round"/>
+                        <line x1="33" y1="68" x2="49" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="33" y1="75" x2="49" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="68" x2="91" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="75" x2="91" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="96" y1="96" x2="84" y2="114" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="105" cy="84" r="16" fill="#E0F2FE" fill-opacity="0.85" stroke="#334155" stroke-width="4.5"/>
+                        <path d="M98 78 Q103 73 109 76" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                    Misi Bahasa Indonesia
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-sky-800 leading-snug mb-2">
+                    Game Detektif Kalimat - Fakta vs Opini
+                </h2>
+
+                <!-- Aturan Singkat Ramah Anak langsung di Pop-up -->
+                <div class="bg-sky-50 rounded-2xl p-3 mb-4 text-left border-2 border-sky-100 space-y-1.5 text-xs sm:text-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="bg-blue-600 text-white font-bold px-2 py-0.5 rounded-lg text-[11px] mt-0.5 shrink-0">FAKTA</span>
+                        <p class="text-slate-700 leading-snug"><b>Kenyataan</b> yang bisa dibuktikan oleh semua orang.</p>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="bg-orange-500 text-white font-bold px-2 py-0.5 rounded-lg text-[11px] mt-0.5 shrink-0">OPINI</span>
+                        <p class="text-slate-700 leading-snug"><b>Pendapat terhadap suatu hal</b> (<i>enak, lucu, cantik, seru</i>).</p>
                     </div>
                 </div>
 
-                <!-- 2. Harga Properti -->
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="input-harga" class="text-sm font-bold text-slate-700">Harga Properti (Normal)</label>
-                        <span class="text-xs text-slate-400">Cash Keras</span>
-                    </div>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 font-bold text-sm pointer-events-none">Rp</span>
-                        <input type="text" id="input-harga" inputmode="numeric" value="500.000.000"
-                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-extrabold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
-                    </div>
-                    <!-- Preset Harga -->
-                    <div class="grid grid-cols-4 gap-2 mt-2.5">
-                        <button type="button" onclick="setPresetHarga(350000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">350 Jt</button>
-                        <button type="button" onclick="setPresetHarga(500000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">500 Jt</button>
-                        <button type="button" onclick="setPresetHarga(750000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">750 Jt</button>
-                        <button type="button" onclick="setPresetHarga(1000000000)" class="py-1.5 px-2 text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg border border-transparent hover:border-emerald-200 transition">1 M</button>
-                    </div>
-                </div>
-
-                <!-- 3. Uang Muka / DP (Sinkronisasi 2 Arah) -->
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-sm font-bold text-slate-700">Uang Muka (DP)</label>
-                        <span id="label-plafon-info" class="text-xs font-medium text-slate-500">Plafon: Rp400.000.000</span>
-                    </div>
-
-                    <div class="grid grid-cols-12 gap-2.5 mb-3">
-                        <!-- Input Persen DP -->
-                        <div class="col-span-4 relative">
-                            <input type="number" id="input-dp-persen" min="0" max="100" step="1" value="20"
-                                class="w-full pl-3 pr-7 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 font-bold text-xs pointer-events-none">%</span>
-                        </div>
-                        <!-- Input Nominal DP -->
-                        <div class="col-span-8 relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs pointer-events-none">Rp</span>
-                            <input type="text" id="input-dp-nominal" inputmode="numeric" value="100.000.000"
-                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        </div>
-                    </div>
-
-                    <!-- Slider DP -->
-                    <input type="range" id="slider-dp" min="0" max="90" step="1" value="20" class="w-full">
-                    <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                        <span>0% (Tanpa DP)</span>
-                        <span>30%</span>
-                        <span>60%</span>
-                        <span>90%</span>
-                    </div>
-                </div>
-
-                <!-- 4. Tenor & Margin -->
-                <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Tenor -->
-                    <div>
-                        <label for="input-tenor" class="block text-sm font-bold text-slate-700 mb-1.5">Tenor Cicilan</label>
-                        <div class="flex rounded-xl overflow-hidden border border-slate-300 bg-slate-50 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:bg-white">
-                            <input type="number" id="input-tenor" min="1" max="360" value="10"
-                                class="w-full px-3 py-2 bg-transparent text-slate-900 font-bold text-sm focus:outline-none">
-                            <select id="select-tenor-unit" class="px-2.5 py-2 bg-slate-100 border-l border-slate-300 text-xs font-bold text-slate-700 focus:outline-none">
-                                <option value="tahun" selected>Tahun</option>
-                                <option value="bulan">Bulan</option>
-                            </select>
-                        </div>
-                        <!-- Preset Tenor -->
-                        <div class="flex flex-wrap gap-1.5 mt-2">
-                            <button type="button" onclick="setPresetTenor(1, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">1 Thn</button>
-                            <button type="button" onclick="setPresetTenor(2, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">2 Thn</button>
-                            <button type="button" onclick="setPresetTenor(5, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">5 Thn</button>
-                            <button type="button" onclick="setPresetTenor(10, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">10 Thn</button>
-                            <button type="button" onclick="setPresetTenor(15, 'tahun')" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-md transition">15 Thn</button>
-                        </div>
-                    </div>
-
-                    <!-- Margin Flat / Markup -->
-                    <div>
-                        <label for="input-margin" id="label-margin-title" class="block text-sm font-bold text-slate-700 mb-1.5">Margin Flat / Thn</label>
-                        <div class="relative">
-                            <input type="number" id="input-margin" min="0" max="50" step="0.1" value="8.5"
-                                class="w-full pl-3.5 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 font-bold text-xs pointer-events-none">%</span>
-                        </div>
-                        <p id="label-margin-desc" class="text-[11px] text-slate-400 mt-2">Margin tetap per tahun (Murabahah)</p>
-                    </div>
-                </div>
-
-                <!-- 5. Diskon Khusus Cash Keras (Otomatis disable saat skema Cash Bertahap dipilih) -->
-                <div id="section-diskon-keras" class="pt-4 border-t border-slate-100 transition-opacity duration-200">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <label for="input-diskon-keras" id="label-diskon-keras-title" class="text-sm font-bold text-slate-700 block">Diskon Khusus Cash Keras</label>
-                                <span id="badge-diskon-disabled" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-600 rounded-full">Nonaktif</span>
-                            </div>
-                            <span id="label-diskon-keras-desc" class="text-[11px] text-slate-400">Potongan harga untuk pembelian tunai</span>
-                        </div>
-                        <div class="relative w-24">
-                            <input type="number" id="input-diskon-keras" min="0" max="50" step="0.5" value="5"
-                                class="w-full pl-2.5 pr-6 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed transition">
-                            <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 font-bold text-xs pointer-events-none">%</span>
-                        </div>
-                    </div>
-                    <div id="box-harga-diskon" class="flex items-center justify-between px-3.5 py-2.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl text-xs mt-2 transition-colors">
-                        <span id="label-harga-diskon" class="font-semibold text-emerald-900">Harga Bersih Cash Keras:</span>
-                        <div class="text-right">
-                            <span id="display-harga-diskon" class="font-extrabold text-emerald-700 block text-sm">Rp475.000.000</span>
-                            <span id="display-hemat-diskon" class="text-[11px] text-emerald-600 font-medium">Hemat Rp25.000.000 (5%)</span>
-                        </div>
-                    </div>
-                </div>
-
-            </section>
-
-            <!-- PANEL KANAN: HASIL KALKULASI, KOMPARASI & GENERATOR WA (7 KOLOM PADA DESKTOP) -->
-            <section class="lg:col-span-7 space-y-6">
-
-                <!-- 1. KARTU UTAMA HASIL SIMULASI -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-                    <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 p-6 sm:p-7 text-white">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <span id="badge-skema-aktif" class="px-3 py-1 bg-white/15 backdrop-blur-xs rounded-full text-xs font-bold tracking-wide">
-                                KPR Syariah • Tenor 10 Tahun (120 Bln)
-                            </span>
-                            <span class="text-xs text-emerald-100 font-medium">Cicilan Flat Hingga Lunas</span>
-                        </div>
-
-                        <p class="text-xs sm:text-sm text-emerald-100 mb-1">Estimasi Cicilan per Bulan</p>
-                        <div class="flex items-baseline gap-2">
-                            <h2 id="res-cicilan" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Rp6.166.667</h2>
-                            <span class="text-sm text-emerald-200 font-medium">/ bulan</span>
-                        </div>
-
-                        <!-- Bar Proporsi DP vs Pokok vs Margin -->
-                        <div class="mt-6">
-                            <div class="flex justify-between text-[11px] text-emerald-100 mb-1.5 font-medium">
-                                <span id="legend-dp">DP: 12%</span>
-                                <span id="legend-pokok">Pokok: 48%</span>
-                                <span id="legend-margin">Margin: 40%</span>
-                            </div>
-                            <div class="w-full h-3 bg-emerald-950/50 rounded-full overflow-hidden flex p-0.5 gap-0.5">
-                                <div id="bar-dp" class="h-full bg-teal-300 rounded-l-full transition-all duration-300" style="width: 12%"></div>
-                                <div id="bar-pokok" class="h-full bg-white transition-all duration-300" style="width: 48%"></div>
-                                <div id="bar-margin" class="h-full bg-amber-300 rounded-r-full transition-all duration-300" style="width: 40%"></div>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-emerald-100/90">
-                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-300 inline-block"></span>Uang Muka (DP)</span>
-                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span>Pokok Pembiayaan</span>
-                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></span>Total Margin</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Rincian Grid 4 Metrik -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 bg-white">
-                        <div class="p-4 sm:p-5">
-                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Uang Muka (DP)</p>
-                            <p id="res-dp" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Rp100.000.000</p>
-                            <p id="res-dp-persen" class="text-[11px] text-emerald-600 font-semibold mt-0.5">20% dari harga</p>
-                        </div>
-                        <div class="p-4 sm:p-5">
-                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Plafon Pembiayaan</p>
-                            <p id="res-plafon" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Rp400.000.000</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Sisa pokok unit</p>
-                        </div>
-                        <div class="p-4 sm:p-5">
-                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Total Harga Akad</p>
-                            <p id="res-total-akad" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Rp840.000.000</p>
-                            <p id="res-total-margin" class="text-[11px] text-amber-600 font-semibold mt-0.5">Margin Rp340 Jt</p>
-                        </div>
-                        <div class="p-4 sm:p-5 bg-slate-50/60">
-                            <p class="text-[11px] font-semibold text-slate-400 uppercase">Min. Penghasilan</p>
-                            <p id="res-min-income" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-1">Rp18.500.000</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Rasio 3x cicilan</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. TABEL KOMPARASI 3 SKEMA PEMBAYARAN -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Perbandingan 3 Skema Pembayaran</h3>
-                            <p class="text-xs text-slate-500">Bantu calon pembeli memilih opsi terbaik sesuai kesiapan dana</p>
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
-                                    <th class="py-3.5 px-4">Komponen</th>
-                                    <th class="py-3.5 px-4">
-                                        <span class="block text-slate-900">Cash Keras</span>
-                                        <span id="tbl-keras-sub" class="text-[11px] font-medium text-emerald-600">Diskon 5% • Lunas</span>
-                                    </th>
-                                    <th class="py-3.5 px-4">
-                                        <span class="block text-slate-900">Cash Bertahap</span>
-                                        <span class="text-[11px] font-normal text-slate-500">DP 30% • 24 Bln (0%)</span>
-                                    </th>
-                                    <th class="py-3.5 px-4 bg-emerald-50/70">
-                                        <span id="tbl-aktif-title" class="block text-emerald-900">KPR Syariah</span>
-                                        <span id="tbl-aktif-sub" class="text-[11px] font-medium text-emerald-700">DP 20% • 10 Thn</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
-                                <tr>
-                                    <td class="py-3 px-4 font-semibold text-slate-600">Uang Muka (DP)</td>
-                                    <td class="py-3 px-4">
-                                        <span id="cmp-keras-normal" class="text-[11px] text-slate-400 line-through block">Rp500.000.000</span>
-                                        <span id="cmp-keras-dp" class="font-bold text-slate-900">Rp475.000.000</span>
-                                    </td>
-                                    <td id="cmp-bertahap-dp" class="py-3 px-4 font-semibold text-slate-800">Rp150.000.000</td>
-                                    <td id="cmp-aktif-dp" class="py-3 px-4 font-bold text-emerald-900 bg-emerald-50/40">Rp100.000.000</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-3 px-4 font-semibold text-slate-600">Cicilan / Bulan</td>
-                                    <td class="py-3 px-4 font-semibold text-slate-400">Rp0 (Lunas)</td>
-                                    <td id="cmp-bertahap-cicilan" class="py-3 px-4 font-semibold text-slate-800">Rp14.583.333</td>
-                                    <td id="cmp-aktif-cicilan" class="py-3 px-4 font-bold text-emerald-700 bg-emerald-50/40">Rp6.166.667</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-3 px-4 font-semibold text-slate-600">Potongan / Margin</td>
-                                    <td id="cmp-keras-potongan" class="py-3 px-4 font-semibold text-emerald-600">-Rp25.000.000</td>
-                                    <td class="py-3 px-4 font-medium text-slate-600">Rp0 (0%)</td>
-                                    <td id="cmp-aktif-margin" class="py-3 px-4 font-semibold text-amber-700 bg-emerald-50/40">+Rp340.000.000</td>
-                                </tr>
-                                <tr class="bg-slate-50/50">
-                                    <td class="py-3.5 px-4 font-bold text-slate-800">Total Pembayaran</td>
-                                    <td class="py-3.5 px-4">
-                                        <span id="cmp-keras-total" class="font-extrabold text-emerald-700 block">Rp475.000.000</span>
-                                        <span id="cmp-keras-badge" class="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded">Hemat Rp25.000.000</span>
-                                    </td>
-                                    <td id="cmp-bertahap-total" class="py-3.5 px-4 font-bold text-slate-900">Rp500.000.000</td>
-                                    <td id="cmp-aktif-total" class="py-3.5 px-4 font-extrabold text-emerald-950 bg-emerald-50/70">Rp840.000.000</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- 3. GENERATOR RINGKASAN WHATSAPP (EDITABLE) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                <!-- Inline SVG Chat/WA Icon -->
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ringkasan Penawaran WhatsApp</h3>
-                                <p id="wa-edit-status" class="text-xs text-slate-500">Otomatis sinkron dengan simulasi • Dapat diedit langsung</p>
-                            </div>
-                        </div>
-
-                        <button type="button" onclick="resetWaTemplate()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 rounded-xl transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                                <path d="M3 3v5h5" />
-                            </svg>
-                            <span>Reset Template</span>
-                        </button>
-                    </div>
-
-                    <!-- Personalisasi Calon Pembeli (Ditempatkan langsung di atas pratinjau WA) -->
-                    <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl mb-3.5">
-                        <div class="grid grid-cols-12 gap-2.5">
-                            <div class="col-span-4 sm:col-span-4">
-                                <label for="select-sapaan" class="block text-[11px] font-bold text-slate-600 mb-1">Sapaan</label>
-                                <select id="select-sapaan" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <option value="Bapak">Bapak</option>
-                                    <option value="Ibu">Ibu</option>
-                                    <option value="Kak">Kak</option>
-                                    <option value="Bapak/Ibu">Bapak/Ibu</option>
-                                </select>
-                            </div>
-                            <div class="col-span-8 sm:col-span-8">
-                                <label for="input-nama-pembeli" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Calon Pembeli</label>
-                                <input type="text" id="input-nama-pembeli" placeholder="Ketik nama pembeli (misal: Hendra / Aisyah)..."
-                                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 font-medium text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Textarea Editable -->
-                    <textarea id="wa-textarea" rows="15"
-                        class="w-full p-4 bg-emerald-50/40 border border-emerald-200 rounded-xl text-xs sm:text-[13px] font-mono text-slate-800 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y mb-4"></textarea>
-
-                    <!-- Tombol Aksi Salin & Kirim WA -->
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                        <button type="button" id="btn-copy-wa" onclick="copySummaryToClipboard()"
-                            class="sm:col-span-7 py-3 px-4 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 transition">
-                            <svg id="icon-copy" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                            </svg>
-                            <svg id="icon-check" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            <span id="text-copy-btn">Salin Ringkasan WA</span>
-                        </button>
-
-                        <a id="btn-direct-wa" href="https://wa.me/" target="_blank" rel="noopener noreferrer"
-                            class="sm:col-span-5 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="22" y1="2" x2="11" y2="13" />
-                                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                            </svg>
-                            <span>Kirim ke WhatsApp</span>
-                        </a>
-                    </div>
-                </div>
-
-            </section>
+                <button onclick="closeWelcomeModal()" class="btn-3d w-full bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-display font-extrabold text-lg py-3.5 rounded-2xl shadow-[0_5px_0_#B45309] flex items-center justify-center gap-2">
+                    <span>🔎</span> Ayo Mulai!
+                </button>
+            </div>
         </div>
-    </main>
 
-    <!-- FOOTER -->
-    <footer class="border-t border-slate-200/80 bg-white mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p class="font-semibold text-slate-700">Rumah Sakinah — Konsultan Properti Syariah Terpercaya</p>
-            <p>Angka simulasi bersifat estimasi & mengikuti akad Murabahah / Istishna yang disepakati.</p>
+        <!-- ========================================================= -->
+        <!-- MODAL KOREKSI EDUKATIF (MUNCUL SAAT JAWABAN SALAH)         -->
+        <!-- ========================================================= -->
+        <div id="modal-correction" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-[2rem] p-6 border-4 border-rose-400 shadow-2xl text-center animate-pop">
+                <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">
+                    🤔
+                </div>
+                <h3 id="correction-title" class="font-display font-extrabold text-2xl text-rose-600 mb-2">
+                    Ups, Kurang Tepat!
+                </h3>
+                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 mb-5 text-slate-700 text-base font-bold leading-relaxed">
+                    <p id="correction-text">
+                        Kata "paling enak" adalah pendapat atau perasaan seseorang, jadi ini Kalimat OPINI.
+                    </p>
+                </div>
+                <button onclick="closeCorrectionModal()" class="btn-3d w-full bg-gradient-to-b from-amber-400 to-amber-500 text-amber-950 font-display font-extrabold text-lg py-3.5 rounded-2xl shadow-[0_5px_0_#B45309]">
+                    Oke, Lanjut! 👍
+                </button>
+            </div>
         </div>
-    </footer>
+
+    </div>
 
     <script>
-        // --- STATE APLIKASI ---
-        const state = {
-            scheme: 'kpr',              // 'kpr' atau 'bertahap'
-            harga: 500000000,           // Harga dasar properti
-            dpPersen: 20,               // Persentase DP
-            dpNominal: 100000000,       // Nominal DP
-            tenorValue: 10,             // Angka tenor
-            tenorUnit: 'tahun',         // 'tahun' atau 'bulan'
-            marginPersen: 8.5,          // Margin flat per tahun (%)
-            diskonKerasPersen: 5,       // Diskon cash keras (%)
-            sapaan: 'Bapak',            // Sapaan pembeli
-            namaPembeli: '',            // Nama calon pembeli
-            isWaManuallyEdited: false   // Penanda jika user mengedit textarea secara manual
+        /**
+         * ============================================================================
+         * 1. BANK 30 NAMA ANAK INDONESIA (SAMA PERSIS & UNIK PER SESI)
+         * ============================================================================
+         */
+        const NAME_BANK = {
+            laki: ["Hanif", "Rio", "Tio", "Azril", "Altaf", "Alfat", "Faris", "Alfa", "Arul", "Rizki", "Riko", "Hanan"],
+            perempuan: ["Naya", "Heni", "Cia", "Nara", "Wita", "Ais", "Sulis", "Tasya", "Nadira", "Qiana", "Rere", "Jeje", "Selina", "Aisyah", "Dona", "Zeva", "Nuha", "Yumna"]
         };
 
-        // --- REFERENSI ELEMEN DOM ---
-        const elTabKpr = document.getElementById('tab-kpr');
-        const elTabBertahap = document.getElementById('tab-bertahap');
-        const elInputHarga = document.getElementById('input-harga');
-        const elInputDpPersen = document.getElementById('input-dp-persen');
-        const elInputDpNominal = document.getElementById('input-dp-nominal');
-        const elSliderDp = document.getElementById('slider-dp');
-        const elInputTenor = document.getElementById('input-tenor');
-        const elSelectTenorUnit = document.getElementById('select-tenor-unit');
-        const elInputMargin = document.getElementById('input-margin');
-        const elSectionDiskonKeras = document.getElementById('section-diskon-keras');
-        const elInputDiskonKeras = document.getElementById('input-diskon-keras');
-        const elSelectSapaan = document.getElementById('select-sapaan');
-        const elInputNamaPembeli = document.getElementById('input-nama-pembeli');
-        const elWaTextarea = document.getElementById('wa-textarea');
-
-        // --- HELPER FORMAT RUPIAH & ANGKA ---
-        const rupiahFormatter = new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0
-        });
-
-        const numberFormatter = new Intl.NumberFormat('id-ID');
-
-        function formatRupiah(angka) {
-            if (!isFinite(angka) || isNaN(angka)) return 'Rp0';
-            return rupiahFormatter.format(Math.round(angka)).replace(/\s/g, '');
+        function getAllChildNames() {
+            return [...NAME_BANK.laki, ...NAME_BANK.perempuan];
         }
 
-        function formatRibuan(angka) {
-            if (!isFinite(angka) || isNaN(angka) || angka <= 0) return '0';
-            return numberFormatter.format(Math.round(angka));
-        }
+        /**
+         * ============================================================================
+         * 2. BANK TEMPLATE SOAL FAKTA VS OPINI KELAS 2 SD (64 TEMPLATE DI 4 LEVEL)
+         * ============================================================================
+         */
+        const QUESTION_BANK = {
+            // LEVEL 1: Pengenalan dasar Fakta (angka/ciri nyata) vs Opini (kata sifat perasaan)
+            // Kata kunci diberi warna & garis bawah tebal
+            1: [
+                {
+                    emoji: "🐱🐾",
+                    beforeKey: "Kucing memiliki ",
+                    keyword: "empat",
+                    afterKey: " kaki.",
+                    type: "fakta",
+                    explanation: "Jumlah kaki kucing memang empat dan bisa dihitung semua orang. Ini adalah kenyataan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🐱😍",
+                    beforeKey: "Kucing itu sangat ",
+                    keyword: "lucu",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'lucu' adalah pendapat atau perasaan seseorang. Orang lain bisa berbeda pendapat (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🍫🍦",
+                    beforeKey: "Menurut {NAMA}, es krim cokelat ",
+                    keyword: "paling enak",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'paling enak' adalah selera atau pendapat {NAMA} (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🧊❄️",
+                    beforeKey: "Es batu terasa ",
+                    keyword: "dingin",
+                    afterKey: " saat dipegang.",
+                    type: "fakta",
+                    explanation: "Es batu memang bersuhu dingin dan bisa dirasakan siapa saja (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "✋🖐️",
+                    beforeKey: "{NAMA} memiliki ",
+                    keyword: "sepuluh",
+                    afterKey: " jari tangan.",
+                    type: "fakta",
+                    explanation: "Jumlah sepuluh jari tangan adalah kenyataan yang bisa dihitung (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "👕✨",
+                    beforeKey: "Baju baru {NAMA} terlihat ",
+                    keyword: "sangat bagus",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'sangat bagus' adalah penilaian atau pendapat seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🌅☀️",
+                    beforeKey: "Matahari terbit di sebelah ",
+                    keyword: "timur",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Matahari selalu terbit dari arah timur. Itu kenyataan alam (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🌧️😔",
+                    beforeKey: "Hujan terasa ",
+                    keyword: "membosankan",
+                    afterKey: " bagi {NAMA}.",
+                    type: "opini",
+                    explanation: "Kata 'membosankan' adalah perasaan {NAMA} saja, anak lain mungkin suka hujan (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🕷️🕸️",
+                    beforeKey: "Laba-laba mempunyai ",
+                    keyword: "delapan",
+                    afterKey: " kaki.",
+                    type: "fakta",
+                    explanation: "Laba-laba memang berkaki delapan dan bisa dihitung semua orang (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🕷️😱",
+                    beforeKey: "Menurut {NAMA}, laba-laba itu ",
+                    keyword: "menyeramkan",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'menyeramkan' adalah perasaan takut dari {NAMA} (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🍯🐝",
+                    beforeKey: "Madu lebah rasanya ",
+                    keyword: "manis",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Madu memang berasa manis dan bisa dibuktikan siapa saja (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🍉🤩",
+                    beforeKey: "Semangka adalah buah yang ",
+                    keyword: "paling segar",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'paling segar' adalah pendapat selera seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "👀",
+                    beforeKey: "Setiap orang memiliki ",
+                    keyword: "dua",
+                    afterKey: " mata.",
+                    type: "fakta",
+                    explanation: "Jumlah dua mata adalah kenyataan yang bisa dilihat (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🎒✨",
+                    beforeKey: "Tas sekolah {NAMA} ",
+                    keyword: "sangat keren",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'sangat keren' adalah pujian atau penilaian pribadi (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🔥🥵",
+                    beforeKey: "Api terasa ",
+                    keyword: "panas",
+                    afterKey: " jika didekati.",
+                    type: "fakta",
+                    explanation: "Api bersuhu panas adalah kenyataan yang pasti (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🎤🎶",
+                    beforeKey: "Suara {NAMA} terdengar ",
+                    keyword: "merdu sekali",
+                    afterKey: " saat bernyanyi.",
+                    type: "opini",
+                    explanation: "Kata 'merdu sekali' adalah penilaian pendengar (Kalimat OPINI)."
+                }
+            ],
 
-        function parseAngkaBersih(str) {
-            if (typeof str === 'number') return str;
-            const cleaned = String(str).replace(/[^0-9]/g, '');
-            return cleaned ? parseInt(cleaned, 10) : 0;
-        }
+            // LEVEL 2: Fakta aktivitas nyata vs Opini kesukaan/penilaian
+            // Kata kunci diberi sorotan kotak lembut
+            2: [
+                {
+                    emoji: "📒📘",
+                    beforeKey: "{NAMA} membeli ",
+                    keyword: "dua",
+                    afterKey: " buku tulis di koperasi.",
+                    type: "fakta",
+                    explanation: "Membeli dua buku tulis adalah kejadian yang bisa dihitung (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "📚🤩",
+                    beforeKey: "Buku cerita hewan ini ",
+                    keyword: "sangat seru",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'sangat seru' adalah perasaan saat membaca buku (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🏫🇮🇩",
+                    beforeKey: "{NAMA} ikut upacara pada ",
+                    keyword: "hari Senin",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Hari Senin adalah keterangan waktu yang pasti (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🖼️🏞️",
+                    beforeKey: "Gambar pemandangan {NAMA} ",
+                    keyword: "paling indah",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'paling indah' adalah penilaian atau pujian seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🚲",
+                    beforeKey: "Sepeda milik {NAMA} mempunyai ",
+                    keyword: "dua roda",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Jumlah dua roda pada sepeda adalah kenyataan yang bisa dilihat (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🍌🍎",
+                    beforeKey: "Buah pisang ",
+                    keyword: "lebih enak",
+                    afterKey: " daripada buah apel.",
+                    type: "opini",
+                    explanation: "Kata 'lebih enak' adalah selera rasa yang bisa berbeda tiap orang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🇮🇩",
+                    beforeKey: "Bendera Indonesia berwarna ",
+                    keyword: "merah dan putih",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Warna bendera Indonesia merah dan putih adalah kenyataan yang pasti (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🐰💛",
+                    beforeKey: "Kelinci adalah hewan peliharaan yang ",
+                    keyword: "paling lucu",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'paling lucu' adalah pendapat pribadi pembicara (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🦆🥚",
+                    beforeKey: "Bebek berkembang biak dengan ",
+                    keyword: "bertelur",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Bebek memang bertelur dan dapat dibuktikan siapa saja (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🛝😄",
+                    beforeKey: "Bermain perosotan di taman ",
+                    keyword: "sangat mengasyikkan",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'sangat mengasyikkan' adalah ungkapan perasaan senang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🚦🚗",
+                    beforeKey: "Lampu merah di jalan artinya ",
+                    keyword: "berhenti",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Aturan lalu lintas lampu merah berarti berhenti adalah kenyataan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🥦😣",
+                    beforeKey: "Sayur brokoli ",
+                    keyword: "kurang enak",
+                    afterKey: " menurut {NAMA}.",
+                    type: "opini",
+                    explanation: "Kata 'kurang enak' adalah pendapat selera makan {NAMA} (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🐦🪶",
+                    beforeKey: "Burung terbang menggunakan ",
+                    keyword: "sayapnya",
+                    afterKey: ".",
+                    type: "fakta",
+                    explanation: "Burung memang memiliki sayap untuk terbang (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🛏️✨",
+                    beforeKey: "Kamar tidur {NAMA} terasa ",
+                    keyword: "sangat nyaman",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'sangat nyaman' adalah perasaan yang dirasakan seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🥛🌅",
+                    beforeKey: "{NAMA} minum ",
+                    keyword: "segelas susu",
+                    afterKey: " setiap pagi.",
+                    type: "fakta",
+                    explanation: "Kebiasaan {NAMA} minum segelas susu adalah kejadian yang benar dilakukan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🐇🎀",
+                    beforeKey: "Harga boneka kelinci ini ",
+                    keyword: "terlalu mahal",
+                    afterKey: ".",
+                    type: "opini",
+                    explanation: "Kata 'terlalu mahal' adalah penilaian seseorang terhadap harga (Kalimat OPINI)."
+                }
+            ],
 
-        // --- SWITCH SKEMA UTAMA ---
-        function switchScheme(scheme) {
-            state.scheme = scheme;
-            const badgeDiskonDisabled = document.getElementById('badge-diskon-disabled');
-            const labelDiskonTitle = document.getElementById('label-diskon-keras-title');
-            const labelDiskonDesc = document.getElementById('label-diskon-keras-desc');
-            const boxHargaDiskon = document.getElementById('box-harga-diskon');
-            const labelHargaDiskon = document.getElementById('label-harga-diskon');
-            const displayHargaDiskon = document.getElementById('display-harga-diskon');
-            const displayHematDiskon = document.getElementById('display-hemat-diskon');
+            // LEVEL 3: Kalimat sehari-hari tanpa warna bantuan (Teks polos)
+            3: [
+                {
+                    emoji: "🗓️7️⃣",
+                    fullText: "Dalam satu minggu ada tujuh hari.",
+                    type: "fakta",
+                    explanation: "Satu minggu memang terdiri dari 7 hari (Senin sampai Minggu). Ini Kalimat FAKTA."
+                },
+                {
+                    emoji: "🌹✨",
+                    fullText: "Bunga mawar adalah bunga yang paling cantik.",
+                    type: "opini",
+                    explanation: "Kata 'paling cantik' adalah pendapat seseorang, orang lain bisa lebih suka bunga melati (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🐟🌊",
+                    fullText: "Ikan bernapas menggunakan insang di dalam air.",
+                    type: "fakta",
+                    explanation: "Ikan bernapas dengan insang adalah pengetahuan yang bisa dibuktikan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "⚽😄",
+                    fullText: "Bermain sepak bola jauh lebih seru daripada bermain kelereng.",
+                    type: "opini",
+                    explanation: "Kata 'lebih seru' adalah perasaan kesukaan seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🍎🍎🍎🎒",
+                    fullText: "{NAMA} membawa tiga buah apel di dalam tas.",
+                    type: "fakta",
+                    explanation: "Jumlah tiga buah apel di tas {NAMA} bisa dihitung langsung (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🍜😋",
+                    fullText: "Bakso buatan Ibu {NAMA} rasanya paling lezat.",
+                    type: "opini",
+                    explanation: "Kata 'paling lezat' adalah pujian atau pendapat selera rasa (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🌙⭐",
+                    fullText: "Bulan dan bintang tampak bersinar pada malam hari.",
+                    type: "fakta",
+                    explanation: "Bulan dan bintang muncul di malam hari adalah kenyataan alam (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🧸💖",
+                    fullText: "Boneka beruang milik {NAMA} sangat menggemaskan.",
+                    type: "opini",
+                    explanation: "Kata 'sangat menggemaskan' adalah ungkapan perasaan (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🌿🍃",
+                    fullText: "Daun yang masih segar berwarna hijau.",
+                    type: "fakta",
+                    explanation: "Daun segar berwarna hijau adalah ciri tumbuhan yang bisa dilihat (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🎨🖍️",
+                    fullText: "Pelajaran menggambar adalah pelajaran yang paling mudah.",
+                    type: "opini",
+                    explanation: "Kata 'paling mudah' adalah pendapat pribadi, bagi anak lain bisa terasa sulit (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🦒🌿",
+                    fullText: "Jerapah memiliki leher yang panjang.",
+                    type: "fakta",
+                    explanation: "Leher jerapah yang panjang adalah ciri fisik hewan tersebut (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "👟✨",
+                    fullText: "Sepatu olahraga {NAMA} terlihat sangat keren.",
+                    type: "opini",
+                    explanation: "Kata 'sangat keren' adalah penilaian atau pujian seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🗓️🇮🇩",
+                    fullText: "Hari Kemerdekaan Indonesia diperingati setiap tanggal 17 Agustus.",
+                    type: "fakta",
+                    explanation: "Tanggal 17 Agustus adalah kenyataan sejarah yang pasti (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🛏️😴",
+                    fullText: "Tidur siang adalah kegiatan yang paling membosankan.",
+                    type: "opini",
+                    explanation: "Kata 'paling membosankan' adalah perasaan seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🧼👐",
+                    fullText: "{NAMA} mencuci tangan dengan sabun sebelum makan.",
+                    type: "fakta",
+                    explanation: "Kegiatan {NAMA} mencuci tangan adalah peristiwa yang benar dilakukan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🟦🎨",
+                    fullText: "Warna biru adalah warna yang paling indah.",
+                    type: "opini",
+                    explanation: "Kata 'paling indah' adalah kesukaan pribadi seseorang (Kalimat OPINI)."
+                }
+            ],
 
-            if (scheme === 'kpr') {
-                elTabKpr.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-700 shadow-xs';
-                elTabBertahap.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-                document.getElementById('label-margin-title').textContent = 'Margin Flat / Thn';
-                document.getElementById('label-margin-desc').textContent = 'Margin tetap per tahun (Murabahah)';
+            // LEVEL 4: Campuran Fakta & Opini tanpa warna + Timer 12 detik
+            4: [
+                {
+                    emoji: "📅🗓️",
+                    fullText: "Satu tahun ada dua belas bulan.",
+                    type: "fakta",
+                    explanation: "Januari sampai Desember berjumlah 12 bulan. Ini adalah kenyataan pasti (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🏃‍♂️🏅",
+                    fullText: "Menurut {NAMA}, pelajaran olahraga paling menyenangkan.",
+                    type: "opini",
+                    explanation: "Ada kata 'Menurut {NAMA}' dan 'paling menyenangkan', artinya ini pendapat pribadi (Kalimat OPINI)."
+                },
+                {
+                    emoji: "💧🔥",
+                    fullText: "Air yang dipanaskan akan mendidih dan terasa panas.",
+                    type: "fakta",
+                    explanation: "Air mendidih terasa panas adalah peristiwa yang bisa dibuktikan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🦁😱",
+                    fullText: "Singa terlihat sangat menyeramkan bagi {NAMA}.",
+                    type: "opini",
+                    explanation: "Kata 'sangat menyeramkan' adalah perasaan takut yang dirasakan {NAMA} (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🐔🥚",
+                    fullText: "Ayam berkembang biak dengan cara bertelur.",
+                    type: "fakta",
+                    explanation: "Ayam bertelur adalah kenyataan yang bisa dilihat semua orang (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🚲🌅",
+                    fullText: "Bersepeda di pagi hari terasa sangat menyegarkan.",
+                    type: "opini",
+                    explanation: "Kata 'sangat menyegarkan' adalah perasaan nyaman seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🕖🔔",
+                    fullText: "Bel masuk sekolah berbunyi pukul tujuh pagi.",
+                    type: "fakta",
+                    explanation: "Waktu pukul tujuh pagi adalah jadwal pasti yang bisa dilihat di jam (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🍰🍓",
+                    fullText: "Kue stroberi itu terlalu manis menurut {NAMA}.",
+                    type: "opini",
+                    explanation: "Kata 'terlalu manis' adalah ukuran selera rasa {NAMA} (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🚗",
+                    fullText: "Mobil sedan mempunyai empat buah roda.",
+                    type: "fakta",
+                    explanation: "Jumlah empat roda pada mobil sedan adalah kenyataan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🌧️☔",
+                    fullText: "Suara rintik hujan terdengar sangat menenangkan.",
+                    type: "opini",
+                    explanation: "Kata 'sangat menenangkan' adalah perasaan pendengar (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🦷🪥",
+                    fullText: "{NAMA} menggosok gigi dua kali sehari.",
+                    type: "fakta",
+                    explanation: "Kebiasaan menggosok gigi dua kali sehari adalah tindakan yang bisa dilihat (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🦋🌸",
+                    fullText: "Kupu-kupu adalah serangga yang paling cantik.",
+                    type: "opini",
+                    explanation: "Kata 'paling cantik' adalah penilaian keindahan seseorang (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🧂🌊",
+                    fullText: "Air laut rasanya asin.",
+                    type: "fakta",
+                    explanation: "Air laut berasa asin adalah kenyataan alam yang bisa dibuktikan (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "📖😴",
+                    fullText: "Cerita dongeng itu terlalu panjang dan membosankan.",
+                    type: "opini",
+                    explanation: "Kata 'terlalu panjang dan membosankan' adalah pendapat pembaca (Kalimat OPINI)."
+                },
+                {
+                    emoji: "🌞🌇",
+                    fullText: "Matahari terbenam di sebelah barat pada sore hari.",
+                    type: "fakta",
+                    explanation: "Matahari terbenam di barat adalah kenyataan alam yang pasti (Kalimat FAKTA)."
+                },
+                {
+                    emoji: "🍞🥣",
+                    fullText: "Sarapan roti cokelat lebih enak daripada bubur ayam.",
+                    type: "opini",
+                    explanation: "Kata 'lebih enak' adalah perbandingan selera makanan seseorang (Kalimat OPINI)."
+                }
+            ]
+        };
 
-                // Aktifkan kembali input diskon cash keras
-                elInputDiskonKeras.disabled = false;
-                elSectionDiskonKeras.classList.remove('opacity-60');
-                badgeDiskonDisabled.classList.add('hidden');
-                labelDiskonTitle.className = 'text-sm font-bold text-slate-700 block';
-                labelDiskonDesc.textContent = 'Potongan harga untuk pembelian tunai';
-                boxHargaDiskon.className = 'flex items-center justify-between px-3.5 py-2.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl text-xs mt-2 transition-colors';
-                labelHargaDiskon.className = 'font-semibold text-emerald-900';
-                displayHargaDiskon.className = 'font-extrabold text-emerald-700 block text-sm';
-                displayHematDiskon.className = 'text-[11px] text-emerald-600 font-medium';
-
-                state.tenorValue = 10;
-                state.tenorUnit = 'tahun';
-                state.marginPersen = 8.5;
-                state.dpPersen = 20;
-            } else {
-                elTabBertahap.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-700 shadow-xs';
-                elTabKpr.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-                document.getElementById('label-margin-title').textContent = 'Kenaikan / Markup';
-                document.getElementById('label-margin-desc').textContent = 'Umumnya 0% untuk tenor pendek';
-
-                // Nonaktifkan (disable) input diskon cash keras saat Cash Bertahap dipilih
-                elInputDiskonKeras.disabled = true;
-                elSectionDiskonKeras.classList.add('opacity-60');
-                badgeDiskonDisabled.classList.remove('hidden');
-                labelDiskonTitle.className = 'text-sm font-bold text-slate-400 block';
-                labelDiskonDesc.textContent = 'Input dikunci saat mode Cash Bertahap';
-                boxHargaDiskon.className = 'flex items-center justify-between px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs mt-2 transition-colors';
-                labelHargaDiskon.className = 'font-semibold text-slate-500';
-                displayHargaDiskon.className = 'font-extrabold text-slate-500 block text-sm';
-                displayHematDiskon.className = 'text-[11px] text-slate-400 font-medium';
-
-                state.tenorValue = 2;
-                state.tenorUnit = 'tahun';
-                state.marginPersen = 0;
-                state.dpPersen = 30;
+        /**
+         * ============================================================================
+         * 3. AUDIO ENGINE SINTETIS (WEB AUDIO API)
+         * ============================================================================
+         */
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
             }
 
-            elInputTenor.value = state.tenorValue;
-            elSelectTenorUnit.value = state.tenorUnit;
-            elInputMargin.value = state.marginPersen;
-            syncDpFromPersen(state.dpPersen);
-            calculateAndRender();
-        }
-
-        // --- PRESET HARGA & TENOR ---
-        function setPresetHarga(nominal) {
-            state.harga = nominal;
-            elInputHarga.value = formatRibuan(nominal);
-            syncDpFromPersen(state.dpPersen);
-            calculateAndRender();
-        }
-
-        function setPresetTenor(val, unit) {
-            state.tenorValue = val;
-            state.tenorUnit = unit;
-            elInputTenor.value = val;
-            elSelectTenorUnit.value = unit;
-            calculateAndRender();
-        }
-
-        // --- SINKRONISASI DP DUA ARAH ---
-        function syncDpFromPersen(persen) {
-            const clamped = Math.max(0, Math.min(100, isNaN(persen) ? 0 : persen));
-            state.dpPersen = clamped;
-            state.dpNominal = Math.round((clamped / 100) * state.harga);
-
-            elInputDpPersen.value = clamped;
-            elSliderDp.value = Math.min(90, clamped);
-            elInputDpNominal.value = formatRibuan(state.dpNominal);
-        }
-
-        function syncDpFromNominal(nominal) {
-            const clampedNominal = Math.max(0, Math.min(state.harga, isNaN(nominal) ? 0 : nominal));
-            state.dpNominal = clampedNominal;
-            state.dpPersen = state.harga > 0 ? Math.round((clampedNominal / state.harga) * 100) : 0;
-
-            elInputDpNominal.value = formatRibuan(clampedNominal);
-            elInputDpPersen.value = state.dpPersen;
-            elSliderDp.value = Math.min(90, state.dpPersen);
-        }
-
-        // --- FUNGSI KALKULASI UTAMA & RENDER UI ---
-        function calculateAndRender() {
-            const harga = Math.max(0, state.harga);
-            const dpNominal = Math.min(harga, Math.max(0, state.dpNominal));
-            const dpPersen = harga > 0 ? ((dpNominal / harga) * 100) : 0;
-            const plafon = Math.max(0, harga - dpNominal);
-
-            const tenorVal = Math.max(1, state.tenorValue);
-            const tenorBulan = state.tenorUnit === 'tahun' ? tenorVal * 12 : tenorVal;
-            const tenorTahun = tenorBulan / 12;
-
-            // Margin Flat per tahun
-            const marginRate = Math.max(0, state.marginPersen) / 100;
-            const totalMargin = Math.round(plafon * marginRate * tenorTahun);
-            const totalPembiayaanKredit = plafon + totalMargin;
-            const cicilanBulanan = tenorBulan > 0 ? Math.round(totalPembiayaanKredit / tenorBulan) : 0;
-            const totalHargaAkad = dpNominal + totalPembiayaanKredit;
-            const minIncome = cicilanBulanan * 3;
-
-            // Perhitungan Cash Keras + Diskon (Tetap dihitung untuk tabel perbandingan meski input diskon disabled)
-            const diskonKerasPersen = Math.max(0, state.diskonKerasPersen);
-            const nominalDiskonKeras = Math.round(harga * (diskonKerasPersen / 100));
-            const hargaSetelahDiskonKeras = Math.max(0, harga - nominalDiskonKeras);
-
-            // Update info plafon & diskon di panel kiri
-            document.getElementById('label-plafon-info').textContent = `Plafon: ${formatRupiah(plafon)}`;
-            document.getElementById('display-harga-diskon').textContent = formatRupiah(hargaSetelahDiskonKeras);
-            document.getElementById('display-hemat-diskon').textContent = diskonKerasPersen > 0
-                ? `Hemat ${formatRupiah(nominalDiskonKeras)} (${diskonKerasPersen}%)`
-                : 'Tanpa potongan diskon';
-
-            // Update Kartu Utama Panel Kanan
-            const namaSkema = state.scheme === 'kpr' ? 'KPR Syariah' : 'Cash Bertahap';
-            const labelTenorText = state.tenorUnit === 'tahun'
-                ? `${tenorVal} Tahun (${tenorBulan} Bln)`
-                : `${tenorBulan} Bulan`;
-
-            document.getElementById('badge-skema-aktif').textContent = `${namaSkema} • Tenor ${labelTenorText}`;
-            document.getElementById('res-cicilan').textContent = formatRupiah(cicilanBulanan);
-            document.getElementById('res-dp').textContent = formatRupiah(dpNominal);
-            document.getElementById('res-dp-persen').textContent = `${Math.round(dpPersen)}% dari harga`;
-            document.getElementById('res-plafon').textContent = formatRupiah(plafon);
-            document.getElementById('res-total-akad').textContent = formatRupiah(totalHargaAkad);
-            document.getElementById('res-total-margin').textContent = totalMargin > 0
-                ? `Margin ${formatRupiah(totalMargin)}`
-                : 'Tanpa Margin (0%)';
-            document.getElementById('res-min-income').textContent = formatRupiah(minIncome);
-
-            // Update Bar Proporsi Visual
-            const denom = totalHargaAkad > 0 ? totalHargaAkad : 1;
-            const pctDp = Math.round((dpNominal / denom) * 100);
-            const pctPokok = Math.round((plafon / denom) * 100);
-            const pctMargin = Math.max(0, 100 - pctDp - pctPokok);
-
-            document.getElementById('legend-dp').textContent = `DP: ${pctDp}%`;
-            document.getElementById('legend-pokok').textContent = `Pokok: ${pctPokok}%`;
-            document.getElementById('legend-margin').textContent = `Margin: ${pctMargin}%`;
-
-            document.getElementById('bar-dp').style.width = `${pctDp}%`;
-            document.getElementById('bar-pokok').style.width = `${pctPokok}%`;
-            document.getElementById('bar-margin').style.width = `${pctMargin}%`;
-
-            // Update Tabel Komparasi 3 Skema
-            // Kolom 1: Cash Keras (Selalu mencantumkan perhitungan diskon)
-            document.getElementById('tbl-keras-sub').textContent = diskonKerasPersen > 0
-                ? `Diskon ${diskonKerasPersen}% • Lunas`
-                : '0% (Harga Normal)';
-            const elKerasNormal = document.getElementById('cmp-keras-normal');
-            if (diskonKerasPersen > 0) {
-                elKerasNormal.textContent = formatRupiah(harga);
-                elKerasNormal.classList.remove('hidden');
-            } else {
-                elKerasNormal.classList.add('hidden');
-            }
-            document.getElementById('cmp-keras-dp').textContent = formatRupiah(hargaSetelahDiskonKeras);
-            document.getElementById('cmp-keras-potongan').textContent = diskonKerasPersen > 0
-                ? `-${formatRupiah(nominalDiskonKeras)}`
-                : 'Rp0';
-            document.getElementById('cmp-keras-total').textContent = formatRupiah(hargaSetelahDiskonKeras);
-
-            const elKerasBadge = document.getElementById('cmp-keras-badge');
-            if (diskonKerasPersen > 0) {
-                elKerasBadge.textContent = `Hemat ${formatRupiah(nominalDiskonKeras)}`;
-                elKerasBadge.classList.remove('hidden');
-            } else {
-                elKerasBadge.classList.add('hidden');
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
             }
 
-            // Kolom 2: Cash Bertahap Benchmark (DP 30%, 24 Bln, 0%)
-            const benchDp = Math.round(harga * 0.30);
-            const benchPlafon = Math.max(0, harga - benchDp);
-            const benchCicilan = Math.round(benchPlafon / 24);
-            document.getElementById('cmp-bertahap-dp').textContent = formatRupiah(benchDp);
-            document.getElementById('cmp-bertahap-cicilan').textContent = formatRupiah(benchCicilan);
-            document.getElementById('cmp-bertahap-total').textContent = formatRupiah(harga);
+            playTone(freq, type, duration, delay = 0, volume = 0.2) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    
+                    gain.gain.setValueAtTime(volume, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
 
-            // Kolom 3: Skema Aktif
-            document.getElementById('tbl-aktif-title').textContent = namaSkema;
-            document.getElementById('tbl-aktif-sub').textContent = `DP ${Math.round(dpPersen)}% • ${tenorBulan} Bln`;
-            document.getElementById('cmp-aktif-dp').textContent = formatRupiah(dpNominal);
-            document.getElementById('cmp-aktif-cicilan').textContent = formatRupiah(cicilanBulanan);
-            document.getElementById('cmp-aktif-margin').textContent = totalMargin > 0
-                ? `+${formatRupiah(totalMargin)}`
-                : 'Rp0 (0%)';
-            document.getElementById('cmp-aktif-total').textContent = formatRupiah(totalHargaAkad);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
 
-            // Update Template WhatsApp jika tidak sedang dalam mode edit manual
-            if (!state.isWaManuallyEdited) {
-                updateWaTemplate({
-                    namaSkema,
-                    labelTenorText,
-                    harga,
-                    dpPersen: Math.round(dpPersen),
-                    dpNominal,
-                    plafon,
-                    cicilanBulanan,
-                    totalHargaAkad,
-                    minIncome,
-                    diskonKerasPersen,
-                    nominalDiskonKeras,
-                    hargaSetelahDiskonKeras
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {
+                    console.warn("Audio tidak didukung:", e);
+                }
+            }
+
+            click() {
+                this.playTone(520, 'sine', 0.08, 0, 0.15);
+            }
+
+            correct() {
+                this.playTone(523.25, 'triangle', 0.15, 0, 0.22);
+                this.playTone(659.25, 'triangle', 0.15, 0.09, 0.22);
+                this.playTone(783.99, 'triangle', 0.28, 0.18, 0.25);
+            }
+
+            wrong() {
+                this.playTone(330, 'sine', 0.2, 0, 0.2);
+                this.playTone(261.63, 'sine', 0.35, 0.15, 0.2);
+            }
+
+            levelWin() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => {
+                    this.playTone(n, 'triangle', 0.22, idx * 0.11, 0.22);
                 });
             }
         }
 
-        // --- GENERATOR TEMPLATE WHATSAPP ---
-        function updateWaTemplate(data) {
-            const namaTrim = state.namaPembeli.trim();
-            const sapaanLengkap = namaTrim ? `${state.sapaan} ${namaTrim}` : state.sapaan;
+        const sfx = new SoundEffects();
 
-            let barisDiskonKeras = '';
-            if (state.scheme === 'kpr' && data.diskonKerasPersen > 0) {
-                barisDiskonKeras = `\n*Opsi Promo Cash Keras:*\n• Diskon Spesial ${data.diskonKerasPersen}%: *${formatRupiah(data.hargaSetelahDiskonKeras)}* (Hemat ${formatRupiah(data.nominalDiskonKeras)})\n`;
+        function toggleSound() {
+            sfx.muted = !sfx.muted;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
+            if (!sfx.muted) sfx.click();
+        }
+
+        /**
+         * ============================================================================
+         * 4. STATE & LOGIKA UTAMA PERMAINAN
+         * ============================================================================
+         */
+        let currentLevel = 1;
+        let currentQuestions = [];
+        let questionIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let lives = 3;
+        let isAnswering = false;
+        let timerInterval = null;
+        let timeLeft = 12;
+        const MAX_TIME = 12;
+
+        const LEVEL_NAMES = {
+            1: "Level 1: Pemula (Kata Kunci)",
+            2: "Level 2: Mahir (Sorotan Petunjuk)",
+            3: "Level 3: Detektif (Tanpa Warna)",
+            4: "Level 4: Master (Tantangan Waktu ⏱️)"
+        };
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
             }
-
-            const pesan = `Assalamu'alaikum *${sapaanLengkap}*,\nBerikut kami sampaikan simulasi kepemilikan unit dari *Rumah Sakinah*:\n\n*SIMULASI PEMBAYARAN PROPERTI*\n-----------------------------------\nHarga Normal: ${formatRupiah(data.harga)}\nSkema Pilihan: *${data.namaSkema} (${data.labelTenorText})*\n\n*Rincian Dana Awal:*\n• Uang Muka (DP ${data.dpPersen}%): *${formatRupiah(data.dpNominal)}*\n• Sisa Plafon Pokok: ${formatRupiah(data.plafon)}\n\n*Estimasi Angsuran Flat:*\n• Cicilan / Bulan: *${formatRupiah(data.cicilanBulanan)}*\n• Total Harga Akad: ${formatRupiah(data.totalHargaAkad)}\n• Est. Min. Penghasilan: ±${formatRupiah(data.minIncome)} / bln\n${barisDiskonKeras}\n_Catatan: Akad jual beli syariah tanpa riba, tanpa denda, dan cicilan tetap hingga lunas._\n\nApakah ${sapaanLengkap} berkenan kami jadwalkan untuk survei lokasi pekan ini?\n\nSalam hangat,\n*Tim Konsultan Rumah Sakinah*`;
-
-            elWaTextarea.value = pesan;
-            updateDirectWaLink();
+            return copy;
         }
+        // Membangun sesi soal (mengambil 8 soal acak dari bank soal) dengan nama unik tanpa duplikat
+        function buildSessionQuestions(level) {
+            const QUESTIONS_PER_ROUND = 8;
+            const shuffledTemplates = shuffleArray(QUESTION_BANK[level]).slice(0, QUESTIONS_PER_ROUND);
+            const availableNames = shuffleArray(getAllChildNames());
+            let nameCursor = 0;
 
-        function updateDirectWaLink() {
-            const encodedText = encodeURIComponent(elWaTextarea.value);
-            document.getElementById('btn-direct-wa').href = `https://wa.me/?text=${encodedText}`;
-        }
+            return shuffledTemplates.map(template => {
+                const q = { ...template };
+                const usesName = [q.beforeKey, q.keyword, q.afterKey, q.fullText, q.explanation]
+                    .some(str => str && str.includes("{NAMA}"));
 
-        function resetWaTemplate() {
-            state.isWaManuallyEdited = false;
-            document.getElementById('wa-edit-status').textContent = 'Otomatis sinkron dengan simulasi • Dapat diedit langsung';
-            document.getElementById('wa-edit-status').className = 'text-xs text-slate-500';
-            calculateAndRender();
-        }
+                if (usesName) {
+                    const chosenName = availableNames[nameCursor % availableNames.length];
+                    nameCursor++;
 
-        // --- SALIN RINGKASAN KE CLIPBOARD ---
-        function copySummaryToClipboard() {
-            elWaTextarea.select();
-            elWaTextarea.setSelectionRange(0, 99999);
-
-            try {
-                document.execCommand('copy');
-            } catch (err) {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(elWaTextarea.value);
+                    if (q.beforeKey) q.beforeKey = q.beforeKey.replaceAll("{NAMA}", chosenName);
+                    if (q.keyword) q.keyword = q.keyword.replaceAll("{NAMA}", chosenName);
+                    if (q.afterKey) q.afterKey = q.afterKey.replaceAll("{NAMA}", chosenName);
+                    if (q.fullText) q.fullText = q.fullText.replaceAll("{NAMA}", chosenName);
+                    if (q.explanation) q.explanation = q.explanation.replaceAll("{NAMA}", chosenName);
                 }
-            }
 
-            // Hilangkan highlight seleksi teks setelah menyalin
-            if (window.getSelection) {
-                window.getSelection().removeAllRanges();
-            }
-
-            const btn = document.getElementById('btn-copy-wa');
-            const iconCopy = document.getElementById('icon-copy');
-            const iconCheck = document.getElementById('icon-check');
-            const textBtn = document.getElementById('text-copy-btn');
-
-            btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-            btn.classList.add('bg-emerald-700');
-            iconCopy.classList.add('hidden');
-            iconCheck.classList.remove('hidden');
-            textBtn.textContent = 'Ringkasan Tersalin!';
-
-            setTimeout(() => {
-                btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-                btn.classList.remove('bg-emerald-700');
-                iconCopy.classList.remove('hidden');
-                iconCheck.classList.add('hidden');
-                textBtn.textContent = 'Salin Ringkasan WA';
-            }, 2200);
+                return q;
+            });
         }
 
-        // --- EVENT LISTENERS ---
-        elInputHarga.addEventListener('input', (e) => {
-            const val = parseAngkaBersih(e.target.value);
-            state.harga = val;
-            e.target.value = val > 0 ? formatRibuan(val) : '';
-            syncDpFromPersen(state.dpPersen);
-            calculateAndRender();
-        });
+        function showScreen(screenId) {
+            ['screen-start', 'screen-game', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
 
-        elInputHarga.addEventListener('blur', (e) => {
-            if (!state.harga || state.harga <= 0) {
-                state.harga = 500000000;
+            const isPlaying = (screenId === 'screen-game');
+            document.getElementById('btn-home').classList.toggle('hidden', !isPlaying);
+            document.getElementById('hud-stats').classList.toggle('hidden', !isPlaying);
+            document.getElementById('header-brand').classList.toggle('hidden', isPlaying);
+        }
+
+        function goHome() {
+            sfx.click();
+            stopTimer();
+            showScreen('screen-start');
+        }
+
+        function closeWelcomeModal() {
+            document.getElementById('modal-welcome').classList.add('hidden');
+            startGame(1);
+        }
+
+        function startGame(level = 1) {
+            sfx.click();
+            currentLevel = level;
+            score = 0;
+            combo = 0;
+            lives = 3;
+            questionIndex = 0;
+            currentQuestions = buildSessionQuestions(level);
+            
+            updateHUD();
+            showScreen('screen-game');
+            loadQuestion();
+        }
+
+        function restartCurrentLevel() {
+            startGame(currentLevel);
+        }
+
+        function nextLevel() {
+            if (currentLevel < 4) {
+                startGame(currentLevel + 1);
+            } else {
+                startGame(1);
             }
-            e.target.value = formatRibuan(state.harga);
-            syncDpFromPersen(state.dpPersen);
-            calculateAndRender();
-        });
+        }
 
-        elInputDpPersen.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            syncDpFromPersen(isNaN(val) ? 0 : val);
-            calculateAndRender();
-        });
+        function updateHUD() {
+            document.getElementById('score-display').textContent = score;
 
-        elSliderDp.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            syncDpFromPersen(isNaN(val) ? 0 : val);
-            calculateAndRender();
-        });
+            const comboBadge = document.getElementById('combo-badge');
+            if (combo >= 2) {
+                comboBadge.classList.remove('hidden');
+                comboBadge.classList.add('flex');
+                document.getElementById('combo-display').textContent = `x${combo}`;
+            } else {
+                comboBadge.classList.add('hidden');
+                comboBadge.classList.remove('flex');
+            }
 
-        elInputDpNominal.addEventListener('input', (e) => {
-            const val = parseAngkaBersih(e.target.value);
-            syncDpFromNominal(val);
-            calculateAndRender();
-        });
+            const livesContainer = document.getElementById('lives-container');
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'text-lg sm:text-xl transition-transform duration-300 ' + (i < lives ? 'scale-100' : 'opacity-25 grayscale scale-90');
+                heart.textContent = '❤️';
+                livesContainer.appendChild(heart);
+            }
+        }
 
-        elInputTenor.addEventListener('input', (e) => {
-            const val = parseInt(e.target.value, 10);
-            state.tenorValue = isNaN(val) || val < 1 ? 1 : val;
-            calculateAndRender();
-        });
+        function loadQuestion() {
+            stopTimer();
+            isAnswering = true;
+            document.getElementById('correct-toast').classList.add('hidden');
 
-        elSelectTenorUnit.addEventListener('change', (e) => {
-            state.tenorUnit = e.target.value;
-            calculateAndRender();
-        });
+            const q = currentQuestions[questionIndex];
+            const total = currentQuestions.length;
 
-        elInputMargin.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            state.marginPersen = isNaN(val) || val < 0 ? 0 : val;
-            calculateAndRender();
-        });
+            document.getElementById('level-badge').textContent = LEVEL_NAMES[currentLevel];
+            document.getElementById('question-counter').textContent = `Soal ${questionIndex + 1} / ${total}`;
+            document.getElementById('progress-bar').style.width = `${((questionIndex + 1) / total) * 100}%`;
 
-        elInputDiskonKeras.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            state.diskonKerasPersen = isNaN(val) || val < 0 ? 0 : Math.min(100, val);
-            calculateAndRender();
-        });
+            document.getElementById('card-emoji').textContent = q.emoji;
+            const sentenceEl = document.getElementById('card-sentence');
+            const hintEl = document.getElementById('card-hint');
 
-        elSelectSapaan.addEventListener('change', (e) => {
-            state.sapaan = e.target.value;
-            calculateAndRender();
-        });
+            const colorClass = q.type === 'fakta' ? 'text-blue-600' : 'text-orange-600';
+            const underlineClass = q.type === 'fakta' ? 'decoration-blue-300' : 'decoration-orange-300';
 
-        elInputNamaPembeli.addEventListener('input', (e) => {
-            state.namaPembeli = e.target.value;
-            calculateAndRender();
-        });
+            if (currentLevel === 1) {
+                // Level 1: Kata kunci ditebalkan, diwarnai & digarisbawahi
+                sentenceEl.innerHTML = `${q.beforeKey}<span class="${colorClass} underline ${underlineClass} decoration-4 underline-offset-4">${q.keyword}</span>${q.afterKey}`;
+                hintEl.textContent = "Petunjuk: Perhatikan kata kunci yang berwarna!";
+            } else if (currentLevel === 2) {
+                // Level 2: Kata kunci diberi sorotan kotak tipis
+                sentenceEl.innerHTML = `${q.beforeKey}<span class="${colorClass} bg-slate-100 px-1.5 py-0.5 rounded-lg">${q.keyword}</span>${q.afterKey}`;
+                hintEl.textContent = "Petunjuk: Kenyataan atau pendapat?";
+            } else {
+                // Level 3 & 4: Teks polos tanpa warna
+                sentenceEl.textContent = q.fullText;
+                hintEl.textContent = currentLevel === 4 ? "Cepat! Kenyataan (Fakta) atau perasaan (Opini)?" : "Baca teliti: Bisa dibuktikan atau cuma pendapat?";
+            }
 
-        elWaTextarea.addEventListener('input', () => {
-            state.isWaManuallyEdited = true;
-            const statusEl = document.getElementById('wa-edit-status');
-            statusEl.textContent = 'Mode edit manual aktif • Klik "Reset Template" untuk sinkron ulang';
-            statusEl.className = 'text-xs text-amber-600 font-medium';
-            updateDirectWaLink();
-        });
+            const card = document.getElementById('sentence-card');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
 
-        // Inisialisasi awal saat halaman dimuat
-        window.addEventListener('DOMContentLoaded', () => {
-            syncDpFromPersen(state.dpPersen);
-            calculateAndRender();
+            const timerContainer = document.getElementById('timer-container');
+            if (currentLevel === 4) {
+                timerContainer.classList.remove('hidden');
+                startTimer();
+            } else {
+                timerContainer.classList.add('hidden');
+            }
+        }
+
+        function startTimer() {
+            timeLeft = MAX_TIME;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerUI();
+                    stopTimer();
+                    handleTimeOut();
+                } else {
+                    updateTimerUI();
+                }
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerUI() {
+            const pct = (timeLeft / MAX_TIME) * 100;
+            document.getElementById('timer-bar').style.width = `${pct}%`;
+            document.getElementById('timer-text').textContent = `${Math.ceil(timeLeft)}s`;
+        }
+
+        function handleTimeOut() {
+            if (!isAnswering) return;
+            isAnswering = false;
+            sfx.wrong();
+            combo = 0;
+            lives--;
+            updateHUD();
+
+            const q = currentQuestions[questionIndex];
+            document.getElementById('correction-title').textContent = "Waktu Habis! ⏱️";
+            document.getElementById('correction-text').textContent = q.explanation;
+            document.getElementById('modal-correction').classList.remove('hidden');
+        }
+
+        function submitAnswer(chosenType) {
+            if (!isAnswering) return;
+            isAnswering = false;
+            stopTimer();
+
+            const q = currentQuestions[questionIndex];
+
+            if (chosenType === q.type) {
+                sfx.correct();
+                combo++;
+                const bonusPoints = combo >= 2 ? 5 : 0;
+                const gained = 10 + bonusPoints;
+                score += gained;
+                updateHUD();
+
+                document.getElementById('correct-toast-title').textContent = combo >= 2 ? `Kombo x${combo}! 🔥` : "Hebat Sekali!";
+                document.getElementById('correct-toast-points').textContent = bonusPoints > 0 ? `+${gained} Poin (Bonus Kombo!)` : "+10 Poin";
+                document.getElementById('correct-toast').classList.remove('hidden');
+
+                setTimeout(() => {
+                    proceedNext();
+                }, 1100);
+            } else {
+                sfx.wrong();
+                combo = 0;
+                lives--;
+                updateHUD();
+
+                document.getElementById('correction-title').textContent = "Ups, Kurang Tepat!";
+                document.getElementById('correction-text').textContent = q.explanation;
+                document.getElementById('modal-correction').classList.remove('hidden');
+            }
+        }
+
+        function closeCorrectionModal() {
+            sfx.click();
+            document.getElementById('modal-correction').classList.add('hidden');
+            if (lives <= 0) {
+                endRound(false);
+            } else {
+                proceedNext();
+            }
+        }
+
+        function proceedNext() {
+            questionIndex++;
+            if (questionIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                endRound(true);
+            }
+        }
+
+        function endRound(isWin) {
+            stopTimer();
+            showScreen('screen-result');
+
+            const badge = document.getElementById('result-badge');
+            const title = document.getElementById('result-title');
+            const starsEl = document.getElementById('result-stars');
+            const msgEl = document.getElementById('result-message');
+            const btnNext = document.getElementById('btn-next-level');
+
+            document.getElementById('result-score').textContent = score;
+
+            if (isWin && lives > 0) {
+                sfx.levelWin();
+                badge.textContent = `Level ${currentLevel} Selesai!`;
+                badge.className = "inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2";
+                title.textContent = "Hebat, Misi Berhasil!";
+
+                if (lives === 3) {
+                    starsEl.innerHTML = "⭐⭐⭐";
+                    msgEl.textContent = "Sempurna! Tidak ada satu pun nyawa yang hilang!";
+                } else if (lives === 2) {
+                    starsEl.innerHTML = "⭐⭐<span class='opacity-25 grayscale'>⭐</span>";
+                    msgEl.textContent = "Bagus sekali! Sedikit lagi dapat 3 bintang!";
+                } else {
+                    starsEl.innerHTML = "⭐<span class='opacity-25 grayscale'>⭐⭐</span>";
+                    msgEl.textContent = "Bagus! Kamu berhasil menyelesaikan level ini!";
+                }
+
+                btnNext.classList.remove('hidden');
+                if (currentLevel < 4) {
+                    btnNext.textContent = `Lanjut ke Level ${currentLevel + 1} ➡️`;
+                } else {
+                    btnNext.textContent = "🏆 Main dari Awal (Level 1)";
+                }
+            } else {
+                badge.textContent = "Nyawa Habis";
+                badge.className = "inline-block bg-rose-100 text-rose-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2";
+                title.textContent = "Jangan Menyerah Ya!";
+                starsEl.innerHTML = "<span class='opacity-25 grayscale'>⭐⭐⭐</span>";
+                msgEl.textContent = "Ingat kata kuncinya: Kenyataan itu FAKTA, pendapat terhadap suatu hal itu OPINI. Ayo coba lagi!";
+                btnNext.classList.add('hidden');
+            }
+        }
+
+        // Dukungan Keyboard (Panah Kiri = Fakta, Panah Kanan = Opini)
+        document.addEventListener('keydown', (e) => {
+            const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+            const modalHidden = document.getElementById('modal-correction').classList.contains('hidden');
+
+            if (gameVisible && modalHidden && isAnswering) {
+                if (e.key === 'ArrowLeft') {
+                    submitAnswer('fakta');
+                } else if (e.key === 'ArrowRight') {
+                    submitAnswer('opini');
+                }
+            } else if (!modalHidden && (e.key === 'Enter' || e.key === ' ')) {
+                closeCorrectionModal();
+            }
         });
     </script>
 </body>
