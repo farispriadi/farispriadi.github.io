@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Detektif Kalimat - Aktif vs Pasif</title>
+    <!-- Menggunakan Tailwind CSS untuk tata letak responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font ramah anak (Fredoka & Nunito) dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 50%, #FEF9C3 100%);
+            min-height: 100dvh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Kustom untuk Maskot dan Kartu */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes jumpHappy {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-22px) scale(1.08) rotate(-4deg); }
+            60% { transform: translateY(-10px) scale(1.04) rotate(4deg); }
+        }
+        .animate-jump {
+            animation: jumpHappy 0.6s cubic-bezier(0.28, 0.84, 0.42, 1);
+        }
+
+        @keyframes shakeSad {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px) rotate(-3deg); }
+            40%, 80% { transform: translateX(10px) rotate(3deg); }
+        }
+        .animate-shake {
+            animation: shakeSad 0.5s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Gaya Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important;
+        }
+
+        /* Pola Latar Halus */
+        .bg-dots {
+            background-image: radial-gradient(#38BDF8 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-dots flex flex-col items-center justify-between p-3 sm:p-5 text-slate-800">
+
+    <!-- Container Utama Mobile-First -->
+    <div id="app" class="w-full max-w-md flex flex-col flex-grow justify-between relative">
+
+        <!-- HEADER / TOP BAR (Selalu muncul saat bermain atau di menu) -->
+        <header class="w-full flex items-center justify-between bg-white/90 backdrop-blur-sm px-4 py-2.5 rounded-3xl shadow-md border-2 border-sky-200 z-10">
+            <!-- Tombol Home (Muncul saat bermain) -->
+            <button id="btn-home" onclick="goHome()" class="hidden p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl transition active:scale-95" title="Kembali ke Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+            </button>
+
+            <!-- Info Brand di Layar Awal -->
+            <div id="header-brand" class="flex items-center gap-2">
+                <span class="bg-amber-400 text-amber-950 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">Kelas 2 SD</span>
+                <span class="font-display font-bold text-sky-700 text-sm sm:text-base">Detektif Kalimat - Aktif vs Pasif</span>
+            </div>
+
+            <!-- Status HUD (Muncul saat bermain) -->
+            <div id="hud-stats" class="hidden flex items-center gap-2 sm:gap-3">
+                <!-- Nyawa (Hati) -->
+                <div id="lives-container" class="flex items-center gap-0.5" aria-label="Sisa Nyawa">
+                    <!-- Diisi lewat JS -->
+                </div>
+                <!-- Badge Kombo (Muncul saat jawaban benar beruntun >= 2) -->
+                <div id="combo-badge" class="hidden items-center gap-1 bg-orange-100 border-2 border-orange-300 px-2.5 py-1 rounded-2xl animate-bounce">
+                    <span class="text-xs sm:text-sm">🔥</span>
+                    <span id="combo-display" class="font-display font-bold text-orange-700 text-xs sm:text-sm">x2</span>
+                </div>
+                <!-- Skor -->
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1 rounded-2xl">
+                    <span class="text-amber-500 text-lg">⭐</span>
+                    <span id="score-display" class="font-display font-bold text-amber-800 text-lg">0</span>
+                </div>
+            </div>
+
+            <!-- Tombol Mute/Unmute Audio -->
+            <button id="btn-sound" onclick="toggleSound()" class="p-2 bg-sky-100 hover:bg-sky-200 text-sky-700 rounded-2xl transition active:scale-95" aria-label="Suara">
+                <!-- Ikon Suara Aktif -->
+                <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <!-- Ikon Suara Mati -->
+                <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- 1. LAYAR MULAI (START SCREEN - BACKUP JIKA KLIK HOME)     -->
+        <!-- ========================================================= -->
+        <main id="screen-start" class="hidden flex-grow flex flex-col items-center justify-center my-3 animate-pop">
+            <div class="w-full bg-white rounded-[2rem] p-5 sm:p-6 shadow-xl border-4 border-sky-300 text-center relative overflow-hidden">
+                <!-- Dekorasi Pita Atas -->
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400"></div>
+
+                <!-- Ikon Hewan Lucu Detektif (Kucing Detektif SVG) -->
+                <div class="w-28 h-28 mx-auto mb-2 animate-float">
+                    <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-md">
+                        <!-- Kerah & Jubah Detektif -->
+                        <path d="M36 126 C36 102, 104 102, 104 126 Z" fill="#0284C7"/>
+                        <path d="M52 104 L70 120 L88 104 L78 98 L70 108 L62 98 Z" fill="#FDE68A"/>
+                        <!-- Telinga Kucing Runcing -->
+                        <polygon points="38,56 44,24 62,44" fill="#F59E0B"/>
+                        <polygon points="43,51 46,31 57,44" fill="#FDBA74"/>
+                        <polygon points="102,56 96,24 78,44" fill="#F59E0B"/>
+                        <polygon points="97,51 94,31 83,44" fill="#FDBA74"/>
+                        <!-- Kepala Kucing -->
+                        <ellipse cx="70" cy="67" rx="30" ry="26" fill="#FBBF24"/>
+                        <!-- Topi Detektif -->
+                        <path d="M46 44 Q70 20 94 44 Z" fill="#B45309"/>
+                        <rect x="48" y="39" width="44" height="5" rx="2" fill="#F59E0B"/>
+                        <ellipse cx="70" cy="44" rx="35" ry="5.5" fill="#78350F"/>
+                        <!-- Mata Kucing Berbinar -->
+                        <circle cx="57" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="58.5" cy="62" r="2" fill="white"/>
+                        <circle cx="83" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="84.5" cy="62" r="2" fill="white"/>
+                        <!-- Pipi Merona -->
+                        <ellipse cx="48" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <ellipse cx="92" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <!-- Hidung Segitiga & Mulut Kucing -->
+                        <polygon points="66,71 74,71 70,76" fill="#F43F5E"/>
+                        <path d="M62 78 Q66 82 70 76 Q74 82 78 78" fill="none" stroke="#1E293B" stroke-width="2.3" stroke-linecap="round"/>
+                        <!-- Kumis Kucing -->
+                        <line x1="33" y1="68" x2="49" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="33" y1="75" x2="49" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="68" x2="91" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="75" x2="91" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Kaca Pembesar Detektif -->
+                        <line x1="96" y1="96" x2="84" y2="114" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="105" cy="84" r="16" fill="#E0F2FE" fill-opacity="0.85" stroke="#334155" stroke-width="4.5"/>
+                        <path d="M98 78 Q103 73 109 76" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-sky-800 leading-tight">
+                    Detektif Kalimat
+                </h1>
+                <p class="text-amber-600 font-display font-bold text-lg mb-4">Aktif vs Pasif</p>
+
+                <!-- Aturan Singkat Ramah Anak -->
+                <div class="bg-sky-50 rounded-2xl p-4 mb-5 text-left border-2 border-sky-100 space-y-2.5 text-sm sm:text-base">
+                    <div class="flex items-start gap-2.5">
+                        <span class="bg-blue-600 text-white font-bold px-2 py-0.5 rounded-lg text-xs mt-0.5 shrink-0">AKTIF</span>
+                        <p class="text-slate-700 leading-snug">Subjek <b>melakukan</b> aksi. Awalan kata: <span class="font-extrabold text-blue-600">me-</span> atau <span class="font-extrabold text-blue-600">ber-</span>.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="bg-orange-500 text-white font-bold px-2 py-0.5 rounded-lg text-xs mt-0.5 shrink-0">PASIF</span>
+                        <p class="text-slate-700 leading-snug">Subjek <b>dikenai</b> aksi. Awalan kata: <span class="font-extrabold text-orange-600">di-</span> atau <span class="font-extrabold text-orange-600">ter-</span>.</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Utama Mulai Bermain (Selalu mulai dari Level 1) -->
+                <button onclick="startGame(1)" class="btn-3d w-full bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-display font-extrabold text-xl py-4 rounded-2xl shadow-[0_5px_0_#B45309] flex items-center justify-center gap-2">
+                    <span>🕵️‍♂️</span> Mulai Bermain!
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 2. LAYAR PERMAINAN UTAMA (GAMEPLAY SCREEN)                -->
+        <!-- ========================================================= -->
+        <main id="screen-game" class="hidden flex-grow flex flex-col justify-between my-2">
+            
+            <!-- Bar Progres Level & Soal -->
+            <div class="bg-white/90 rounded-2xl p-3 shadow-sm border-2 border-sky-200">
+                <div class="flex justify-between items-center text-xs font-extrabold text-sky-800 mb-1.5">
+                    <span id="level-badge" class="bg-sky-100 px-2.5 py-0.5 rounded-full">Level 1: Pemula</span>
+                    <span id="question-counter">Soal 1 / 8</span>
+                </div>
+                <!-- Progress bar soal -->
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300 rounded-full" style="width: 12.5%"></div>
+                </div>
+                <!-- Timer Bar (Khusus Level 4) -->
+                <div id="timer-container" class="hidden mt-2 flex items-center gap-2">
+                    <span class="text-sm">⏱️</span>
+                    <div class="w-full h-2.5 bg-rose-100 rounded-full overflow-hidden">
+                        <div id="timer-bar" class="h-full bg-rose-500 transition-all duration-100" style="width: 100%"></div>
+                    </div>
+                    <span id="timer-text" class="text-xs font-extrabold text-rose-600 w-6 text-right">12s</span>
+                </div>
+            </div>
+
+            <!-- KARTU KALIMAT UTAMA -->
+            <div id="sentence-card" class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-xl border-4 border-amber-300 flex flex-col items-center justify-center text-center min-h-[220px] sm:min-h-[250px] my-3 relative transition-all">
+                <!-- Ilustrasi Emoji Kontekstual -->
+                <div id="card-emoji" class="text-5xl sm:text-6xl mb-4 select-none drop-shadow-sm">🐱🐟</div>
+                
+                <!-- Teks Kalimat Besar -->
+                <div id="card-sentence" class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-relaxed tracking-wide">
+                    Kucing <span class="text-blue-600 underline decoration-blue-300 decoration-4">memakan</span> ikan.
+                </div>
+
+                <!-- Petunjuk Visual Level -->
+                <div id="card-hint" class="mt-4 text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
+                    Perhatikan warna kata kerjanya!
+                </div>
+
+                <!-- Overlay Umpan Balik Benar Singkat -->
+                <div id="correct-toast" class="hidden absolute inset-0 bg-emerald-500/95 rounded-[1.7rem] flex flex-col items-center justify-center text-white p-4 animate-pop">
+                    <div class="text-5xl mb-2">🎉</div>
+                    <div id="correct-toast-title" class="font-display font-extrabold text-2xl sm:text-3xl">Hebat Sekali!</div>
+                    <div id="correct-toast-points" class="font-bold text-emerald-100 text-base mt-1">+10 Poin</div>
+                </div>
+            </div>
+
+            <!-- DUA TOMBOL KONTROL BESAR RAMAH JEMPOL -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 mt-2 mb-1">
+                <!-- Tombol Kiri: AKTIF -->
+                <button id="btn-aktif" onclick="submitAnswer('aktif')" class="btn-3d bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#1D4ED8] flex flex-col items-center justify-center border-2 border-blue-300">
+                    <span class="text-2xl sm:text-3xl mb-1">🏃‍♂️</span>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-wide">AKTIF</span>
+                </button>
+
+                <!-- Tombol Kanan: PASIF -->
+                <button id="btn-pasif" onclick="submitAnswer('pasif')" class="btn-3d bg-gradient-to-b from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#C2410C] flex flex-col items-center justify-center border-2 border-orange-300">
+                    <span class="text-2xl sm:text-3xl mb-1">🎯</span>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-wide">PASIF</span>
+                </button>
+            </div>
+            <p class="text-center text-[11px] font-bold text-slate-500 hidden sm:block">
+                Tip Komputer: Tekan tombol ⬅️ Panah Kiri (Aktif) atau ➡️ Panah Kanan (Pasif)
+            </p>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 3. LAYAR HASIL AKHIR RONDE (RESULT SCREEN)                -->
+        <!-- ========================================================= -->
+        <main id="screen-result" class="hidden flex-grow flex flex-col items-center justify-center my-3 animate-pop">
+            <div class="w-full bg-white rounded-[2rem] p-6 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
+                <span id="result-badge" class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                    Level 1 Selesai!
+                </span>
+                <h2 id="result-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mb-2">
+                    Hebat, Misi Berhasil!
+                </h2>
+                <div id="result-stars" class="text-4xl sm:text-5xl my-3 tracking-widest">
+                    ⭐⭐⭐
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-4">
+                    <span class="text-xs font-bold text-amber-700 uppercase">Total Skor Kamu</span>
+                    <div id="result-score" class="font-display font-extrabold text-3xl text-amber-600">0</div>
+                </div>
+                <p id="result-message" class="text-slate-600 font-bold text-sm mb-5">
+                    Sempurna! Tidak ada satu pun nyawa yang hilang!
+                </p>
+                <div class="space-y-3">
+                    <button id="btn-next-level" onclick="nextLevel()" class="btn-3d w-full bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-emerald-950 font-display font-extrabold text-lg py-3.5 rounded-2xl shadow-[0_5px_0_#047857]">
+                        Lanjut ke Level 2 ➡️
+                    </button>
+                    <button onclick="restartCurrentLevel()" class="btn-3d w-full bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-extrabold text-base py-3 rounded-2xl shadow-[0_4px_0_#0284C7]">
+                        🔄 Ulangi Level Ini
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- MODAL POP-UP PEMBUKA (WELCOME POPUP)                      -->
+        <!-- ========================================================= -->
+        <div id="modal-welcome" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-[2rem] p-6 border-4 border-sky-400 shadow-2xl text-center animate-pop relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400"></div>
+                
+                <!-- Ikon Hewan Lucu Detektif (Kucing Detektif) -->
+                <div class="w-24 h-24 bg-sky-100 rounded-full flex items-center justify-center mx-auto mt-1 mb-3 border-2 border-sky-200 shadow-inner p-1 animate-float">
+                    <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-sm">
+                        <path d="M36 126 C36 102, 104 102, 104 126 Z" fill="#0284C7"/>
+                        <path d="M52 104 L70 120 L88 104 L78 98 L70 108 L62 98 Z" fill="#FDE68A"/>
+                        <polygon points="38,56 44,24 62,44" fill="#F59E0B"/>
+                        <polygon points="43,51 46,31 57,44" fill="#FDBA74"/>
+                        <polygon points="102,56 96,24 78,44" fill="#F59E0B"/>
+                        <polygon points="97,51 94,31 83,44" fill="#FDBA74"/>
+                        <ellipse cx="70" cy="67" rx="30" ry="26" fill="#FBBF24"/>
+                        <path d="M46 44 Q70 20 94 44 Z" fill="#B45309"/>
+                        <rect x="48" y="39" width="44" height="5" rx="2" fill="#F59E0B"/>
+                        <ellipse cx="70" cy="44" rx="35" ry="5.5" fill="#78350F"/>
+                        <circle cx="57" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="58.5" cy="62" r="2" fill="white"/>
+                        <circle cx="83" cy="64" r="5.5" fill="#1E293B"/>
+                        <circle cx="84.5" cy="62" r="2" fill="white"/>
+                        <ellipse cx="48" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <ellipse cx="92" cy="72" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.6"/>
+                        <polygon points="66,71 74,71 70,76" fill="#F43F5E"/>
+                        <path d="M62 78 Q66 82 70 76 Q74 82 78 78" fill="none" stroke="#1E293B" stroke-width="2.3" stroke-linecap="round"/>
+                        <line x1="33" y1="68" x2="49" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="33" y1="75" x2="49" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="68" x2="91" y2="70" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="107" y1="75" x2="91" y2="74" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="96" y1="96" x2="84" y2="114" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="105" cy="84" r="16" fill="#E0F2FE" fill-opacity="0.85" stroke="#334155" stroke-width="4.5"/>
+                        <path d="M98 78 Q103 73 109 76" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                    Misi Bahasa Indonesia
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-sky-800 leading-snug mb-2">
+                    Game Detektif Kalimat - Aktif vs Pasif
+                </h2>
+
+                <!-- Aturan Singkat Ramah Anak langsung di Pop-up -->
+                <div class="bg-sky-50 rounded-2xl p-3 mb-4 text-left border-2 border-sky-100 space-y-1.5 text-xs sm:text-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="bg-blue-600 text-white font-bold px-2 py-0.5 rounded-lg text-[11px] mt-0.5 shrink-0">AKTIF</span>
+                        <p class="text-slate-700 leading-snug">Subjek <b>melakukan</b> aksi. Awalan: <span class="font-extrabold text-blue-600">me-</span> / <span class="font-extrabold text-blue-600">ber-</span>.</p>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="bg-orange-500 text-white font-bold px-2 py-0.5 rounded-lg text-[11px] mt-0.5 shrink-0">PASIF</span>
+                        <p class="text-slate-700 leading-snug">Subjek <b>dikenai</b> aksi. Awalan: <span class="font-extrabold text-orange-600">di-</span> / <span class="font-extrabold text-orange-600">ter-</span>.</p>
+                    </div>
+                </div>
+
+                <button onclick="closeWelcomeModal()" class="btn-3d w-full bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-display font-extrabold text-lg py-3.5 rounded-2xl shadow-[0_5px_0_#B45309] flex items-center justify-center gap-2">
+                    <span>🔎</span> Ayo Mulai!
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL KOREKSI EDUKATIF (MUNCUL SAAT JAWABAN SALAH)         -->
+        <!-- ========================================================= -->
+        <div id="modal-correction" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-[2rem] p-6 border-4 border-rose-400 shadow-2xl text-center animate-pop">
+                <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">
+                    🤔
+                </div>
+                <h3 id="correction-title" class="font-display font-extrabold text-2xl text-rose-600 mb-2">
+                    Ups, Kurang Tepat!
+                </h3>
+                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 mb-5 text-slate-700 text-base font-bold leading-relaxed">
+                    <p id="correction-text">
+                        Kata "dimakan" memakai awalan "di-", artinya ikannya yang dikenai aksi (Kalimat Pasif).
+                    </p>
+                </div>
+                <button onclick="closeCorrectionModal()" class="btn-3d w-full bg-gradient-to-b from-amber-400 to-amber-500 text-amber-950 font-display font-extrabold text-lg py-3.5 rounded-2xl shadow-[0_5px_0_#B45309]">
+                    Oke, Lanjut! 👍
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. BANK NAMA ANAK INDONESIA (KAPITALISASI RAPI & UNIK PER SESI)
+         * ============================================================================
+         */
+        const NAME_BANK = {
+            laki: ["Hanif", "Rio", "Tio", "Azril", "Altaf", "Alfat", "Faris", "Alfa", "Arul", "Rizki", "Riko", "Hanan"],
+            perempuan: ["Naya", "Heni", "Cia", "Nara", "Wita", "Ais", "Sulis", "Tasya", "Nadira", "Qiana", "Rere", "Jeje", "Selina", "Aisyah", "Dona", "Zeva", "Nuha", "Yumna"]
+        };
+
+        // Mengambil seluruh daftar nama gabungan
+        function getAllChildNames() {
+            return [...NAME_BANK.laki, ...NAME_BANK.perempuan];
+        }
+
+        /**
+         * ============================================================================
+         * 2. BANK TEMPLATE SOAL KHUSUS ANAK KELAS 2 SD (32 TEMPLATE DI 4 LEVEL)
+         * Menggunakan placeholder {NAMA} untuk subjek/pelaku manusia agar dinamis & unik
+         * ============================================================================
+         */
+        const QUESTION_BANK = {
+            // LEVEL 1: Pengenalan dasar imbuhan me- vs di- (Seluruh kata kerja diberi warna & ditebalkan)
+            1: [
+                {
+                    emoji: "🐱🐟",
+                    prefixPart: "Kucing ",
+                    prefix: "me",
+                    stem: "makan",
+                    suffixPart: " ikan.",
+                    type: "aktif",
+                    explanation: "Kata 'memakan' diawali 'me-'. Kucing yang melakukan aksi makan, jadi ini Kalimat AKTIF."
+                },
+                {
+                    emoji: "🐟🍽️",
+                    prefixPart: "Ikan ",
+                    prefix: "di",
+                    stem: "makan",
+                    suffixPart: " kucing.",
+                    type: "pasif",
+                    explanation: "Kata 'dimakan' memakai awalan 'di-'. Ikannya yang dikenai aksi, jadi ini Kalimat PASIF."
+                },
+                {
+                    emoji: "👦⚽",
+                    prefixPart: "{NAMA} ",
+                    prefix: "me",
+                    stem: "nendang",
+                    suffixPart: " bola.",
+                    type: "aktif",
+                    explanation: "Kata 'menendang' diawali 'me-'. {NAMA} melakukan aksi menendang (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "⚽🥅",
+                    prefixPart: "Bola ",
+                    prefix: "di",
+                    stem: "tendang",
+                    suffixPart: " {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'ditendang' memakai awalan 'di-'. Bolanya yang kena tendang oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🥤😋",
+                    prefixPart: "{NAMA} ",
+                    prefix: "me",
+                    stem: "minum",
+                    suffixPart: " susu.",
+                    type: "aktif",
+                    explanation: "Kata 'meminum' diawali 'me-'. {NAMA} yang melakukan aksi minum (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🥛✨",
+                    prefixPart: "Susu ",
+                    prefix: "di",
+                    stem: "minum",
+                    suffixPart: " {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'diminum' memakai awalan 'di-'. Susunya yang diminum oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🍎🧺",
+                    prefixPart: "{NAMA} ",
+                    prefix: "me",
+                    stem: "metik",
+                    suffixPart: " apel.",
+                    type: "aktif",
+                    explanation: "Kata 'memetik' diawali 'me-'. {NAMA} melakukan aksi memetik apel (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🍎👐",
+                    prefixPart: "Apel ",
+                    prefix: "di",
+                    stem: "petik",
+                    suffixPart: " {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'dipetik' memakai awalan 'di-'. Apelnya dikenai aksi petik oleh {NAMA} (Kalimat PASIF)."
+                }
+            ],
+
+            // LEVEL 2: Variasi imbuhan mem-, men-, meng- vs di- (Hanya awalan imbuhan yang diberi sorotan warna)
+            2: [
+                {
+                    emoji: "📖🧒",
+                    prefixPart: "{NAMA} ",
+                    prefix: "mem",
+                    stem: "baca",
+                    suffixPart: " buku cerita.",
+                    type: "aktif",
+                    explanation: "Awalan 'mem-' pada kata 'membaca' artinya {NAMA} melakukan aksi (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "📖👀",
+                    prefixPart: "Buku cerita ",
+                    prefix: "di",
+                    stem: "baca",
+                    suffixPart: " {NAMA}.",
+                    type: "pasif",
+                    explanation: "Awalan 'di-' pada kata 'dibaca' artinya buku dikenai aksi baca oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🚲💦",
+                    prefixPart: "{NAMA} ",
+                    prefix: "men",
+                    stem: "cuci",
+                    suffixPart: " sepeda.",
+                    type: "aktif",
+                    explanation: "Awalan 'men-' pada kata 'mencuci' artinya {NAMA} melakukan aksi (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🚲✨",
+                    prefixPart: "Sepeda ",
+                    prefix: "di",
+                    stem: "cuci",
+                    suffixPart: " {NAMA}.",
+                    type: "pasif",
+                    explanation: "Awalan 'di-' pada kata 'dicuci' artinya sepeda dikenai aksi cuci oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🎨🖌️",
+                    prefixPart: "{NAMA} ",
+                    prefix: "meng",
+                    stem: "gambar",
+                    suffixPart: " gunung.",
+                    type: "aktif",
+                    explanation: "Awalan 'meng-' pada kata 'menggambar' artinya {NAMA} melakukan aksi (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🏔️🖼️",
+                    prefixPart: "Gunung ",
+                    prefix: "di",
+                    stem: "gambar",
+                    suffixPart: " {NAMA}.",
+                    type: "pasif",
+                    explanation: "Awalan 'di-' pada kata 'digambar' artinya gunung dikenai aksi gambar oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "✉️✏️",
+                    prefixPart: "{NAMA} ",
+                    prefix: "me",
+                    stem: "nulis",
+                    suffixPart: " surat.",
+                    type: "aktif",
+                    explanation: "Awalan 'me-' pada kata 'menulis' artinya {NAMA} melakukan aksi menulis (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "✉️📬",
+                    prefixPart: "Surat ",
+                    prefix: "di",
+                    stem: "tulis",
+                    suffixPart: " {NAMA}.",
+                    type: "pasif",
+                    explanation: "Awalan 'di-' pada kata 'ditulis' artinya surat dikenai aksi tulis oleh {NAMA} (Kalimat PASIF)."
+                }
+            ],
+
+            // LEVEL 3: Kalimat sehari-hari tanpa bantuan warna (Teks polos)
+            3: [
+                {
+                    emoji: "🌻🚿",
+                    fullText: "{NAMA} menyiram bunga di taman.",
+                    type: "aktif",
+                    explanation: "Kata 'menyiram' berawalan 'meny-'. {NAMA} yang melakukan aksi menyiram (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🌺💧",
+                    fullText: "Bunga di taman disiram {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'disiram' berawalan 'di-'. Bunga dikenai aksi siram oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🧹🏠",
+                    fullText: "{NAMA} menyapu lantai kelas.",
+                    type: "aktif",
+                    explanation: "Kata 'menyapu' berawalan 'meny-'. {NAMA} melakukan aksi menyapu (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "✨🧹",
+                    fullText: "Lantai kelas disapu {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'disapu' berawalan 'di-'. Lantai dikenai aksi sapu oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🍌🐒",
+                    fullText: "Monyet mengupas buah pisang.",
+                    type: "aktif",
+                    explanation: "Kata 'mengupas' berawalan 'meng-'. Monyet melakukan aksi mengupas (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🍌😋",
+                    fullText: "Buah pisang dikupas monyet.",
+                    type: "pasif",
+                    explanation: "Kata 'dikupas' berawalan 'di-'. Pisang dikenai aksi kupas (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🍪🤲",
+                    fullText: "{NAMA} membawa kue ke sekolah.",
+                    type: "aktif",
+                    explanation: "Kata 'membawa' berawalan 'mem-'. {NAMA} melakukan aksi membawa kue (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🍱🎒",
+                    fullText: "Kue manis dibawa {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'dibawa' berawalan 'di-'. Kue dikenai aksi bawa oleh {NAMA} (Kalimat PASIF)."
+                }
+            ],
+
+            // LEVEL 4: Campuran imbuhan ber- dan ter- tanpa warna + Timer 12 detik
+            4: [
+                {
+                    emoji: "⚽🏃",
+                    fullText: "{NAMA} bermain bola di lapangan.",
+                    type: "aktif",
+                    explanation: "Kata 'bermain' berawalan 'ber-'. {NAMA} melakukan kegiatan bermain (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🪨🦶",
+                    fullText: "Batu kecil tertendang oleh {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'tertendang' berawalan 'ter-'. Batu tidak sengaja dikenai aksi tendang oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🚲🛣️",
+                    fullText: "{NAMA} bersepeda ke sekolah.",
+                    type: "aktif",
+                    explanation: "Kata 'bersepeda' berawalan 'ber-'. {NAMA} melakukan aksi naik sepeda (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🚪💨",
+                    fullText: "Pintu kelas tertutup angin.",
+                    type: "pasif",
+                    explanation: "Kata 'tertutup' berawalan 'ter-'. Pintu dikenai aksi tutup oleh angin (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🎤🎶",
+                    fullText: "{NAMA} bernyanyi lagu gembira.",
+                    type: "aktif",
+                    explanation: "Kata 'bernyanyi' berawalan 'ber-'. {NAMA} melakukan aksi bernyanyi (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "🥤💧",
+                    fullText: "Gelas plastik terbawa oleh {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'terbawa' berawalan 'ter-'. Gelas dikenai aksi bawa oleh {NAMA} (Kalimat PASIF)."
+                },
+                {
+                    emoji: "🏃‍♂️💨",
+                    fullText: "{NAMA} berlari mengejar layangan.",
+                    type: "aktif",
+                    explanation: "Kata 'berlari' berawalan 'ber-'. {NAMA} melakukan aksi berlari (Kalimat AKTIF)."
+                },
+                {
+                    emoji: "✏️📚",
+                    fullText: "Pensil warna tertinggal di meja {NAMA}.",
+                    type: "pasif",
+                    explanation: "Kata 'tertinggal' berawalan 'ter-'. Pensil warna dalam keadaan tertinggal (Kalimat PASIF)."
+                }
+            ]
+        };
+
+        /**
+         * ============================================================================
+         * 3. AUDIO ENGINE SINTETIS (WEB AUDIO API - TANPA FILE EKSTERNAL)
+         * ============================================================================
+         */
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, delay = 0, volume = 0.2) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    
+                    gain.gain.setValueAtTime(volume, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {
+                    console.warn("Audio tidak didukung:", e);
+                }
+            }
+
+            click() {
+                this.playTone(520, 'sine', 0.08, 0, 0.15);
+            }
+
+            correct() {
+                // Arpeggio ceria C5 - E5 - G5
+                this.playTone(523.25, 'triangle', 0.15, 0, 0.22);
+                this.playTone(659.25, 'triangle', 0.15, 0.09, 0.22);
+                this.playTone(783.99, 'triangle', 0.28, 0.18, 0.25);
+            }
+
+            wrong() {
+                // Nada lembut turun
+                this.playTone(330, 'sine', 0.2, 0, 0.2);
+                this.playTone(261.63, 'sine', 0.35, 0.15, 0.2);
+            }
+
+            levelWin() {
+                // Fanfare kemenangan singkat
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => {
+                    this.playTone(n, 'triangle', 0.22, idx * 0.11, 0.22);
+                });
+            }
+        }
+
+        const sfx = new SoundEffects();
+
+        function toggleSound() {
+            sfx.muted = !sfx.muted;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
+            if (!sfx.muted) sfx.click();
+        }
+
+        /**
+         * ============================================================================
+         * 4. STATE & LOGIKA UTAMA PERMAINAN
+         * ============================================================================
+         */
+        let currentLevel = 1;
+        let currentQuestions = [];
+        let questionIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let lives = 3;
+        let isAnswering = false;
+        let timerInterval = null;
+        let timeLeft = 12;
+        const MAX_TIME = 12;
+
+        const LEVEL_NAMES = {
+            1: "Level 1: Pemula (me- / di-)",
+            2: "Level 2: Mahir (Variasi Awalan)",
+            3: "Level 3: Detektif (Tanpa Warna)",
+            4: "Level 4: Master (ber- / ter- ⏱️)"
+        };
+
+        // Fungsi mengacak urutan array (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Membangun sesi soal dengan pengacakan soal & nama unik tanpa duplikat dalam satu ronde
+        function buildSessionQuestions(level) {
+            const shuffledTemplates = shuffleArray(QUESTION_BANK[level]);
+            const availableNames = shuffleArray(getAllChildNames());
+            let nameCursor = 0;
+
+            return shuffledTemplates.map(template => {
+                // Salin objek soal agar template asli tetap bersih
+                const q = { ...template };
+                const usesName = [q.prefixPart, q.suffixPart, q.fullText, q.explanation]
+                    .some(str => str && str.includes("{NAMA}"));
+
+                if (usesName) {
+                    // Ambil nama unik berikutnya dari daftar yang sudah diacak
+                    const chosenName = availableNames[nameCursor % availableNames.length];
+                    nameCursor++;
+
+                    if (q.prefixPart) q.prefixPart = q.prefixPart.replaceAll("{NAMA}", chosenName);
+                    if (q.suffixPart) q.suffixPart = q.suffixPart.replaceAll("{NAMA}", chosenName);
+                    if (q.fullText) q.fullText = q.fullText.replaceAll("{NAMA}", chosenName);
+                    if (q.explanation) q.explanation = q.explanation.replaceAll("{NAMA}", chosenName);
+                }
+
+                return q;
+            });
+        }
+
+        // Navigasi Layar
+        function showScreen(screenId) {
+            ['screen-start', 'screen-game', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const isPlaying = (screenId === 'screen-game');
+            document.getElementById('btn-home').classList.toggle('hidden', !isPlaying);
+            document.getElementById('hud-stats').classList.toggle('hidden', !isPlaying);
+            document.getElementById('header-brand').classList.toggle('hidden', isPlaying);
+        }
+
+        function goHome() {
+            sfx.click();
+            stopTimer();
+            showScreen('screen-start');
+        }
+
+        function closeWelcomeModal() {
+            document.getElementById('modal-welcome').classList.add('hidden');
+            startGame(1);
+        }
+
+        // Memulai Level (Selalu dimulai dari Level 1 saat sesi baru)
+        function startGame(level = 1) {
+            sfx.click();
+            currentLevel = level;
+            score = 0;
+            combo = 0;
+            lives = 3;
+            questionIndex = 0;
+            currentQuestions = buildSessionQuestions(level);
+            
+            updateHUD();
+            showScreen('screen-game');
+            loadQuestion();
+        }
+
+        function restartCurrentLevel() {
+            startGame(currentLevel);
+        }
+
+        function nextLevel() {
+            if (currentLevel < 4) {
+                startGame(currentLevel + 1);
+            } else {
+                startGame(1);
+            }
+        }
+
+        // Memperbarui Nyawa, Kombo & Skor di Header
+        function updateHUD() {
+            document.getElementById('score-display').textContent = score;
+
+            // Update tampilan kombo
+            const comboBadge = document.getElementById('combo-badge');
+            if (combo >= 2) {
+                comboBadge.classList.remove('hidden');
+                comboBadge.classList.add('flex');
+                document.getElementById('combo-display').textContent = `x${combo}`;
+            } else {
+                comboBadge.classList.add('hidden');
+                comboBadge.classList.remove('flex');
+            }
+
+            const livesContainer = document.getElementById('lives-container');
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'text-lg sm:text-xl transition-transform duration-300 ' + (i < lives ? 'scale-100' : 'opacity-25 grayscale scale-90');
+                heart.textContent = '❤️';
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        // Menampilkan Soal ke Layar
+        function loadQuestion() {
+            stopTimer();
+            isAnswering = true;
+            document.getElementById('correct-toast').classList.add('hidden');
+
+            const q = currentQuestions[questionIndex];
+            const total = currentQuestions.length;
+
+            // Update Progres Level & Bar
+            document.getElementById('level-badge').textContent = LEVEL_NAMES[currentLevel];
+            document.getElementById('question-counter').textContent = `Soal ${questionIndex + 1} / ${total}`;
+            document.getElementById('progress-bar').style.width = `${((questionIndex + 1) / total) * 100}%`;
+
+            // Render Emoji & Kalimat sesuai aturan Level
+            document.getElementById('card-emoji').textContent = q.emoji;
+            const sentenceEl = document.getElementById('card-sentence');
+            const hintEl = document.getElementById('card-hint');
+
+            const colorClass = q.type === 'aktif' ? 'text-blue-600' : 'text-orange-600';
+
+            if (currentLevel === 1) {
+                // Level 1: Seluruh kata kerja ditebalkan & diwarnai
+                sentenceEl.innerHTML = `${q.prefixPart}<span class="${colorClass} underline decoration-4 underline-offset-4">${q.prefix}${q.stem}</span>${q.suffixPart}`;
+                hintEl.textContent = "Petunjuk: Perhatikan warna seluruh kata kerjanya!";
+            } else if (currentLevel === 2) {
+                // Level 2: Hanya awalan imbuhan saja yang diberi warna
+                sentenceEl.innerHTML = `${q.prefixPart}<span class="${colorClass} bg-slate-100 px-1 rounded">${q.prefix}</span>${q.stem}${q.suffixPart}`;
+                hintEl.textContent = "Petunjuk: Lihat huruf awalan yang berwarna!";
+            } else {
+                // Level 3 & 4: Teks polos tanpa warna
+                sentenceEl.textContent = q.fullText;
+                hintEl.textContent = currentLevel === 4 ? "Cepat! Cari kata berawalan me-/ber- atau di-/ter-!" : "Cari kata kerjanya sendiri ya, Detektif!";
+            }
+
+            // Animasi kartu masuk
+            const card = document.getElementById('sentence-card');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+
+            // Timer khusus Level 4
+            const timerContainer = document.getElementById('timer-container');
+            if (currentLevel === 4) {
+                timerContainer.classList.remove('hidden');
+                startTimer();
+            } else {
+                timerContainer.classList.add('hidden');
+            }
+        }
+
+        // Timer Level 4
+        function startTimer() {
+            timeLeft = MAX_TIME;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerUI();
+                    stopTimer();
+                    handleTimeOut();
+                } else {
+                    updateTimerUI();
+                }
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerUI() {
+            const pct = (timeLeft / MAX_TIME) * 100;
+            document.getElementById('timer-bar').style.width = `${pct}%`;
+            document.getElementById('timer-text').textContent = `${Math.ceil(timeLeft)}s`;
+        }
+
+        function handleTimeOut() {
+            if (!isAnswering) return;
+            isAnswering = false;
+            sfx.wrong();
+            combo = 0;
+            lives--;
+            updateHUD();
+
+            const q = currentQuestions[questionIndex];
+            document.getElementById('correction-title').textContent = "Waktu Habis! ⏱️";
+            document.getElementById('correction-text').textContent = q.explanation;
+            document.getElementById('modal-correction').classList.remove('hidden');
+        }
+
+        // Memeriksa Jawaban Pemain
+        function submitAnswer(chosenType) {
+            if (!isAnswering) return;
+            isAnswering = false;
+            stopTimer();
+
+            const q = currentQuestions[questionIndex];
+
+            if (chosenType === q.type) {
+                // JAWABAN BENAR
+                sfx.correct();
+                combo++;
+                const bonusPoints = combo >= 2 ? 5 : 0;
+                const gained = 10 + bonusPoints;
+                score += gained;
+                updateHUD();
+
+                document.getElementById('correct-toast-title').textContent = combo >= 2 ? `Kombo x${combo}! 🔥` : "Hebat Sekali!";
+                document.getElementById('correct-toast-points').textContent = bonusPoints > 0 ? `+${gained} Poin (Bonus Kombo!)` : "+10 Poin";
+                document.getElementById('correct-toast').classList.remove('hidden');
+
+                setTimeout(() => {
+                    proceedNext();
+                }, 1100);
+            } else {
+                // JAWABAN SALAH
+                sfx.wrong();
+                combo = 0;
+                lives--;
+                updateHUD();
+
+                document.getElementById('correction-title').textContent = "Ups, Kurang Tepat!";
+                document.getElementById('correction-text').textContent = q.explanation;
+                document.getElementById('modal-correction').classList.remove('hidden');
+            }
+        }
+
+        function closeCorrectionModal() {
+            sfx.click();
+            document.getElementById('modal-correction').classList.add('hidden');
+            if (lives <= 0) {
+                endRound(false);
+            } else {
+                proceedNext();
+            }
+        }
+
+        function proceedNext() {
+            questionIndex++;
+            if (questionIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                endRound(true);
+            }
+        }
+
+        // Layar Hasil Akhir Ronde / Game Over
+        function endRound(isWin) {
+            stopTimer();
+            showScreen('screen-result');
+
+            const badge = document.getElementById('result-badge');
+            const title = document.getElementById('result-title');
+            const starsEl = document.getElementById('result-stars');
+            const msgEl = document.getElementById('result-message');
+            const btnNext = document.getElementById('btn-next-level');
+
+            document.getElementById('result-score').textContent = score;
+
+            if (isWin && lives > 0) {
+                sfx.levelWin();
+                badge.textContent = `Level ${currentLevel} Selesai!`;
+                badge.className = "inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2";
+                title.textContent = "Hebat, Misi Berhasil!";
+
+                // Hitung Bintang (1-3)
+                if (lives === 3) {
+                    starsEl.innerHTML = "⭐⭐⭐";
+                    msgEl.textContent = "Sempurna! Tidak ada satu pun nyawa yang hilang!";
+                } else if (lives === 2) {
+                    starsEl.innerHTML = "⭐⭐<span class='opacity-25 grayscale'>⭐</span>";
+                    msgEl.textContent = "Bagus sekali! Sedikit lagi dapat 3 bintang!";
+                } else {
+                    starsEl.innerHTML = "⭐<span class='opacity-25 grayscale'>⭐⭐</span>";
+                    msgEl.textContent = "Bagus! Kamu berhasil menyelesaikan level ini!";
+                }
+
+                btnNext.classList.remove('hidden');
+                if (currentLevel < 4) {
+                    btnNext.textContent = `Lanjut ke Level ${currentLevel + 1} ➡️`;
+                } else {
+                    btnNext.textContent = "🏆 Main dari Awal (Level 1)";
+                }
+            } else {
+                badge.textContent = "Nyawa Habis";
+                badge.className = "inline-block bg-rose-100 text-rose-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2";
+                title.textContent = "Jangan Menyerah Ya!";
+                starsEl.innerHTML = "<span class='opacity-25 grayscale'>⭐⭐⭐</span>";
+                msgEl.textContent = "Ingat kata kuncinya: me-/ber- itu AKTIF, di-/ter- itu PASIF. Ayo coba lagi!";
+                btnNext.classList.add('hidden');
+            }
+        }
+
+        // Dukungan Keyboard (Panah Kiri = Aktif, Panah Kanan = Pasif)
+        document.addEventListener('keydown', (e) => {
+            const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+            const modalHidden = document.getElementById('modal-correction').classList.contains('hidden');
+
+            if (gameVisible && modalHidden && isAnswering) {
+                if (e.key === 'ArrowLeft') {
+                    submitAnswer('aktif');
+                } else if (e.key === 'ArrowRight') {
+                    submitAnswer('pasif');
+                }
+            } else if (!modalHidden && (e.key === 'Enter' || e.key === ' ')) {
+                closeCorrectionModal();
+            }
+        });
+    </script>
+</body>
+</html>
