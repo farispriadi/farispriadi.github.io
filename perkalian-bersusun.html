@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Game Perkalian Bersusun</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & RESET (100% OFFLINE, MOBILE-FIRST 100dvh)
+       ===================================================================== */
+    :root {
+      --bg-app: #e8f0fe;
+      --bg-card: #ffffff;
+      --paper-bg: #fffdf5;
+      --grid-line: rgba(148, 163, 184, 0.24);
+      --margin-red: rgba(244, 63, 94, 0.34);
+
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: #d6e0f0;
+
+      --accent: #4f46e5;
+      --accent-dark: #3730a3;
+      --accent-soft: #eef2ff;
+
+      /* Warna Nilai Tempat: Ribuan (Pink), Ratusan (Ungu), Puluhan (Biru), Satuan (Hijau) */
+      --col-rb: #db2777;
+      --col-r: #7c3aed;
+      --col-p: #2563eb;
+      --col-s: #059669;
+
+      /* Warna Fase Lv 3 */
+      --phase-r1: #2563eb;
+      --phase-r1-bg: #eff6ff;
+      --phase-r2: #7c3aed;
+      --phase-r2-bg: #f5f3ff;
+      --phase-add: #059669;
+      --phase-add-bg: #ecfdf5;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fbbf24;
+
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #34d399;
+
+      --font-ui: "Nunito", "Quicksand", "Trebuchet MS", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-math: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #f0f7ff 0%, #dbeafe 100%);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overscroll-behavior: none;
+    }
+
+    /* Shell Utama: Pas 1 layar HP (100dvh), terpusat max-width 440px */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+      position: relative;
+    }
+
+    /* =====================================================================
+       2. TOP BAR (JUDUL, 3 TAB LEVEL, 5 TITIK PROGRES, 3 HATI)
+       ===================================================================== */
+    .app-header {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 8px 10px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1;
+      box-shadow: 0 3px 0 #3730a3;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: #f8fafc;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: transform 0.08s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #cbd5e1;
+    }
+
+    /* Pemilih 3 Level berbentuk Tab Pill */
+    .level-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #eef2ff;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+    }
+
+    .level-pill {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 4px;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .level-pill.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Baris Info Sesi: 5 Titik Progres & 3 Hati */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-text {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .progress-text strong {
+      color: var(--text-main);
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .prog-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .prog-dot.current {
+      background: #dbeafe;
+      border: 2.5px solid #2563eb;
+      color: #1d4ed8;
+      transform: scale(1.1);
+    }
+
+    .prog-dot.done {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+
+    .prog-dot.failed {
+      background: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+    }
+
+    .lives-wrap {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .heart-icon {
+      font-size: 14.5px;
+      line-height: 1;
+      transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .heart-icon.lost {
+      filter: grayscale(100%);
+      opacity: 0.25;
+      transform: scale(0.8);
+    }
+
+    /* =====================================================================
+       3. PAPAN SOAL BUKU KOTAK & BILAH STATUS TETAP
+       ===================================================================== */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .notebook-card {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background-color: var(--paper-bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: -1px -1px;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 22px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 10px 10px;
+      overflow: hidden;
+    }
+
+    .notebook-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 14px;
+      width: 2px;
+      background: var(--margin-red);
+      pointer-events: none;
+    }
+
+    /* Badge Fase (pojok kiri atas) & Arah (pojok kanan atas) */
+    .phase-pill {
+      position: absolute;
+      top: 7px;
+      left: 22px;
+      font-size: 10.5px;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 2px 9px;
+      border: 1.5px solid transparent;
+      display: none;
+    }
+    .phase-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+    .phase-pill.p-row1 { background: var(--phase-r1-bg); color: var(--phase-r1); border-color: #93c5fd; }
+    .phase-pill.p-row2 { background: var(--phase-r2-bg); color: var(--phase-r2); border-color: #c4b5fd; }
+    .phase-pill.p-add  { background: var(--phase-add-bg); color: var(--phase-add); border-color: #6ee7b7; }
+
+    .direction-pill {
+      position: absolute;
+      top: 7px;
+      right: 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    /* Grid Perkalian Bersusun (Sejajar Vertikal Sempurna) */
+    .mul-grid {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      row-gap: 4px;
+      column-gap: 6px;
+    }
+
+    .mul-grid.cols-2 { grid-template-columns: 26px 56px 56px; }
+    .mul-grid.cols-3 { grid-template-columns: 26px 52px 52px 52px; }
+    .mul-grid.cols-4 { grid-template-columns: 24px 48px 48px 48px 48px; }
+
+    /* Mode kompak untuk Lv 3 (memiliki 3 baris hasil: Baris 1, Baris 2, Jumlah) */
+    .mul-grid.lv3-compact {
+      row-gap: 3px;
+      column-gap: 5px;
+    }
+
+    /* Label Nilai Tempat */
+    .place-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+    .place-badge.p-3 { background: #fce7f3; color: var(--col-rb); }
+    .place-badge.p-2 { background: #ede9fe; color: var(--col-r); }
+    .place-badge.p-1 { background: #dbeafe; color: var(--col-p); }
+    .place-badge.p-0 { background: #d1fae5; color: var(--col-s); }
+
+    /* Baris Simpanan (Carry) */
+    .carry-slot {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carry-badge {
+      font-family: var(--font-math);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1.5px solid #f59e0b;
+      line-height: 1.2;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .carry-badge.active-carry {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border-color: #c2410c;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .carry-badge.used-carry {
+      opacity: 0.42;
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    /* Sel Angka Soal (Atas & Bawah) */
+    .digit-cell {
+      width: 46px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 30px;
+      font-weight: 900;
+      color: #1e293b;
+      border: 2.5px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .lv3-compact .digit-cell {
+      width: 42px;
+      height: 33px;
+      font-size: 25px;
+    }
+
+    .digit-cell.color-p3 { color: var(--col-rb); }
+    .digit-cell.color-p2 { color: var(--col-r); }
+    .digit-cell.color-p1 { color: var(--col-p); }
+    .digit-cell.color-p0 { color: var(--col-s); }
+
+    .digit-cell.spot-mul {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e !important;
+      transform: scale(1.06);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+    }
+
+    .digit-cell.dimmed {
+      opacity: 0.35;
+    }
+
+    .op-symbol {
+      font-family: var(--font-math);
+      font-size: 24px;
+      font-weight: 900;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .op-symbol.op-plus {
+      color: var(--phase-add);
+    }
+
+    /* Garis Horizontal */
+    .mul-line {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 3.5px;
+      background: #1e293b;
+      border-radius: 999px;
+      margin: 2px 0;
+    }
+    .mul-line.line-add {
+      background: var(--phase-add);
+    }
+
+    /* Kotak Jawaban (Baris 1, Baris 2, Jumlah) */
+    .ans-box {
+      width: 46px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 27px;
+      font-weight: 900;
+      transition: all 0.2s ease;
+    }
+
+    .lv3-compact .ans-box {
+      width: 42px;
+      height: 35px;
+      font-size: 22px;
+      border-radius: 10px;
+    }
+
+    .ans-box.empty {
+      background: transparent;
+      border: 2px solid transparent;
+      color: transparent;
+    }
+
+    .ans-box.waiting {
+      background: rgba(255, 255, 255, 0.65);
+      border: 2px dashed #cbd5e1;
+      color: transparent;
+    }
+
+    .ans-box.active {
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      color: var(--accent);
+      animation: ansPulse 1.35s infinite;
+    }
+    .ans-box.active.phase-r1 { border-color: var(--phase-r1); color: var(--phase-r1); }
+    .ans-box.active.phase-r2 { border-color: var(--phase-r2); color: var(--phase-r2); }
+    .ans-box.active.phase-add { border-color: var(--phase-add); color: var(--phase-add); }
+
+    @keyframes ansPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.32); }
+      50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.08); }
+    }
+
+    .ans-box.filled {
+      background: #f8fafc;
+      border: 2px solid #94a3b8;
+      color: #0f172a;
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ans-box.filled.phase-r1 {
+      background: var(--phase-r1-bg);
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .ans-box.filled.phase-r2 {
+      background: var(--phase-r2-bg);
+      border-color: #a78bfa;
+      color: #4c1d95;
+    }
+    .ans-box.filled.phase-add,
+    .ans-box.filled.final-done {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    /* Sorotan saat sedang dijumlahkan di Fase 3 Lv 3 */
+    .ans-box.spot-add {
+      background: #fef3c7 !important;
+      border: 2.5px solid #f59e0b !important;
+      color: #92400e !important;
+      transform: scale(1.05);
+    }
+
+    /* Angka 0 Ghost di Baris 2 Kolom Satuan (Lv 3) */
+    .ans-box.ghost-zero {
+      background: rgba(124, 58, 237, 0.08);
+      border: 2px dashed rgba(124, 58, 237, 0.42);
+      color: rgba(124, 58, 237, 0.6);
+      font-style: italic;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.7); }
+      75% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.34s ease-in-out;
+    }
+
+    /* Lencana +Simpanan yang meluncur */
+    .flying-carry {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      font-family: var(--font-math);
+      font-weight: 900;
+      font-size: 15px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.4);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+    }
+
+    /* Tombol Cepat Soal Berikutnya saat benar */
+    .next-pill-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: none;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #047857, 0 6px 14px rgba(5, 150, 105, 0.35);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      animation: popIn 0.26s ease;
+    }
+    .next-pill-btn.show { display: inline-flex; }
+    .next-pill-btn:active {
+      transform: translateX(-50%) translateY(2px);
+      box-shadow: 0 2px 0 #047857;
+    }
+
+    /* Bilah Status / Kilasan Langkah (Tinggi TETAP agar layar tidak melompat) */
+    .status-bar {
+      flex-shrink: 0;
+      height: 44px;
+      border-radius: 14px;
+      border: 2px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status-bar.type-carry {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #92400e;
+    }
+    .status-bar.type-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .status-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .status-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =====================================================================
+       4. NUMPAD KHUSUS (5 KOLOM x 2 BARIS)
+       ===================================================================== */
+    .numpad {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.06);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .num-btn {
+      height: clamp(44px, 6.2vh, 52px);
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--text-main);
+      font-family: var(--font-math);
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num-btn:hover {
+      border-color: #818cf8;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+    }
+
+    .num-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+      background: #e0e7ff;
+    }
+
+    /* =====================================================================
+       5. MODAL OVERLAY (WELCOME, HINT, JAWABAN, & HASIL LEVEL)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 81;
+    }
+
+    .modal-card {
+      position: relative;
+      z-index: 82;
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-radius: 28px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28);
+      animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-hero-icon {
+      font-size: 44px;
+      line-height: 1;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Welcome Guide List */
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 18px;
+      text-align: left;
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.3;
+    }
+
+    .guide-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Hint Visual Pills */
+    .hint-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin: 10px 0 14px;
+    }
+
+    .big-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 28px;
+      font-weight: 900;
+      padding: 10px 20px;
+      border-radius: 18px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 2.5px solid #a5b4fc;
+      letter-spacing: 0.02em;
+    }
+
+    .hint-sub-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      border: 2px solid #f59e0b;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 14.5px;
+      font-weight: 900;
+    }
+
+    .hearts-remaining-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      color: #be123c;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    /* Answer Pop-up Visuals */
+    .answer-card {
+      font-family: var(--font-math);
+      font-size: 27px;
+      font-weight: 900;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 2.5px solid #34d399;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin: 8px 0 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .mini-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .mini-pill {
+      font-family: var(--font-math);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+    }
+    .mini-pill.p-r1 { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .mini-pill.p-r2 { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .mini-pill.p-sum { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+
+    .countdown-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .countdown-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+
+    /* End-of-Level Visuals */
+    .modal-stars {
+      font-size: 40px;
+      letter-spacing: 6px;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 2px solid #a5b4fc;
+      border-radius: 16px;
+      padding: 8px 20px;
+      margin: 6px 0 16px;
+    }
+    .score-pill.fail {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    /* Chunky Game Buttons */
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-game {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-family: var(--font-ui);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #3730a3;
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #3730a3;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #047857;
+    }
+    .btn-success:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #047857;
+    }
+
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #c2410c;
+    }
+    .btn-warn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #c2410c;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 1. TOP BAR: Judul, 3 Tab Level, 5 Titik Progres & 3 Hati -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">×</div>
+          <h1 class="brand-title">Game Perkalian Bersusun</h1>
+        </div>
+        <div class="header-actions">
+          <button id="helpBtn" type="button" class="icon-btn" aria-label="Cara Main">❓</button>
+          <button id="soundToggleBtn" type="button" class="icon-btn" aria-label="Suara">
+            <span id="soundIcon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="level-pills" role="tablist" aria-label="Pilih Level">
+        <button type="button" class="level-pill active" data-level="1">Lv 1 · Dasar</button>
+        <button type="button" class="level-pill" data-level="2">Lv 2 · Simpan</button>
+        <button type="button" class="level-pill" data-level="3">Lv 3 · 2 Digit</button>
+      </nav>
+
+      <div class="status-row">
+        <div class="progress-wrap">
+          <span id="progressText" class="progress-text">Soal <strong>1</strong>/5</span>
+          <div id="progressDots" class="progress-dots" aria-label="Progres 5 Soal"></div>
+        </div>
+        <div id="livesWrap" class="lives-wrap" aria-label="Sisa Kesempatan">
+          <span class="heart-icon">❤️</span>
+          <span class="heart-icon">❤️</span>
+          <span class="heart-icon">❤️</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. WORKSPACE: Kertas Kotak Matematika + Bilah Umpan Balik Tetap -->
+    <section class="workspace">
+      <div class="notebook-card">
+        <span id="phasePill" class="phase-pill">Baris 1</span>
+        <span class="direction-pill">← Kanan ke Kiri</span>
+        <div id="problemBoard" aria-live="polite"></div>
+
+        <button id="nextQuestionBtn" type="button" class="next-pill-btn">
+          <span>Benar! Lanjut ▶</span>
+        </button>
+      </div>
+
+      <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+        <span id="statusIcon" class="status-icon">👉</span>
+        <p id="statusText" class="status-text">Kalikan angka yang menyala!</p>
+      </div>
+    </section>
+
+    <!-- 3. NUMPAD KHUSUS: 5 Kolom x 2 Baris -->
+    <section class="numpad" aria-label="Tombol Angka">
+      <button type="button" class="num-btn" data-num="1">1</button>
+      <button type="button" class="num-btn" data-num="2">2</button>
+      <button type="button" class="num-btn" data-num="3">3</button>
+      <button type="button" class="num-btn" data-num="4">4</button>
+      <button type="button" class="num-btn" data-num="5">5</button>
+      <button type="button" class="num-btn" data-num="6">6</button>
+      <button type="button" class="num-btn" data-num="7">7</button>
+      <button type="button" class="num-btn" data-num="8">8</button>
+      <button type="button" class="num-btn" data-num="9">9</button>
+      <button type="button" class="num-btn" data-num="0">0</button>
+    </section>
+  </main>
+
+  <!-- MODAL 0: WELCOME POP-UP -->
+  <div id="welcomeModal" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card">
+      <div class="modal-hero-icon" aria-hidden="true">✖️</div>
+      <h2 id="welcomeTitle" class="modal-title">Game Perkalian Bersusun</h2>
+      <ul class="guide-list">
+        <li class="guide-item">
+          <span class="guide-num">1</span>
+          <span>Mulai dari <strong>kanan ke kiri</strong></span>
+        </li>
+        <li class="guide-item">
+          <span class="guide-num">2</span>
+          <span>Kalikan <strong>angka yang menyala</strong></span>
+        </li>
+        <li class="guide-item">
+          <span class="guide-num">3</span>
+          <span>Ingat <strong>tambah angka simpanan!</strong></span>
+        </li>
+      </ul>
+      <div class="modal-actions">
+        <button id="startGameBtn" type="button" class="btn-game btn-success">Ayo Main! ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: HINT POP-UP (SINGKAT, VISUAL, TO-THE-POINT) -->
+  <div id="hintModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+    <div class="modal-card">
+      <div id="hintIcon" class="modal-hero-icon" aria-hidden="true">💡</div>
+      <h2 id="hintTitle" class="modal-title">Coba Hitung Lagi!</h2>
+      <div id="hintVisual" class="hint-visual"></div>
+      <div id="hintHearts" class="hearts-remaining-pill">❤️❤️ tersisa</div>
+      <div class="modal-actions">
+        <button id="closeHintBtn" type="button" class="btn-game btn-warn">Coba Lagi!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: OUT OF LIVES / ANSWER POP-UP (4 DETIK OTOMATIS) -->
+  <div id="answerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="answerTitle">
+    <div class="modal-card">
+      <div class="modal-hero-icon" aria-hidden="true">⏱️</div>
+      <h2 id="answerTitle" class="modal-title">Kesempatan Habis!</h2>
+      <div id="answerEquation" class="answer-card">36 × 4 = 144</div>
+      <div id="answerMiniPills" class="mini-pills-row"></div>
+      <div class="countdown-track" aria-label="Hitung mundur otomatis">
+        <div id="countdownFill" class="countdown-fill"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="skipAnswerBtn" type="button" class="btn-game btn-primary">Lanjut ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: END-OF-LEVEL POP-UP (SYARAT MINIMAL 4 BENAR) -->
+  <div id="levelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+    <div class="modal-card">
+      <div id="levelStars" class="modal-stars">⭐⭐⭐</div>
+      <h2 id="levelModalTitle" class="modal-title">Hebat!</h2>
+      <div id="levelScorePill" class="score-pill">5 / 5 Benar</div>
+      <div class="modal-actions">
+        <button id="nextLevelBtn" type="button" class="btn-game btn-success">Level Berikutnya ▶</button>
+        <button id="replayLevelBtn" type="button" class="btn-game btn-secondary">↻ Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * GAME PERKALIAN BERSUSUN — SINGLE-FILE OFFLINE GAME
+     * =========================================================================
+     * Indeks Nilai Tempat:
+     *   0 = Satuan (S)
+     *   1 = Puluhan (P)
+     *   2 = Ratusan (R)
+     *   3 = Ribuan (Rb)
+     */
+
+    const QUESTIONS_PER_SESSION = 5;
+    const MAX_CHANCES = 3;
+    const MIN_PASS_SCORE = 4;
+    const ANSWER_AUTO_MS = 4000;
+
+    const PLACE_SHORT = ["S", "P", "R", "Rb"];
+
+    const state = {
+      level: 1,
+      soundEnabled: true,
+      hasStarted: false,
+
+      sessionProblems: [],
+      currentIndex: 0,
+      questionResults: [], // "pending" | "done" | "failed"
+
+      topNumber: 0,
+      bottomNumber: 0,
+      topDigits: [],     // [satuan, puluhan]
+      bottomDigits: [],  // [satuan] atau [satuan, puluhan]
+      totalCols: 2,      // 2, 3, atau 4
+
+      steps: [],
+      stepIndex: 0,
+
+      // Nilai yang sudah terisi oleh pemain (key = kolom 0..3)
+      row1Vals: {},
+      row2Vals: {},
+      sumVals: {},
+
+      // Simpanan (carry) yang tampil di papan
+      mulCarries: {},    // { col: { val, used } }
+      addCarries: {},    // { col: { val, used } }
+
+      chancesLeft: MAX_CHANCES,
+      isAnimating: false,
+      isQuestionClosed: false,
+
+      timers: {
+        correctAdvance: null,
+        answerAuto: null,
+        confettiRaf: null,
+      },
+    };
+
+    // =========================================================================
+    // 1. AUDIO SINTETIS (WEB AUDIO API — 100% OFFLINE)
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.11, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = ctx.currentTime + delay;
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      } catch (e) {
+        // Abaikan jika browser membatasi audio
+      }
+    }
+
+    const sfx = {
+      correct() {
+        playTone(587.33, 0.11, "sine", 0.11, 0);
+        playTone(880.0, 0.16, "sine", 0.11, 0.08);
+      },
+      carry() {
+        playTone(440, 0.09, "sine", 0.09, 0);
+        playTone(659.25, 0.14, "sine", 0.1, 0.07);
+      },
+      wrong() {
+        playTone(220, 0.13, "triangle", 0.09, 0);
+        playTone(175, 0.15, "triangle", 0.08, 0.08);
+      },
+      outOfLives() {
+        playTone(260, 0.13, "triangle", 0.09, 0);
+        playTone(205, 0.13, "triangle", 0.09, 0.1);
+        playTone(160, 0.22, "triangle", 0.09, 0.2);
+      },
+      questionWin() {
+        playTone(523.25, 0.11, "sine", 0.11, 0);
+        playTone(659.25, 0.11, "sine", 0.11, 0.08);
+        playTone(783.99, 0.2, "sine", 0.12, 0.16);
+      },
+      levelPass() {
+        playTone(523.25, 0.13, "sine", 0.12, 0);
+        playTone(659.25, 0.13, "sine", 0.12, 0.09);
+        playTone(783.99, 0.13, "sine", 0.12, 0.18);
+        playTone(1046.5, 0.34, "sine", 0.14, 0.27);
+      },
+    };
+
+    // =========================================================================
+    // 2. PEMBERSIHAN TIMER & MODAL TERPUSAT
+    // =========================================================================
+    function clearAllTimers() {
+      if (state.timers.correctAdvance) {
+        clearTimeout(state.timers.correctAdvance);
+        state.timers.correctAdvance = null;
+      }
+      if (state.timers.answerAuto) {
+        clearTimeout(state.timers.answerAuto);
+        state.timers.answerAuto = null;
+      }
+      stopConfetti();
+    }
+
+    function closeAllModals() {
+      document.getElementById("welcomeModal").classList.remove("open");
+      document.getElementById("hintModal").classList.remove("open");
+      document.getElementById("answerModal").classList.remove("open");
+      document.getElementById("levelModal").classList.remove("open");
+    }
+
+    function isAnyModalOpen() {
+      return (
+        document.getElementById("welcomeModal").classList.contains("open") ||
+        document.getElementById("hintModal").classList.contains("open") ||
+        document.getElementById("answerModal").classList.contains("open") ||
+        document.getElementById("levelModal").classList.contains("open")
+      );
+    }
+
+    // =========================================================================
+    // 3. GENERATOR 5 SOAL ACAK PROSEDURAL + FISHER-YATES SHUFFLE
+    // =========================================================================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function fisherYatesShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createSingleProblem(level) {
+      if (level === 1) {
+        // Lv 1: 2 digit x 1 digit TANPA menyimpan (hasil < 100)
+        const b = randInt(2, 4);
+        const maxDigit = Math.floor(9 / b);
+        const tT = randInt(1, maxDigit);
+        const tO = randInt(1, maxDigit);
+        return { top: tT * 10 + tO, bottom: b };
+      }
+
+      if (level === 2) {
+        // Lv 2: 2 digit x 1 digit DENGAN menyimpan pada satuan
+        let top, b;
+        do {
+          b = randInt(3, 7);
+          const tT = randInt(2, 6);
+          const tO = randInt(2, 9);
+          top = tT * 10 + tO;
+        } while ((top % 10) * b < 10);
+        return { top, bottom: b };
+      }
+
+      // Lv 3: 2 digit x 2 digit (ramah anak SD, angka 12..35 x 12..25)
+      const top = randInt(12, 34);
+      const bottom = randInt(12, 24);
+      return { top, bottom };
+    }
+
+    function generateSessionProblems(level) {
+      const seen = new Set();
+      const problems = [];
+
+      for (let i = 0; i < QUESTIONS_PER_SESSION; i++) {
+        let candidate = null;
+        let tries = 0;
+        do {
+          candidate = createSingleProblem(level);
+          tries++;
+        } while (seen.has(`${candidate.top}x${candidate.bottom}`) && tries < 60);
+
+        seen.add(`${candidate.top}x${candidate.bottom}`);
+        problems.push(candidate);
+      }
+      return fisherYatesShuffle(problems);
+    }
+
+    // =========================================================================
+    // 4. PRECOMPUTE LANGKAH-LANGKAH PERKALIAN BERSUSUN (STATE MACHINE)
+    // =========================================================================
+    function buildSteps(top, bottom, level) {
+      const steps = [];
+      const topD = [top % 10, Math.floor(top / 10)];
+      const botD = level === 3 ? [bottom % 10, Math.floor(bottom / 10)] : [bottom];
+
+      // --- FASE 1: Kalikan top dengan satuan bottom (Baris 1) ---
+      {
+        const b = botD[0];
+        let carry = 0;
+
+        // Kolom 0 (Satuan)
+        const p0 = topD[0] * b;
+        const d0 = p0 % 10;
+        const c0 = Math.floor(p0 / 10);
+        steps.push({
+          phase: "row1",
+          targetRow: "row1",
+          targetCol: 0,
+          expected: d0,
+          highlightTopCol: 0,
+          highlightBotCol: 0,
+          highlightCarryCol: null,
+          highlightAddCol: null,
+          carryOut: c0,
+          carryOutToCol: c0 > 0 ? 1 : null,
+          carryTargetRow: "mul",
+          statusPrompt: `Kalikan ${topD[0]} × ${b}`,
+          flashOnSuccess: c0 > 0 ? `${topD[0]} × ${b} = ${p0} → tulis ${d0}, simpan +${c0}` : null,
+          hintExpr: `${topD[0]} × ${b} = ?`,
+          hintSub: p0 >= 10 ? "Tulis angka belakangnya!" : "Hitung lagi pelan-pelan!",
+        });
+        carry = c0;
+
+        // Kolom 1 (Puluhan)
+        const p1 = topD[1] * b + carry;
+        const d1 = p1 % 10;
+        const c1 = Math.floor(p1 / 10);
+        steps.push({
+          phase: "row1",
+          targetRow: "row1",
+          targetCol: 1,
+          expected: d1,
+          highlightTopCol: 1,
+          highlightBotCol: 0,
+          highlightCarryCol: carry > 0 ? 1 : null,
+          highlightAddCol: null,
+          carryOut: 0,
+          carryOutToCol: null,
+          carryTargetRow: "mul",
+          statusPrompt: carry > 0
+            ? `${topD[1]} × ${b} = ${topD[1] * b}, + ${carry} simpanan`
+            : `Kalikan ${topD[1]} × ${b}`,
+          flashOnSuccess: c1 > 0
+            ? `${topD[1]} × ${b}${carry > 0 ? ` + ${carry}` : ""} = ${p1} → tulis ${d1}, lanjut ${c1}`
+            : null,
+          hintExpr: carry > 0 ? `${topD[1]} × ${b} + ${carry} = ?` : `${topD[1]} × ${b} = ?`,
+          hintSub: carry > 0
+            ? `Jangan lupa +${carry}!`
+            : (p1 >= 10 ? "Tulis angka belakangnya!" : "Hitung lagi pelan-pelan!"),
+        });
+
+        // Jika hasil puluhan >= 10, isi digit ratusannya di kolom 2
+        if (c1 > 0) {
+          steps.push({
+            phase: "row1",
+            targetRow: "row1",
+            targetCol: 2,
+            expected: c1,
+            highlightTopCol: 1,
+            highlightBotCol: 0,
+            highlightCarryCol: null,
+            highlightAddCol: null,
+            carryOut: 0,
+            carryOutToCol: null,
+            carryTargetRow: "mul",
+            statusPrompt: `Tulis angka depan dari ${p1}`,
+            flashOnSuccess: null,
+            hintExpr: `${p1} → angka depannya?`,
+            hintSub: `Tulis angka ${c1}!`,
+          });
+        }
+      }
+
+      // Jika Lv 1 atau Lv 2, selesai di Baris 1
+      if (level < 3) return steps;
+
+      // --- FASE 2 (Lv 3): Kalikan top dengan puluhan bottom (Baris 2, geser kiri 1 kolom) ---
+      {
+        const b = botD[1];
+        let carry = 0;
+
+        // Kolom 1 (hasil satuan top * puluhan bottom -> masuk kolom 1 karena kolom 0 adalah ghost 0)
+        const p0 = topD[0] * b;
+        const d0 = p0 % 10;
+        const c0 = Math.floor(p0 / 10);
+        steps.push({
+          phase: "row2",
+          clearMulCarriesOnEnter: true,
+          targetRow: "row2",
+          targetCol: 1,
+          expected: d0,
+          highlightTopCol: 0,
+          highlightBotCol: 1,
+          highlightCarryCol: null,
+          highlightAddCol: null,
+          carryOut: c0,
+          carryOutToCol: c0 > 0 ? 1 : null,
+          carryTargetRow: "mul",
+          statusPrompt: `Baris 2: Kalikan ${topD[0]} × ${b}`,
+          flashOnSuccess: c0 > 0 ? `${topD[0]} × ${b} = ${p0} → tulis ${d0}, simpan +${c0}` : null,
+          hintExpr: `${topD[0]} × ${b} = ?`,
+          hintSub: p0 >= 10 ? "Tulis angka belakangnya!" : "Hitung lagi pelan-pelan!",
+        });
+        carry = c0;
+
+        // Kolom 2 (hasil puluhan top * puluhan bottom + carry)
+        const p1 = topD[1] * b + carry;
+        const d1 = p1 % 10;
+        const c1 = Math.floor(p1 / 10);
+        steps.push({
+          phase: "row2",
+          targetRow: "row2",
+          targetCol: 2,
+          expected: d1,
+          highlightTopCol: 1,
+          highlightBotCol: 1,
+          highlightCarryCol: carry > 0 ? 1 : null,
+          highlightAddCol: null,
+          carryOut: 0,
+          carryOutToCol: null,
+          carryTargetRow: "mul",
+          statusPrompt: carry > 0
+            ? `Baris 2: ${topD[1]} × ${b} = ${topD[1] * b}, + ${carry}`
+            : `Baris 2: Kalikan ${topD[1]} × ${b}`,
+          flashOnSuccess: c1 > 0
+            ? `${topD[1]} × ${b}${carry > 0 ? ` + ${carry}` : ""} = ${p1} → tulis ${d1}, lanjut ${c1}`
+            : null,
+          hintExpr: carry > 0 ? `${topD[1]} × ${b} + ${carry} = ?` : `${topD[1]} × ${b} = ?`,
+          hintSub: carry > 0
+            ? `Jangan lupa +${carry}!`
+            : (p1 >= 10 ? "Tulis angka belakangnya!" : "Hitung lagi pelan-pelan!"),
+        });
+
+        // Jika hasil >= 10, isi digit ribuan di kolom 3
+        if (c1 > 0) {
+          steps.push({
+            phase: "row2",
+            targetRow: "row2",
+            targetCol: 3,
+            expected: c1,
+            highlightTopCol: 1,
+            highlightBotCol: 1,
+            highlightCarryCol: null,
+            highlightAddCol: null,
+            carryOut: 0,
+            carryOutToCol: null,
+            carryTargetRow: "mul",
+            statusPrompt: `Tulis angka depan dari ${p1}`,
+            flashOnSuccess: null,
+            hintExpr: `${p1} → angka depannya?`,
+            hintSub: `Tulis angka ${c1}!`,
+          });
+        }
+      }
+
+      // --- FASE 3 (Lv 3): Jumlahkan Baris 1 + Baris 2 (kanan ke kiri) ---
+      {
+        const row1Val = top * botD[0];
+        const row2Val = top * botD[1] * 10;
+        const total = row1Val + row2Val;
+        const sumCols = String(total).length;
+
+        let carry = 0;
+        for (let col = 0; col < sumCols; col++) {
+          const r1d = Math.floor(row1Val / Math.pow(10, col)) % 10;
+          const r2d = Math.floor(row2Val / Math.pow(10, col)) % 10;
+          const s = r1d + r2d + carry;
+          const digit = s % 10;
+          const nextCarry = Math.floor(s / 10);
+
+          const hasNextCol = col + 1 < sumCols;
+          const expr = carry > 0 ? `${r1d} + ${r2d} + ${carry}` : `${r1d} + ${r2d}`;
+
+          steps.push({
+            phase: "add",
+            clearMulCarriesOnEnter: col === 0,
+            targetRow: "sum",
+            targetCol: col,
+            expected: digit,
+            highlightTopCol: null,
+            highlightBotCol: null,
+            highlightCarryCol: carry > 0 ? col : null,
+            highlightAddCol: col,
+            carryOut: hasNextCol ? nextCarry : 0,
+            carryOutToCol: hasNextCol && nextCarry > 0 ? col + 1 : null,
+            carryTargetRow: "add",
+            statusPrompt: carry > 0
+              ? `Jumlahkan ${r1d} + ${r2d} + ${carry} simpanan`
+              : `Jumlahkan ${r1d} + ${r2d}`,
+            flashOnSuccess: hasNextCol && nextCarry > 0
+              ? `${expr} = ${s} → tulis ${digit}, simpan +${nextCarry}`
+              : null,
+            hintExpr: `${expr} = ?`,
+            hintSub: carry > 0
+              ? `Jangan lupa +${carry}!`
+              : (s >= 10 ? "Tulis angka belakangnya!" : "Hitung lagi pelan-pelan!"),
+          });
+
+          carry = nextCarry;
+        }
+      }
+
+      return steps;
+    }
+
+    // =========================================================================
+    // 5. MANAJEMEN SESI & PERPINDAHAN SOAL
+    // =========================================================================
+    function startLevelSession(level, keepWelcomeOpen = false) {
+      clearAllTimers();
+      if (!keepWelcomeOpen) closeAllModals();
+
+      state.level = level;
+      state.sessionProblems = generateSessionProblems(level);
+      state.currentIndex = 0;
+      state.questionResults = new Array(QUESTIONS_PER_SESSION).fill("pending");
+
+      renderLevelPills();
+      loadCurrentQuestion(keepWelcomeOpen);
+    }
+
+    function loadCurrentQuestion(keepWelcomeOpen = false) {
+      clearAllTimers();
+      if (!keepWelcomeOpen) closeAllModals();
+
+      const prob = state.sessionProblems[state.currentIndex];
+      const product = prob.top * prob.bottom;
+
+      state.topNumber = prob.top;
+      state.bottomNumber = prob.bottom;
+      state.topDigits = [prob.top % 10, Math.floor(prob.top / 10)];
+      state.bottomDigits = state.level === 3
+        ? [prob.bottom % 10, Math.floor(prob.bottom / 10)]
+        : [prob.bottom];
+
+      state.totalCols = Math.max(2, String(product).length);
+      state.steps = buildSteps(prob.top, prob.bottom, state.level);
+      state.stepIndex = 0;
+
+      state.row1Vals = {};
+      state.row2Vals = {};
+      state.sumVals = {};
+      state.mulCarries = {};
+      state.addCarries = {};
+
+      state.chancesLeft = MAX_CHANCES;
+      state.isAnimating = false;
+      state.isQuestionClosed = false;
+
+      document.getElementById("nextQuestionBtn").classList.remove("show");
+      renderProgressAndLives();
+      renderBoard();
+      updateStatusForCurrentStep();
+    }
+
+    function advanceToNextQuestion() {
+      clearAllTimers();
+      closeAllModals();
+
+      if (state.currentIndex + 1 < QUESTIONS_PER_SESSION) {
+        state.currentIndex++;
+        loadCurrentQuestion();
+      } else {
+        openLevelModal();
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER UI (HEADER, PROGRES, HATI, & PAPAN KOTAK)
+    // =========================================================================
+    function renderLevelPills() {
+      document.querySelectorAll(".level-pill").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.level) === state.level);
+      });
+    }
+
+    function renderProgressAndLives() {
+      document.getElementById("progressText").innerHTML =
+        `Soal <strong>${state.currentIndex + 1}</strong>/${QUESTIONS_PER_SESSION}`;
+
+      const dotsWrap = document.getElementById("progressDots");
+      let dotsHtml = "";
+      for (let i = 0; i < QUESTIONS_PER_SESSION; i++) {
+        const res = state.questionResults[i];
+        if (res === "done") {
+          dotsHtml += `<span class="prog-dot done" aria-label="Benar">✓</span>`;
+        } else if (res === "failed") {
+          dotsHtml += `<span class="prog-dot failed" aria-label="Gagal">✕</span>`;
+        } else if (i === state.currentIndex) {
+          dotsHtml += `<span class="prog-dot current" aria-label="Aktif">${i + 1}</span>`;
+        } else {
+          dotsHtml += `<span class="prog-dot">${i + 1}</span>`;
+        }
+      }
+      dotsWrap.innerHTML = dotsHtml;
+
+      const livesWrap = document.getElementById("livesWrap");
+      let heartsHtml = "";
+      for (let h = 0; h < MAX_CHANCES; h++) {
+        const lostClass = h >= state.chancesLeft ? "lost" : "";
+        heartsHtml += `<span class="heart-icon ${lostClass}">❤️</span>`;
+      }
+      livesWrap.innerHTML = heartsHtml;
+    }
+
+    function renderPhasePill(step) {
+      const pill = document.getElementById("phasePill");
+      if (state.level < 3 || !step) {
+        pill.className = "phase-pill";
+        return;
+      }
+      if (step.phase === "row1") {
+        pill.className = "phase-pill show p-row1";
+        pill.textContent = "1. Baris Pertama";
+      } else if (step.phase === "row2") {
+        pill.className = "phase-pill show p-row2";
+        pill.textContent = "2. Baris Kedua";
+      } else {
+        pill.className = "phase-pill show p-add";
+        pill.textContent = "3. Jumlahkan";
+      }
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("problemBoard");
+      const cols = state.totalCols;
+      const step = !state.isQuestionClosed ? state.steps[state.stepIndex] : null;
+      const isLv3 = state.level === 3;
+
+      renderPhasePill(step);
+
+      // Urutan kolom dari kiri ke kanan: (cols - 1) .. 0
+      const colList = [];
+      for (let c = cols - 1; c >= 0; c--) colList.push(c);
+
+      const gridClasses = [`mul-grid`, `cols-${cols}`, isLv3 ? "lv3-compact" : ""].join(" ");
+      let html = `<div class="${gridClasses}">`;
+
+      // 1. Baris Label Nilai Tempat (Rb, R, P, S)
+      html += `<div></div>`;
+      for (const c of colList) {
+        html += `<span class="place-badge p-${c}">${PLACE_SHORT[c]}</span>`;
+      }
+
+      // 2. Baris Simpanan Perkalian (Carry di atas bilangan atas)
+      html += `<div></div>`;
+      for (const c of colList) {
+        const carryObj = state.mulCarries[c];
+        let badgeHtml = "";
+        if (carryObj) {
+          const isActiveCarry = step && step.carryTargetRow === "mul" && step.highlightCarryCol === c;
+          const cls = [
+            "carry-badge",
+            isActiveCarry ? "active-carry" : "",
+            carryObj.used && !isActiveCarry ? "used-carry" : "",
+          ].join(" ");
+          badgeHtml = `<span class="${cls}">+${carryObj.val}</span>`;
+        }
+        html += `<div id="mul-carry-slot-${c}" class="carry-slot">${badgeHtml}</div>`;
+      }
+
+      // 3. Baris Bilangan Atas
+      html += `<div></div>`;
+      for (const c of colList) {
+        const hasDigit = c < state.topDigits.length;
+        if (!hasDigit) {
+          html += `<div></div>`;
+        } else {
+          const isSpot = step && step.highlightTopCol === c;
+          const isDim = step && step.phase === "add";
+          const cls = [
+            "digit-cell",
+            `color-p${c}`,
+            isSpot ? "spot-mul" : "",
+            isDim ? "dimmed" : "",
+          ].join(" ");
+          html += `<div class="${cls}">${state.topDigits[c]}</div>`;
+        }
+      }
+
+      // 4. Baris Bilangan Bawah + Tanda Kali (×)
+      html += `<div class="op-symbol" aria-hidden="true">×</div>`;
+      for (const c of colList) {
+        const hasDigit = c < state.bottomDigits.length;
+        if (!hasDigit) {
+          html += `<div></div>`;
+        } else {
+          const isSpot = step && step.highlightBotCol === c;
+          const isDim = step && step.phase === "add";
+          const cls = [
+            "digit-cell",
+            isSpot ? "spot-mul" : "",
+            isDim ? "dimmed" : "",
+          ].join(" ");
+          html += `<div class="${cls}">${state.bottomDigits[c]}</div>`;
+        }
+      }
+
+      // 5. Garis Perkalian
+      html += `<div class="mul-line"></div>`;
+
+      // 6. Baris Simpanan Penjumlahan (khusus Lv 3 saat Fase 3)
+      const showAddSection = isLv3 && (
+        (step && step.phase === "add") ||
+        Object.keys(state.sumVals).length > 0
+      );
+
+      if (showAddSection) {
+        html += `<div></div>`;
+        for (const c of colList) {
+          const carryObj = state.addCarries[c];
+          let badgeHtml = "";
+          if (carryObj) {
+            const isActiveCarry = step && step.phase === "add" && step.highlightCarryCol === c;
+            const cls = [
+              "carry-badge",
+              isActiveCarry ? "active-carry" : "",
+              carryObj.used && !isActiveCarry ? "used-carry" : "",
+            ].join(" ");
+            badgeHtml = `<span class="${cls}">+${carryObj.val}</span>`;
+          }
+          html += `<div id="add-carry-slot-${c}" class="carry-slot">${badgeHtml}</div>`;
+        }
+      }
+
+      // 7. Baris Hasil 1 (Row 1)
+      html += `<div></div>`;
+      for (const c of colList) {
+        const val = state.row1Vals[c];
+        const isActive = step && step.targetRow === "row1" && step.targetCol === c;
+        const isSpotAdd = step && step.phase === "add" && step.highlightAddCol === c && val !== undefined;
+
+        let cls = "ans-box ";
+        let content = "";
+
+        if (val !== undefined) {
+          cls += isLv3 ? "filled phase-r1" : (state.isQuestionClosed ? "filled final-done" : "filled phase-r1");
+          if (isSpotAdd) cls += " spot-add";
+          content = String(val);
+        } else if (isActive) {
+          cls += "active phase-r1";
+          content = "?";
+        } else if (step && step.phase === "row1" && c < cols) {
+          cls += "waiting";
+        } else {
+          cls += "empty";
+        }
+
+        html += `<div id="box-row1-${c}" class="${cls}">${content}</div>`;
+      }
+
+      // 8. Khusus Lv 3: Baris Hasil 2 (Row 2) + Penjumlahan Akhir
+      const showRow2 = isLv3 && (
+        (step && (step.phase === "row2" || step.phase === "add")) ||
+        Object.keys(state.row2Vals).length > 0
+      );
+
+      if (showRow2) {
+        html += `<div class="op-symbol op-plus">${showAddSection ? "+" : ""}</div>`;
+        for (const c of colList) {
+          if (c === 0) {
+            // Ghost "0" di kolom satuan Baris 2 agar anak paham geser kiri
+            const isSpotAdd = step && step.phase === "add" && step.highlightAddCol === 0;
+            const cls = `ans-box ghost-zero ${isSpotAdd ? "spot-add" : ""}`;
+            html += `<div id="box-row2-0" class="${cls}">0</div>`;
+            continue;
+          }
+
+          const val = state.row2Vals[c];
+          const isActive = step && step.targetRow === "row2" && step.targetCol === c;
+          const isSpotAdd = step && step.phase === "add" && step.highlightAddCol === c && val !== undefined;
+
+          let cls = "ans-box ";
+          let content = "";
+
+          if (val !== undefined) {
+            cls += "filled phase-r2";
+            if (isSpotAdd) cls += " spot-add";
+            content = String(val);
+          } else if (isActive) {
+            cls += "active phase-r2";
+            content = "?";
+          } else if (step && step.phase === "row2") {
+            cls += "waiting";
+          } else {
+            cls += "empty";
+          }
+
+          html += `<div id="box-row2-${c}" class="${cls}">${content}</div>`;
+        }
+      }
+
+      if (showAddSection) {
+        html += `<div class="mul-line line-add"></div>`;
+        html += `<div></div>`;
+        for (const c of colList) {
+          const val = state.sumVals[c];
+          const isActive = step && step.targetRow === "sum" && step.targetCol === c;
+
+          let cls = "ans-box ";
+          let content = "";
+
+          if (val !== undefined) {
+            cls += "filled phase-add";
+            content = String(val);
+          } else if (isActive) {
+            cls += "active phase-add";
+            content = "?";
+          } else {
+            cls += "waiting";
+          }
+
+          html += `<div id="box-sum-${c}" class="${cls}">${content}</div>`;
+        }
+      }
+
+      html += `</div>`;
+      board.innerHTML = html;
+    }
+
+    function setStatus(type, message) {
+      const bar = document.getElementById("statusBar");
+      const ico = document.getElementById("statusIcon");
+      const txt = document.getElementById("statusText");
+
+      bar.className = "status-bar";
+      if (type === "carry") {
+        bar.classList.add("type-carry");
+        ico.textContent = "✨";
+      } else if (type === "success") {
+        bar.classList.add("type-success");
+        ico.textContent = "🎉";
+      } else {
+        ico.textContent = "👉";
+      }
+      txt.textContent = message;
+    }
+
+    function updateStatusForCurrentStep() {
+      const step = state.steps[state.stepIndex];
+      if (!step) return;
+      setStatus("info", step.statusPrompt);
+    }
+
+    function triggerShake(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove("animate-shake");
+      void el.offsetWidth;
+      el.classList.add("animate-shake");
+    }
+
+    // =========================================================================
+    // 7. ANIMASI SIMPANAN (+CARRY) MELUNCUR KE KOLOM KIRI
+    // =========================================================================
+    function animateCarryBadge(fromElId, toElId, carryVal, onDone) {
+      const fromEl = document.getElementById(fromElId);
+      const toEl = document.getElementById(toElId);
+
+      if (!fromEl || !toEl) {
+        onDone();
+        return;
+      }
+
+      const fromRect = fromEl.getBoundingClientRect();
+      const toRect = toEl.getBoundingClientRect();
+
+      const badge = document.createElement("div");
+      badge.className = "flying-carry";
+      badge.textContent = `+${carryVal}`;
+      document.body.appendChild(badge);
+
+      const startX = fromRect.left + fromRect.width / 2 - 18;
+      const startY = fromRect.top + fromRect.height / 2 - 12;
+      const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+      const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+
+      badge.style.left = `${startX}px`;
+      badge.style.top = `${startY}px`;
+      badge.style.transform = "translate(0, 0) scale(0.85)";
+      badge.style.opacity = "1";
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          badge.style.transform = `translate(${dx}px, ${dy}px) scale(1.1)`;
+        });
+      });
+
+      setTimeout(() => {
+        badge.style.opacity = "0";
+        onDone();
+        setTimeout(() => badge.remove(), 180);
+      }, 410);
+    }
+
+    // =========================================================================
+    // 8. INPUT NUMPAD, 3 KESEMPATAN, POP-UP HINT RINGKAS & POP-UP JAWABAN
+    // =========================================================================
+    function handleNumberInput(digit) {
+      if (state.isAnimating || state.isQuestionClosed || isAnyModalOpen()) return;
+
+      const step = state.steps[state.stepIndex];
+      if (!step) return;
+
+      if (digit === step.expected) {
+        // Tandai simpanan yang baru saja dipakai sebagai 'used'
+        if (step.highlightCarryCol !== null) {
+          if (step.carryTargetRow === "mul" && state.mulCarries[step.highlightCarryCol]) {
+            state.mulCarries[step.highlightCarryCol].used = true;
+          } else if (step.carryTargetRow === "add" && state.addCarries[step.highlightCarryCol]) {
+            state.addCarries[step.highlightCarryCol].used = true;
+          }
+        }
+
+        // Simpan jawaban ke baris target
+        if (step.targetRow === "row1") state.row1Vals[step.targetCol] = digit;
+        else if (step.targetRow === "row2") state.row2Vals[step.targetCol] = digit;
+        else if (step.targetRow === "sum") state.sumVals[step.targetCol] = digit;
+
+        const finishStep = () => {
+          state.stepIndex++;
+          const nextStep = state.steps[state.stepIndex];
+
+          if (nextStep) {
+            // Bersihkan simpanan perkalian lama saat pindah ke Baris 2 atau Fase Jumlahkan
+            if (nextStep.clearMulCarriesOnEnter) {
+              state.mulCarries = {};
+            }
+            renderBoard();
+            if (step.flashOnSuccess) {
+              setStatus("carry", step.flashOnSuccess);
+            } else {
+              updateStatusForCurrentStep();
+            }
+          } else {
+            // Soal selesai dijawab benar!
+            state.isQuestionClosed = true;
+            state.questionResults[state.currentIndex] = "done";
+            sfx.questionWin();
+            renderProgressAndLives();
+            renderBoard();
+
+            const prod = state.topNumber * state.bottomNumber;
+            setStatus("success", `Keren! ${state.topNumber} × ${state.bottomNumber} = ${prod}`);
+
+            const nextBtn = document.getElementById("nextQuestionBtn");
+            nextBtn.querySelector("span").textContent =
+              state.currentIndex + 1 < QUESTIONS_PER_SESSION
+                ? "Benar! Lanjut ▶"
+                : "Lihat Hasil ★";
+            nextBtn.classList.add("show");
+
+            state.timers.correctAdvance = setTimeout(() => {
+              advanceToNextQuestion();
+            }, 1500);
+          }
+        };
+
+        // Jika langkah ini menghasilkan simpanan ke kolom kiri -> jalankan animasi meluncur!
+        if (step.carryOut > 0 && step.carryOutToCol !== null) {
+          state.isAnimating = true;
+          sfx.carry();
+          renderBoard();
+
+          const fromId = `box-${step.targetRow}-${step.targetCol}`;
+          const toId = step.carryTargetRow === "mul"
+            ? `mul-carry-slot-${step.carryOutToCol}`
+            : `add-carry-slot-${step.carryOutToCol}`;
+
+          animateCarryBadge(fromId, toId, step.carryOut, () => {
+            if (step.carryTargetRow === "mul") {
+              state.mulCarries[step.carryOutToCol] = { val: step.carryOut, used: false };
+            } else {
+              state.addCarries[step.carryOutToCol] = { val: step.carryOut, used: false };
+            }
+            state.isAnimating = false;
+            finishStep();
+          });
+        } else {
+          sfx.correct();
+          finishStep();
+        }
+      } else {
+        handleWrongAttempt(step);
+      }
+    }
+
+    function handleWrongAttempt(step) {
+      state.chancesLeft = Math.max(0, state.chancesLeft - 1);
+      renderProgressAndLives();
+      triggerShake(`box-${step.targetRow}-${step.targetCol}`);
+
+      if (state.chancesLeft > 0) {
+        sfx.wrong();
+        openHintModal(step);
+      } else {
+        state.isQuestionClosed = true;
+        state.questionResults[state.currentIndex] = "failed";
+        sfx.outOfLives();
+        renderProgressAndLives();
+        openAnswerModal();
+      }
+    }
+
+    function openHintModal(step) {
+      document.getElementById("hintIcon").textContent = step.highlightCarryCol !== null ? "✨" : "💡";
+      document.getElementById("hintTitle").textContent = "Coba Hitung Lagi!";
+      document.getElementById("hintVisual").innerHTML = `
+        <div class="big-pill">${step.hintExpr}</div>
+        <div class="hint-sub-pill">${step.hintSub}</div>
+      `;
+      document.getElementById("hintHearts").textContent = `${"❤️".repeat(state.chancesLeft)} tersisa`;
+      document.getElementById("hintModal").classList.add("open");
+    }
+
+    function closeHintModal() {
+      document.getElementById("hintModal").classList.remove("open");
+    }
+
+    function openAnswerModal() {
+      clearAllTimers();
+
+      const prod = state.topNumber * state.bottomNumber;
+      document.getElementById("answerEquation").textContent =
+        `${state.topNumber} × ${state.bottomNumber} = ${prod}`;
+
+      const pillsEl = document.getElementById("answerMiniPills");
+      if (state.level === 3) {
+        const r1 = state.topNumber * (state.bottomNumber % 10);
+        const r2 = state.topNumber * Math.floor(state.bottomNumber / 10) * 10;
+        pillsEl.innerHTML = `
+          <span class="mini-pill p-r1">Baris 1: ${r1}</span>
+          <span class="mini-pill p-r2">Baris 2: ${r2}</span>
+          <span class="mini-pill p-sum">Hasil: ${prod}</span>
+        `;
+      } else {
+        const tO = state.topNumber % 10;
+        const tT = Math.floor(state.topNumber / 10) * 10;
+        pillsEl.innerHTML = `
+          <span class="mini-pill p-r1">${tO}×${state.bottomNumber}=${tO * state.bottomNumber}</span>
+          <span class="mini-pill p-r2">${tT}×${state.bottomNumber}=${tT * state.bottomNumber}</span>
+        `;
+      }
+
+      const fillEl = document.getElementById("countdownFill");
+      fillEl.style.transition = "none";
+      fillEl.style.transform = "scaleX(1)";
+      void fillEl.offsetWidth;
+
+      document.getElementById("answerModal").classList.add("open");
+
+      requestAnimationFrame(() => {
+        fillEl.style.transition = `transform ${ANSWER_AUTO_MS}ms linear`;
+        fillEl.style.transform = "scaleX(0)";
+      });
+
+      state.timers.answerAuto = setTimeout(() => {
+        advanceToNextQuestion();
+      }, ANSWER_AUTO_MS);
+    }
+
+    // =========================================================================
+    // 9. POP-UP AKHIR LEVEL & KONFETI CANVAS RINGAN
+    // =========================================================================
+    function openLevelModal() {
+      clearAllTimers();
+      closeAllModals();
+
+      const correctCount = state.questionResults.filter((r) => r === "done").length;
+      const passed = correctCount >= MIN_PASS_SCORE;
+
+      const starsEl = document.getElementById("levelStars");
+      const titleEl = document.getElementById("levelModalTitle");
+      const scoreEl = document.getElementById("levelScorePill");
+      const nextBtn = document.getElementById("nextLevelBtn");
+      const replayBtn = document.getElementById("replayLevelBtn");
+
+      scoreEl.textContent = `${correctCount} / ${QUESTIONS_PER_SESSION} Benar`;
+
+      if (!passed) {
+        sfx.outOfLives();
+        starsEl.textContent = "💪";
+        titleEl.textContent = "Yuk Coba Lagi!";
+        scoreEl.classList.add("fail");
+
+        nextBtn.classList.add("hidden");
+        replayBtn.className = "btn-game btn-warn";
+        replayBtn.textContent = "↻ Ulangi Level";
+      } else {
+        sfx.levelPass();
+        scoreEl.classList.remove("fail");
+        starsEl.textContent = correctCount === 5 ? "⭐⭐⭐" : "⭐⭐";
+        titleEl.textContent = correctCount === 5 ? "Sempurna!" : "Keren!";
+
+        if (state.level < 3) {
+          nextBtn.classList.remove("hidden");
+          nextBtn.textContent = "Level Berikutnya ▶";
+          replayBtn.className = "btn-game btn-secondary";
+          replayBtn.textContent = "↻ Main Lagi";
+        } else {
+          nextBtn.classList.add("hidden");
+          replayBtn.className = "btn-game btn-primary";
+          replayBtn.textContent = "↻ Main Lagi";
+        }
+
+        startConfetti();
+      }
+
+      document.getElementById("levelModal").classList.add("open");
+    }
+
+    function startConfetti() {
+      stopConfetti();
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#06b6d4"];
+      const particles = Array.from({ length: 72 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.45,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: 2.2 + Math.random() * 3.2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.16,
+      }));
+
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < canvas.height + 24) alive = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = elapsed > 2800 ? Math.max(0, 1 - (elapsed - 2800) / 800) : 1;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+
+        if (alive && elapsed < 3600) {
+          state.timers.confettiRaf = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          state.timers.confettiRaf = null;
+        }
+      }
+
+      state.timers.confettiRaf = requestAnimationFrame(frame);
+    }
+
+    function stopConfetti() {
+      if (state.timers.confettiRaf) {
+        cancelAnimationFrame(state.timers.confettiRaf);
+        state.timers.confettiRaf = null;
+      }
+      const canvas = document.getElementById("confettiCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & INISIALISASI
+    // =========================================================================
+    function initEvents() {
+      document.getElementById("startGameBtn").addEventListener("click", () => {
+        getAudioCtx();
+        sfx.correct();
+        document.getElementById("welcomeModal").classList.remove("open");
+        if (!state.hasStarted) {
+          state.hasStarted = true;
+          startLevelSession(1);
+        }
+      });
+
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        if (!isAnyModalOpen()) {
+          document.getElementById("startGameBtn").textContent = "Lanjut Main! ▶";
+          document.getElementById("welcomeModal").classList.add("open");
+        }
+      });
+
+      document.querySelectorAll(".level-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.hasStarted = true;
+          startLevelSession(Number(btn.dataset.level));
+        });
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById("soundIcon").textContent = state.soundEnabled ? "🔊" : "🔇";
+        if (state.soundEnabled) sfx.correct();
+      });
+
+      document.querySelectorAll(".num-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleNumberInput(Number(btn.dataset.num));
+        });
+      });
+
+      document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+        advanceToNextQuestion();
+      });
+
+      document.getElementById("closeHintBtn").addEventListener("click", () => {
+        closeHintModal();
+      });
+
+      document.getElementById("skipAnswerBtn").addEventListener("click", () => {
+        advanceToNextQuestion();
+      });
+
+      document.getElementById("replayLevelBtn").addEventListener("click", () => {
+        startLevelSession(state.level);
+      });
+
+      document.getElementById("nextLevelBtn").addEventListener("click", () => {
+        if (state.level < 3) startLevelSession(state.level + 1);
+      });
+
+      // Dukungan Keyboard Fisik
+      window.addEventListener("keydown", (e) => {
+        if (document.getElementById("welcomeModal").classList.contains("open")) {
+          if (e.key === "Enter") document.getElementById("startGameBtn").click();
+          return;
+        }
+        if (document.getElementById("hintModal").classList.contains("open")) {
+          if (e.key === "Enter" || e.key === "Escape") closeHintModal();
+          return;
+        }
+        if (document.getElementById("answerModal").classList.contains("open")) {
+          if (e.key === "Enter") advanceToNextQuestion();
+          return;
+        }
+        if (document.getElementById("levelModal").classList.contains("open")) {
+          return;
+        }
+
+        if (e.key >= "0" && e.key <= "9") {
+          handleNumberInput(Number(e.key));
+        } else if (e.key === "Enter" && state.isQuestionClosed) {
+          advanceToNextQuestion();
+        }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initEvents();
+      startLevelSession(1, true);
+    });
+  </script>
+</body>
+</html>
