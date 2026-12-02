@@ -18,7 +18,6 @@
       --secondary-dark: #209E92;
       --accent-blue: #3A86FF;
       --accent-blue-dark: #2563EB;
-      --accent-purple: #8338EC;
       --danger: #FF595E;
       --success: #2EC4B6;
       --text-main: #2B2D42;
@@ -35,217 +34,144 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overscroll-behavior: none;
     }
 
     body {
       font-family: 'Fredoka', sans-serif;
       background-color: var(--bg-sky);
-      background-image: radial-gradient(var(--bg-pattern) 2.2px, transparent 2.2px);
-      background-size: 28px 28px;
+      background-image: radial-gradient(var(--bg-pattern) 2px, transparent 2px);
+      background-size: 24px 24px;
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 14px;
+      justify-content: flex-start;
+      padding: 8px;
     }
 
     .app-container {
       width: 100%;
-      max-width: 920px;
+      max-width: 820px;
       background: var(--card-bg);
-      border-radius: 28px;
-      box-shadow: 0 14px 35px rgba(43, 45, 66, 0.12), 0 5px 0 #E9D8A6;
-      padding: 18px 22px 22px;
-      border: 4px solid #FFE8A3;
+      border-radius: 22px;
+      box-shadow: 0 10px 25px rgba(43, 45, 66, 0.1), 0 4px 0 #E9D8A6;
+      padding: 12px;
+      border: 3px solid #FFE8A3;
       position: relative;
       overflow: hidden;
+      margin: auto 0;
     }
 
-    /* Top Header */
-    .top-bar {
+    /* Mobile-First Top HUD */
+    .hud-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      order: 1;
     }
 
     .brand-badge {
       background: linear-gradient(135deg, #FF9F1C, #FFBF69);
       color: white;
-      width: 46px;
-      height: 46px;
-      border-radius: 15px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: 'Amiri', serif;
-      font-size: 28px;
-      box-shadow: 0 4px 0 var(--primary-dark);
+      font-size: 22px;
+      box-shadow: 0 3px 0 var(--primary-dark);
+      flex-shrink: 0;
     }
 
     .brand-title h1 {
-      font-size: 1.22rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--text-main);
-      line-height: 1.2;
+      line-height: 1.1;
     }
 
-    .brand-title p {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    /* Sandbox / Unlock All Toggle */
-    .unlock-toggle {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #F1F5F9;
-      padding: 7px 13px;
-      border-radius: 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-main);
-      cursor: pointer;
-      border: 2px solid #E2E8F0;
-      transition: all 0.2s ease;
-    }
-
-    .unlock-toggle:hover {
-      background: #E2E8F0;
-    }
-
-    .unlock-toggle input {
-      accent-color: var(--accent-purple);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    /* 6-Level Progression Stepper */
-    .level-bar {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 680px) {
-      .level-bar {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .level-btn {
-      border: 2px solid #E2E8F0;
-      background: #F8FAFC;
-      border-radius: 15px;
-      padding: 8px 6px;
-      font-family: 'Fredoka', sans-serif;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: all 0.2s ease;
-      position: relative;
-    }
-
-    .level-btn .lvl-num {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .level-btn .lvl-desc {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      text-align: center;
-      line-height: 1.15;
-    }
-
-    .level-btn.locked {
-      opacity: 0.55;
-      cursor: not-allowed;
-      background: #F1F5F9;
-    }
-
-    .level-btn.active {
+    .level-pill {
+      display: inline-block;
+      margin-top: 2px;
       background: #EFF6FF;
-      border-color: var(--accent-blue);
-      box-shadow: 0 3px 0 var(--accent-blue);
-      transform: translateY(-1px);
-    }
-
-    .level-btn.active .lvl-num {
       color: var(--accent-blue-dark);
+      border: 1.5px solid #BFDBFE;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 8px;
     }
 
-    .level-btn.completed {
-      background: #F0FDF4;
-      border-color: var(--secondary);
-    }
-
-    /* Progress & Score Strip */
-    .session-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: linear-gradient(90deg, #FFFBEB, #F0F9FF);
-      border: 2px solid #FDE68A;
-      border-radius: 16px;
-      padding: 9px 16px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .session-info {
+    .chances-box {
       display: flex;
       align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .badge-pill {
-      background: white;
-      border: 2px solid #E2E8F0;
-      padding: 4px 12px;
+      background: #FFF1F2;
+      padding: 5px 10px;
       border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-main);
+      border: 2px solid #FECDD3;
+      order: 2;
     }
 
-    .badge-pill.score {
-      border-color: #A7F3D0;
-      background: #ECFDF5;
-      color: #065F46;
+    .hearts {
+      display: flex;
+      gap: 3px;
+      font-size: 1.05rem;
+    }
+
+    .hud-progress {
+      width: 100%;
+      order: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFBEB;
+      border: 2px solid #FDE68A;
+      padding: 5px 10px;
+      border-radius: 14px;
+    }
+
+    .score-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #92400E;
+      background: #FEF3C7;
+      padding: 3px 8px;
+      border-radius: 9px;
+      white-space: nowrap;
     }
 
     .question-dots {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
 
     .q-dot {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: #E2E8F0;
       color: #64748B;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -256,8 +182,8 @@
     .q-dot.current {
       background: var(--primary);
       color: white;
-      transform: scale(1.12);
-      box-shadow: 0 2px 6px rgba(255, 159, 28, 0.4);
+      transform: scale(1.1);
+      box-shadow: 0 2px 5px rgba(255, 159, 28, 0.4);
     }
 
     .q-dot.pass {
@@ -270,83 +196,74 @@
       color: white;
     }
 
-    /* Word Info & Segment Breakdown Card */
+    /* Mobile-First Word & 3-Letter Visual Strip */
     .status-panel {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: #F8FAFC;
       border: 2px solid #E2E8F0;
-      border-radius: 20px;
-      padding: 12px 18px;
-      margin-bottom: 14px;
-      gap: 12px;
-      flex-wrap: wrap;
+      border-radius: 16px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      gap: 8px;
     }
 
     .word-preview {
       display: flex;
       align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
     }
 
     .arabic-target {
       font-family: 'Amiri', serif;
-      font-size: 2.35rem;
+      font-size: 1.85rem;
       line-height: 1.05;
       color: var(--accent-blue-dark);
       background: #EFF6FF;
-      padding: 6px 18px;
-      border-radius: 15px;
+      padding: 4px 11px;
+      border-radius: 12px;
       border: 2px dashed #93C5FD;
+      flex-shrink: 0;
     }
 
     .word-meaning strong {
       display: block;
-      font-size: 1.05rem;
+      font-size: 0.9rem;
       color: var(--text-main);
+      line-height: 1.2;
     }
 
-    .word-meaning .surah-tag {
-      display: inline-block;
-      font-size: 0.76rem;
-      background: #FEF3C7;
-      color: #92400E;
-      padding: 2px 8px;
-      border-radius: 8px;
-      margin-top: 2px;
-      font-weight: 600;
-    }
-
-    /* 3-Segment Visual Cards (Right to Left) */
+    /* 3-Segment Visual Pills (Right to Left) */
     .segments-rtl {
       display: flex;
       flex-direction: row-reverse;
-      gap: 8px;
+      gap: 5px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .seg-card {
       background: white;
       border: 2px solid #CBD5E1;
-      border-radius: 13px;
-      padding: 4px 12px;
+      border-radius: 11px;
+      padding: 3px 7px;
       text-align: center;
-      min-width: 68px;
+      min-width: 44px;
       transition: all 0.25s ease;
     }
 
     .seg-card .seg-char {
       font-family: 'Amiri', serif;
-      font-size: 1.55rem;
-      line-height: 1.1;
+      font-size: 1.28rem;
+      line-height: 1.05;
       color: var(--text-main);
     }
 
     .seg-card .seg-tag {
-      font-size: 0.66rem;
-      font-weight: 600;
+      font-size: 0.68rem;
+      font-weight: 700;
       color: var(--text-muted);
       display: block;
     }
@@ -355,11 +272,7 @@
       border-color: var(--primary);
       background: #FFFBEB;
       transform: translateY(-2px);
-      box-shadow: 0 3px 0 var(--primary);
-    }
-
-    .seg-card.active-seg .seg-tag {
-      color: var(--primary-dark);
+      box-shadow: 0 2px 0 var(--primary);
     }
 
     .seg-card.done-seg {
@@ -369,29 +282,6 @@
 
     .seg-card.done-seg .seg-char {
       color: var(--secondary-dark);
-    }
-
-    /* Chances Box */
-    .chances-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #FFF1F2;
-      padding: 8px 14px;
-      border-radius: 15px;
-      border: 2px solid #FECDD3;
-    }
-
-    .chances-label {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: #BE123C;
-    }
-
-    .hearts {
-      display: flex;
-      gap: 3px;
-      font-size: 1.25rem;
     }
 
     .heart {
@@ -409,8 +299,8 @@
       position: relative;
       width: 100%;
       background: var(--paper-bg);
-      border-radius: 22px;
-      border: 3px solid #CBD5E1;
+      border-radius: 18px;
+      border: 2.5px solid #CBD5E1;
       box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.04);
       overflow: hidden;
       touch-action: none;
@@ -433,7 +323,7 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 46px;
+      left: 26px;
       width: 2px;
       background: rgba(255, 89, 94, 0.35);
       pointer-events: none;
@@ -449,47 +339,21 @@
       z-index: 2;
     }
 
-    /* Legend for Notebook Lines */
-    .line-legend {
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      margin-top: 9px;
-      font-size: 0.79rem;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-line {
-      width: 20px;
-      height: 3px;
-      border-radius: 2px;
-    }
-
-    /* Bottom Feedback & Controls */
+    /* Mobile-First Bottom Feedback & Thumb Controls */
     .bottom-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 14px;
-      gap: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      margin-top: 10px;
+      gap: 8px;
     }
 
     .feedback-msg {
-      flex: 1;
-      min-width: 250px;
+      width: 100%;
       background: #FEF9C3;
       border: 2px solid #FDE047;
       color: #854D0E;
-      padding: 10px 15px;
-      border-radius: 14px;
+      padding: 9px 12px;
+      border-radius: 13px;
       font-size: 0.9rem;
       font-weight: 600;
       display: flex;
@@ -511,20 +375,25 @@
     }
 
     .action-buttons {
-      display: flex;
-      gap: 9px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
     }
 
     .btn {
       border: none;
-      padding: 10px 16px;
+      min-height: 46px;
+      padding: 10px 14px;
       border-radius: 14px;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
@@ -552,6 +421,8 @@
       box-shadow: 0 4px 0 var(--secondary-dark);
       font-size: 1rem;
       padding: 12px 24px;
+      width: 100%;
+      max-width: 280px;
     }
 
     .btn-retry {
@@ -560,13 +431,15 @@
       box-shadow: 0 4px 0 var(--primary-dark);
       font-size: 1rem;
       padding: 12px 24px;
+      width: 100%;
+      max-width: 280px;
     }
 
     /* Level Summary Modal Overlay */
     .modal-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(255, 253, 247, 0.95);
+      background: rgba(255, 253, 247, 0.96);
       backdrop-filter: blur(5px);
       display: flex;
       flex-direction: column;
@@ -577,7 +450,7 @@
       pointer-events: none;
       transition: opacity 0.35s ease;
       text-align: center;
-      padding: 24px;
+      padding: 18px;
     }
 
     .modal-overlay.show {
@@ -586,13 +459,13 @@
     }
 
     .modal-stars {
-      font-size: 2.8rem;
-      margin-bottom: 6px;
-      letter-spacing: 6px;
+      font-size: 2.3rem;
+      margin-bottom: 4px;
+      letter-spacing: 5px;
     }
 
     .modal-title {
-      font-size: 1.7rem;
+      font-size: 1.4rem;
       font-weight: 700;
       color: var(--text-main);
       margin-bottom: 4px;
@@ -602,37 +475,37 @@
       background: #EFF6FF;
       border: 2px solid #93C5FD;
       color: var(--accent-blue-dark);
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      padding: 6px 20px;
-      border-radius: 16px;
-      margin: 8px 0 12px;
+      padding: 5px 18px;
+      border-radius: 14px;
+      margin: 6px 0 10px;
     }
 
     .modal-sub {
       color: var(--text-muted);
-      max-width: 500px;
-      margin-bottom: 16px;
-      font-size: 0.95rem;
-      line-height: 1.4;
+      max-width: 460px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      line-height: 1.35;
     }
 
     .review-list {
       display: flex;
-      gap: 10px;
+      gap: 7px;
       flex-wrap: wrap;
       justify-content: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .review-chip {
       background: white;
       border: 2px solid #E2E8F0;
-      border-radius: 14px;
-      padding: 6px 14px;
+      border-radius: 12px;
+      padding: 4px 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .review-chip.ok {
@@ -647,95 +520,277 @@
 
     .review-chip .ar {
       font-family: 'Amiri', serif;
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       color: var(--text-main);
+    }
+
+    #modalActionArea {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Game Title Splash Modal */
+    #titleModal {
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(255, 251, 235, 0.97) 0%, rgba(255, 253, 247, 0.98) 100%);
+    }
+
+    .title-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      animation: floatHero 2.6s ease-in-out infinite;
+    }
+
+    @keyframes floatHero {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .title-emblem {
+      background: linear-gradient(135deg, #FF9F1C 0%, #FFBF69 100%);
+      color: white;
+      padding: 10px 26px;
+      border-radius: 24px;
+      font-family: 'Amiri', serif;
+      font-size: 2.6rem;
+      line-height: 1.15;
+      box-shadow: 0 6px 0 var(--primary-dark), 0 12px 24px rgba(255, 159, 28, 0.28);
+      border: 3px solid #FFFBEB;
+    }
+
+    .title-sparkle-left,
+    .title-sparkle-right {
+      position: absolute;
+      font-size: 1.45rem;
+    }
+
+    .title-sparkle-left {
+      left: -26px;
+      top: -6px;
+    }
+
+    .title-sparkle-right {
+      right: -26px;
+      bottom: -4px;
+    }
+
+    .title-heading {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .title-heading span {
+      color: var(--primary-dark);
+      display: block;
+    }
+
+    .title-tagline {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 340px;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .title-features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .feature-pill {
+      background: white;
+      border: 2px solid #FDE68A;
+      color: #92400E;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .btn-start-game {
+      background: linear-gradient(180deg, #2EC4B6 0%, #25B0A3 100%);
+      color: white;
+      box-shadow: 0 5px 0 var(--secondary-dark), 0 10px 20px rgba(46, 196, 182, 0.3);
+      font-size: 1.12rem;
+      min-height: 52px;
+      padding: 12px 28px;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 260px;
+    }
+
+    /* Tablet & Desktop Progressive Enhancement (>= 640px) */
+    @media (min-width: 640px) {
+      body {
+        padding: 16px;
+        justify-content: center;
+        background-size: 28px 28px;
+      }
+
+      .app-container {
+        border-radius: 28px;
+        padding: 18px 22px 22px;
+        border-width: 4px;
+      }
+
+      .hud-header {
+        flex-wrap: nowrap;
+        margin-bottom: 12px;
+      }
+
+      .brand-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        font-size: 26px;
+      }
+
+      .brand-title h1 {
+        font-size: 1.15rem;
+      }
+
+      .hud-progress {
+        width: auto;
+        order: 2;
+        padding: 6px 12px;
+      }
+
+      .chances-box {
+        order: 3;
+        padding: 6px 12px;
+      }
+
+      .hearts {
+        font-size: 1.25rem;
+        gap: 4px;
+      }
+
+      .q-dot {
+        width: 24px;
+        height: 24px;
+        font-size: 0.78rem;
+      }
+
+      .status-panel {
+        padding: 10px 16px;
+        border-radius: 18px;
+        margin-bottom: 12px;
+      }
+
+      .arabic-target {
+        font-size: 2.3rem;
+        padding: 5px 16px;
+      }
+
+      .word-meaning strong {
+        font-size: 1.05rem;
+      }
+
+      .segments-rtl {
+        gap: 8px;
+      }
+
+      .seg-card {
+        min-width: 56px;
+        padding: 4px 12px;
+        border-radius: 13px;
+      }
+
+      .seg-card .seg-char {
+        font-size: 1.5rem;
+      }
+
+      .notebook-wrapper {
+        border-radius: 22px;
+        border-width: 3px;
+      }
+
+      .notebook-margin {
+        left: 46px;
+      }
+
+      .bottom-bar {
+        flex-direction: row;
+        align-items: center;
+        margin-top: 12px;
+        gap: 10px;
+      }
+
+      .feedback-msg {
+        flex: 1;
+        padding: 10px 14px;
+        font-size: 0.95rem;
+      }
+
+      .action-buttons {
+        display: flex;
+        width: auto;
+      }
+
+      .modal-stars {
+        font-size: 2.8rem;
+      }
+
+      .modal-title {
+        font-size: 1.7rem;
+      }
     }
   </style>
 </head>
 <body>
 
   <div class="app-container">
-    <!-- Top Bar -->
-    <div class="top-bar">
+    <!-- Mobile-First Compact HUD -->
+    <div class="hud-header">
       <div class="brand">
         <div class="brand-badge">ق</div>
         <div class="brand-title">
-          <h1>Petualangan Sambung Hijaiyah</h1>
-          <p>Latihan menulis kosakata Al-Qur'an dari <strong>Kanan ke Kiri</strong></p>
+          <h1>Sambung Hijaiyah</h1>
+          <span class="level-pill" id="hudLevelBadge">Level 1 / 6</span>
         </div>
       </div>
 
-      <label class="unlock-toggle" title="Aktifkan untuk mencoba langsung Level 1 sampai 6 tanpa harus lulus berurutan">
-        <input type="checkbox" id="toggleUnlockAll" checked />
-        <span>Buka Semua Level (Preview)</span>
-      </label>
-    </div>
-
-    <!-- 6-Level Progression Bar -->
-    <div class="level-bar" id="levelBar">
-      <button class="level-btn active" data-lvl="1">
-        <span class="lvl-num">Level 1</span>
-        <span class="lvl-desc">1 Bagian Guide</span>
-      </button>
-      <button class="level-btn" data-lvl="2">
-        <span class="lvl-num">Level 2</span>
-        <span class="lvl-desc">2 Bagian Guide</span>
-      </button>
-      <button class="level-btn" data-lvl="3">
-        <span class="lvl-num">Level 3</span>
-        <span class="lvl-desc">3 Bagian Guide</span>
-      </button>
-      <button class="level-btn" data-lvl="4">
-        <span class="lvl-num">Level 4</span>
-        <span class="lvl-desc">1 Bebas + 2 Guide</span>
-      </button>
-      <button class="level-btn" data-lvl="5">
-        <span class="lvl-num">Level 5</span>
-        <span class="lvl-desc">2 Bebas + 1 Guide</span>
-      </button>
-      <button class="level-btn" data-lvl="6">
-        <span class="lvl-num">Level 6</span>
-        <span class="lvl-desc">3 Bagian Bebas</span>
-      </button>
-    </div>
-
-    <!-- Session Progress Strip -->
-    <div class="session-strip">
-      <div class="session-info">
-        <span class="badge-pill" id="levelRuleBadge">Level 1: 1 bagian garis putus-putus</span>
-        <span class="badge-pill score" id="scoreBadge">Benar: 0 / 5 (Min. 4)</span>
-      </div>
-      <div class="question-dots" id="questionDots">
-        <div class="q-dot current">1</div>
-        <div class="q-dot">2</div>
-        <div class="q-dot">3</div>
-        <div class="q-dot">4</div>
-        <div class="q-dot">5</div>
-      </div>
-    </div>
-
-    <!-- Word Target & 3-Segment Cards -->
-    <div class="status-panel">
-      <div class="word-preview">
-        <div class="arabic-target" dir="rtl" id="targetWordArabic">كَتَبَ</div>
-        <div class="word-meaning">
-          <strong id="targetWordTitle">Kataba (Menulis)</strong>
-          <span class="surah-tag" id="targetWordSurah">QS. Al-Baqarah: 187</span>
-        </div>
-      </div>
-
-      <!-- Segment Cards (Right to Left: Awal -> Tengah -> Akhir) -->
-      <div class="segments-rtl" id="segmentCardsContainer"></div>
-
-      <!-- 3 Chances Hearts -->
-      <div class="chances-box">
-        <span class="chances-label">Kesempatan:</span>
+      <div class="chances-box" title="Kesempatan">
         <div class="hearts" id="heartsContainer">
           <span class="heart">❤️</span>
           <span class="heart">❤️</span>
           <span class="heart">❤️</span>
         </div>
       </div>
+
+      <div class="hud-progress">
+        <span class="score-pill" id="scoreBadge">⭐ 0 / 5</span>
+        <div class="question-dots" id="questionDots">
+          <div class="q-dot current">1</div>
+          <div class="q-dot">2</div>
+          <div class="q-dot">3</div>
+          <div class="q-dot">4</div>
+          <div class="q-dot">5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simple Word Target & 3-Letter Pills -->
+    <div class="status-panel">
+      <div class="word-preview">
+        <div class="arabic-target" dir="rtl" id="targetWordArabic">كَتَبَ</div>
+        <div class="word-meaning">
+          <strong id="targetWordTitle">Kataba • Menulis</strong>
+        </div>
+      </div>
+
+      <!-- 3 Letters (Right to Left) -->
+      <div class="segments-rtl" id="segmentCardsContainer"></div>
     </div>
 
     <!-- Ruled Notebook Canvas -->
@@ -744,650 +799,988 @@
       <canvas id="writingCanvas" width="800" height="340"></canvas>
     </div>
 
-    <!-- Line Guide Legend -->
-    <div class="line-legend">
-      <div class="legend-item">
-        <span class="legend-line" style="background: var(--line-sky);"></span>
-        <span>Garis Atas (Puncak ل / ك / أ)</span>
-      </div>
-      <div class="legend-item">
-        <span class="legend-line" style="background: var(--line-base); height: 4px;"></span>
-        <span>Garis Dasar (Tumpuan Sambungan & د)</span>
-      </div>
-      <div class="legend-item">
-        <span class="legend-line" style="background: var(--line-ground);"></span>
-        <span>Garis Bawah (Ekor ر / و / ن / ل)</span>
-      </div>
-    </div>
-
     <!-- Bottom Feedback & Controls -->
     <div class="bottom-bar">
       <div class="feedback-msg" id="feedbackBanner">
         <span>👉</span>
-        <span id="feedbackText">Mulai tarik garis dari titik hijau di sebelah kanan!</span>
+        <span id="feedbackText">Tarik garis dari titik hijau ke kiri!</span>
       </div>
 
       <div class="action-buttons">
-        <button class="btn btn-reset" id="btnReset">🔄 Ulangi Goresan</button>
-        <button class="btn btn-hint" id="btnHint">💡 Intip Jawaban</button>
+        <button class="btn btn-reset" id="btnReset">🔄 Ulangi</button>
+        <button class="btn btn-hint" id="btnHint">💡 Bantuan</button>
       </div>
     </div>
 
     <!-- End-of-Level Summary Modal -->
     <div class="modal-overlay" id="levelSummaryModal">
       <div class="modal-stars" id="modalStars">⭐⭐⭐</div>
-      <div class="modal-title" id="modalTitle">Level 1 Selesai!</div>
-      <div class="modal-score-badge" id="modalScoreBadge">Skor Kamu: 5 / 5</div>
-      <div class="modal-sub" id="modalSub">MasyaAllah! Kamu berhasil menjawab minimal 4 soal dengan benar dan membuka level berikutnya.</div>
+      <div class="modal-title" id="modalTitle">Hebat! Level 1 Selesai!</div>
+      <div class="modal-score-badge" id="modalScoreBadge">Benar: 5 / 5</div>
+      <div class="modal-sub" id="modalSub">Ayo lanjut ke level berikutnya!</div>
       <div class="review-list" id="modalReviewList"></div>
       <div id="modalActionArea"></div>
+    </div>
+
+    <!-- Game Title Pop-up Modal -->
+    <div class="modal-overlay show" id="titleModal" role="dialog" aria-modal="true" aria-labelledby="gameTitleHeading">
+      <div class="title-hero">
+        <span class="title-sparkle-left">✨</span>
+        <div class="title-emblem" dir="rtl">كَتَبَ</div>
+        <span class="title-sparkle-right">✏️</span>
+      </div>
+      <h2 class="title-heading" id="gameTitleHeading">
+        Petualangan
+        <span>Sambung Huruf Hijaiyah</span>
+      </h2>
+      <p class="title-tagline">Belajar menulis &amp; menyambung kata Al-Qur'an di buku bergaris!</p>
+      <div class="title-features">
+        <span class="feature-pill">🏆 6 Level</span>
+        <span class="feature-pill">📖 Kata Al-Qur'an</span>
+        <span class="feature-pill">❤️ 3 Nyawa</span>
+      </div>
+      <button class="btn btn-start-game" id="btnStartGame">Mulai Bermain! 🚀</button>
     </div>
   </div>
 
   <script>
     /**
      * ============================================================================
-     * 1. KONFIGURASI GARIS BUKU TULIS & KONSTANTA KANVAS
+     * 1. KONSTANTA BUKU TULIS & GEOMETRI KURVA BEZIER
      * ============================================================================
      */
     const canvas = document.getElementById('writingCanvas');
     const ctx = canvas.getContext('2d');
     const wrapper = document.getElementById('notebookWrapper');
 
-    const LOGICAL_WIDTH = 800;
-    const LOGICAL_HEIGHT = 340;
+    // Garis panduan buku tulis (Y-coordinates)
+    const SKY_Y = 74;      // Garis langit (puncak Alif, Lam, Kaf)
+    const MID_Y = 142;     // Garis tengah putus-putus
+    const BASE_Y = 206;    // Garis dasar utama (tumpuan badan huruf)
+    const GROUND_Y = 278;  // Garis tanah bawah (ekor Ra, Waw, Nun, Mim, 'Ain)
+
+    const TOLERANCE = 32;
     const QUESTIONS_PER_LEVEL = 5;
     const PASS_SCORE = 4;
-    const TOLERANCE = 28; // Radius toleransi sentuhan anak dalam piksel logis
 
-    // Koordinat vertikal 3 garis buku tulis untuk melatih proporsi huruf naik & turun
-    const LINES = {
-      sky: 82,      // Garis atas: puncak huruf tinggi (Alif, Lam, Kaf)
-      base: 212,    // Garis dasar: tumpuan sambungan mendatar & huruf Dal/Dzal
-      ground: 285   // Garis bawah: batas lengkung bawah (Ra, Zay, Waw, Nun, Lam, Mim, 'Ain, Ha)
-    };
+    // Utilitas Mobile-First untuk ukuran logis kanvas & area sentuh jari
+    function isMobileViewport() {
+      return window.innerWidth < 640;
+    }
+
+    function getMarginX() {
+      return isMobileViewport() ? 26 : 46;
+    }
+
+    function getWordCenterX() {
+      const margin = getMarginX();
+      return margin + (canvas.width - margin - 14) / 2;
+    }
+
+    function getTouchTolerance() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return TOLERANCE;
+      const scale = canvas.width / rect.width;
+      // Jaga area sentuh jari anak di HP tetap nyaman (~27px fisik)
+      return Math.max(TOLERANCE, Math.round(27 * scale));
+    }
+
+    function syncResponsiveCanvasSize() {
+      const targetWidth = isMobileViewport() ? 560 : 800;
+      const targetHeight = isMobileViewport() ? 350 : 340;
+      if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+        const oldCenterX = canvas.width ? getWordCenterX() : null;
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+
+        // Geser koordinat segmen aktif jika ukuran layar berubah (rotasi/resize)
+        if (oldCenterX !== null && gameState && gameState.builtSegments.length > 0) {
+          const newCenterX = getWordCenterX();
+          const deltaX = newCenterX - oldCenterX;
+          gameState.builtSegments.forEach(seg => {
+            seg.checkpoints.forEach(pt => { pt.x += deltaX; });
+            seg.dots.forEach(d => { d.x += deltaX; });
+            if (seg.harakatPos) seg.harakatPos.x += deltaX;
+          });
+          gameState.currentStroke.forEach(pt => { pt.x += deltaX; });
+        }
+      }
+    }
+
+    function sampleQuadBezier(p0, p1, p2, steps = 8) {
+      const pts = [];
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const mt = 1 - t;
+        pts.push({
+          x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+          y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+        });
+      }
+      return pts;
+    }
+
+    function sampleCubicBezier(p0, p1, p2, p3, steps = 10) {
+      const pts = [];
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const mt = 1 - t;
+        pts.push({
+          x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
+          y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y
+        });
+      }
+      return pts;
+    }
 
     /**
      * ============================================================================
-     * 2. ENGINE PEMBANGUN GLIF HIJAIYAH PARAMETRIK (KANAN -> KIRI)
+     * 2. GENERATOR BENTUK KALIGRAFI NASKH & CHECKPOINT KANAN-KE-KIRI
      * ============================================================================
-     * Menghasilkan titik checkpoint berurutan dari kanan ke kiri, titik huruf (nuqthah),
-     * harakat (fathah/kasrah), serta penanda pemutus sambungan (ا, د, ذ, ر, ز, و).
      */
-    function buildGlyph(glyphKey, startX, harakatType = 'fathah') {
-      const b = LINES.base;
-      const s = LINES.sky;
-      const g = LINES.ground;
-      let width = 125;
+    function buildGlyph(glyphId, startX, harakat = 'fatha') {
+      let width = 115;
       let breaksConnection = false;
       let checkpoints = [];
       let dots = [];
-      let harakatPos = { x: startX - 60, y: b - 58 };
+      let harakatPos = { x: startX - 55, y: SKY_Y - 16, type: harakat };
 
-      switch (glyphKey) {
+      switch (glyphId) {
         // --- KELOMPOK KAF (ك) ---
-        case 'kaf_init':
-          width = 135;
+        case 'ka_init': {
+          width = 120;
+          const p0 = { x: startX - 18, y: SKY_Y + 6 };
+          const p1 = { x: startX - 88, y: SKY_Y + 34 };
+          const p2 = { x: startX - 35, y: MID_Y + 14 };
+          const p3 = { x: startX - 42, y: BASE_Y };
+          const p4 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: s + 16 },
-            { x: startX - 45, y: s + 38 },
-            { x: startX - 75, y: s + 55 },
-            { x: startX - 45, y: s + 82 },
-            { x: startX - 25, y: b - 22 },
-            { x: startX - 35, y: b },
-            { x: startX - 85, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 56, y: SKY_Y + 16 }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 65, y: MID_Y - 4 }, p2, 4),
+            ...sampleQuadBezier(p2, { x: startX - 28, y: BASE_Y - 12 }, p3, 4),
+            ...sampleQuadBezier(p3, { x: startX - 80, y: BASE_Y }, p4, 4)
           ];
-          harakatPos = { x: startX - 45, y: s - 8 };
+          harakatPos = { x: startX - 55, y: SKY_Y - 14, type: harakat };
           break;
-
-        case 'kaf_med':
-          width = 130;
+        }
+        case 'ka_mid': {
+          width = 125;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 42, y: BASE_Y };
+          const p2 = { x: startX - 32, y: SKY_Y + 8 };
+          const p3 = { x: startX - 88, y: SKY_Y + 32 };
+          const p4 = { x: startX - 54, y: BASE_Y };
+          const p5 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 28, y: b },
-            { x: startX - 48, y: s + 22 },
-            { x: startX - 78, y: s + 45 },
-            { x: startX - 52, y: s + 78 },
-            { x: startX - 42, y: b },
-            { x: startX - 88, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 22, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 34, y: MID_Y }, p2, 4),
+            ...sampleQuadBezier(p2, { x: startX - 64, y: SKY_Y + 16 }, p3, 4),
+            ...sampleQuadBezier(p3, { x: startX - 68, y: MID_Y + 12 }, p4, 4),
+            ...sampleQuadBezier(p4, { x: startX - 90, y: BASE_Y }, p5, 4)
           ];
-          harakatPos = { x: startX - 55, y: s - 8 };
+          harakatPos = { x: startX - 60, y: SKY_Y - 14, type: harakat };
           break;
-
-        case 'kaf_final':
-          width = 155;
+        }
+        case 'ka_final': {
+          width = 140;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 35, y: BASE_Y };
+          const p2 = { x: startX - 35, y: SKY_Y + 4 };
+          const p3 = { x: startX - 45, y: BASE_Y };
+          const p4 = { x: startX - 132, y: BASE_Y - 14 };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 25, y: b },
-            { x: startX - 28, y: s + 12 },
-            { x: startX - 28, y: s + 65 },
-            { x: startX - 30, y: b },
-            { x: startX - 75, y: b + 4 },
-            { x: startX - 125, y: b + 4 },
-            { x: startX - width, y: b - 24 }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 18, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 35, y: MID_Y }, p2, 4),
+            ...sampleQuadBezier(p2, { x: startX - 38, y: MID_Y + 10 }, p3, 4),
+            ...sampleCubicBezier(
+              p3,
+              { x: startX - 75, y: BASE_Y + 4 },
+              { x: startX - 115, y: BASE_Y + 2 },
+              p4,
+              6
+            )
           ];
-          harakatPos = { x: startX - 85, y: b - 42 };
+          harakatPos = { x: startX - 82, y: MID_Y - 10, type: harakat };
           break;
+        }
 
         // --- KELOMPOK LAM (ل) ---
-        case 'lam_init':
+        case 'la_init': {
+          width = 95;
+          const p0 = { x: startX - 24, y: SKY_Y + 2 };
+          const p1 = { x: startX - 26, y: BASE_Y };
+          const p2 = { x: startX - width, y: BASE_Y };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 24, y: MID_Y }, p1, 5),
+            ...sampleQuadBezier(p1, { x: startX - 60, y: BASE_Y }, p2, 4)
+          ];
+          harakatPos = { x: startX - 26, y: SKY_Y - 16, type: harakat };
+          break;
+        }
+        case 'la_mid': {
+          width = 105;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 48, y: BASE_Y };
+          const p2 = { x: startX - 48, y: SKY_Y + 2 };
+          const p3 = { x: startX - 52, y: BASE_Y };
+          const p4 = { x: startX - width, y: BASE_Y };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 24, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 48, y: MID_Y }, p2, 5),
+            ...sampleQuadBezier(p2, { x: startX - 48, y: MID_Y }, p3, 5),
+            ...sampleQuadBezier(p3, { x: startX - 78, y: BASE_Y }, p4, 3)
+          ];
+          harakatPos = { x: startX - 48, y: SKY_Y - 16, type: harakat };
+          break;
+        }
+        case 'la_final': {
           width = 115;
-          checkpoints = [
-            { x: startX - 22, y: s + 8 },
-            { x: startX - 22, y: s + 65 },
-            { x: startX - 22, y: b - 18 },
-            { x: startX - 32, y: b },
-            { x: startX - 75, y: b },
-            { x: startX - width, y: b }
-          ];
-          harakatPos = { x: startX - 22, y: s - 12 };
-          break;
-
-        case 'lam_med':
-          width = 110;
-          checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 32, y: b },
-            { x: startX - 36, y: s + 10 },
-            { x: startX - 36, y: s + 68 },
-            { x: startX - 38, y: b },
-            { x: startX - 75, y: b },
-            { x: startX - width, y: b }
-          ];
-          harakatPos = { x: startX - 36, y: s - 12 };
-          break;
-
-        case 'lam_final':
-          width = 135;
-          checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 25, y: b },
-            { x: startX - 28, y: s + 8 },
-            { x: startX - 28, y: s + 75 },
-            { x: startX - 28, y: b + 15 },
-            { x: startX - 45, y: g - 16 },
-            { x: startX - 95, y: g - 16 },
-            { x: startX - width, y: b - 8 }
-          ];
-          harakatPos = { x: startX - 65, y: b - 35 };
-          break;
-
-        // --- ALIF HAMZAH (أ) ---
-        case 'alif_hamzah_iso':
-          width = 65;
           breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 34, y: BASE_Y };
+          const p2 = { x: startX - 34, y: SKY_Y + 2 };
+          const p3 = { x: startX - 38, y: BASE_Y + 24 };
+          const p4 = { x: startX - 108, y: BASE_Y - 8 };
           checkpoints = [
-            { x: startX - 28, y: s + 14 },
-            { x: startX - 28, y: s + 60 },
-            { x: startX - 28, y: b - 35 },
-            { x: startX - 28, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 18, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 34, y: MID_Y }, p2, 5),
+            ...sampleQuadBezier(p2, { x: startX - 34, y: MID_Y + 20 }, p3, 6),
+            ...sampleCubicBezier(
+              p3,
+              { x: startX - 45, y: GROUND_Y - 18 },
+              { x: startX - 98, y: GROUND_Y - 18 },
+              p4,
+              6
+            )
           ];
-          harakatPos = { x: startX - 28, y: s - 16 };
+          harakatPos = { x: startX - 34, y: SKY_Y - 16, type: harakat };
           break;
+        }
 
         // --- KELOMPOK BA / TA / TSA / NUN / YA (ب ت ث ن ي) ---
         case 'ba_init':
-        case 'ta_init':
         case 'tsa_init':
-        case 'nun_init':
-          width = 115;
+        case 'na_init': {
+          width = 96;
+          const p0 = { x: startX - 16, y: MID_Y + 26 };
+          const p1 = { x: startX - 24, y: BASE_Y };
+          const p2 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX - 24, y: b - 34 },
-            { x: startX - 24, y: b - 14 },
-            { x: startX - 34, y: b },
-            { x: startX - 75, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 16, y: BASE_Y - 6 }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 60, y: BASE_Y }, p2, 4)
           ];
-          if (glyphKey === 'ba_init') dots = [{ x: startX - 24, y: b + 22 }];
-          if (glyphKey === 'ta_init') dots = [{ x: startX - 16, y: b - 50 }, { x: startX - 32, y: b - 50 }];
-          if (glyphKey === 'tsa_init') dots = [{ x: startX - 16, y: b - 50 }, { x: startX - 32, y: b - 50 }, { x: startX - 24, y: b - 63 }];
-          if (glyphKey === 'nun_init') dots = [{ x: startX - 24, y: b - 50 }];
-          harakatPos = { x: startX - 24, y: b - 78 };
-          break;
-
-        case 'ba_med':
-        case 'ta_med':
-        case 'tsa_med':
-        case 'nun_med':
-          width = 115;
-          checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 36, y: b },
-            { x: startX - 49, y: b - 18 },
-            { x: startX - 57, y: b - 34 },
-            { x: startX - 65, y: b - 18 },
-            { x: startX - 78, y: b },
-            { x: startX - width, y: b }
-          ];
-          if (glyphKey === 'ba_med') dots = [{ x: startX - 57, y: b + 22 }];
-          if (glyphKey === 'ta_med') dots = [{ x: startX - 49, y: b - 52 }, { x: startX - 65, y: b - 52 }];
-          if (glyphKey === 'tsa_med') dots = [{ x: startX - 49, y: b - 52 }, { x: startX - 65, y: b - 52 }, { x: startX - 57, y: b - 65 }];
-          if (glyphKey === 'nun_med') dots = [{ x: startX - 57, y: b - 52 }];
-          harakatPos = { x: startX - 57, y: b - 80 };
-          break;
-
-        case 'ba_final':
-        case 'ta_final':
-        case 'tsa_final':
-          width = 148;
-          checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 24, y: b },
-            { x: startX - 52, y: b + 9 },
-            { x: startX - 88, y: b + 11 },
-            { x: startX - 124, y: b + 5 },
-            { x: startX - 142, y: b - 24 }
-          ];
-          if (glyphKey === 'ba_final') dots = [{ x: startX - 86, y: b + 28 }];
-          if (glyphKey === 'ta_final') dots = [{ x: startX - 78, y: b - 20 }, { x: startX - 94, y: b - 20 }];
-          if (glyphKey === 'tsa_final') dots = [{ x: startX - 78, y: b - 20 }, { x: startX - 94, y: b - 20 }, { x: startX - 86, y: b - 33 }];
-          harakatPos = { x: startX - 86, y: b - 52 };
-          break;
-
-        case 'ba_iso':
-        case 'tsa_iso':
-          width = 122;
-          breaksConnection = true;
-          checkpoints = [
-            { x: startX - 16, y: b - 24 },
-            { x: startX - 28, y: b + 5 },
-            { x: startX - 66, y: b + 10 },
-            { x: startX - 104, y: b + 5 },
-            { x: startX - 118, y: b - 24 }
-          ];
-          if (glyphKey === 'ba_iso') dots = [{ x: startX - 66, y: b + 28 }];
-          if (glyphKey === 'tsa_iso') dots = [{ x: startX - 58, y: b - 20 }, { x: startX - 74, y: b - 20 }, { x: startX - 66, y: b - 33 }];
-          harakatPos = { x: startX - 66, y: b - 52 };
-          break;
-
-        case 'nun_final':
-          width = 135;
-          checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 28, y: b },
-            { x: startX - 38, y: b - 18 },
-            { x: startX - 45, y: b + 18 },
-            { x: startX - 65, y: g - 16 },
-            { x: startX - 112, y: g - 16 },
-            { x: startX - width, y: b - 12 }
-          ];
-          dots = [{ x: startX - 88, y: b - 12 }];
-          harakatPos = { x: startX - 88, y: b - 42 };
-          break;
-
-        case 'nun_iso':
-          width = 105;
-          breaksConnection = true;
-          checkpoints = [
-            { x: startX - 18, y: b - 16 },
-            { x: startX - 22, y: b + 22 },
-            { x: startX - 45, y: g - 16 },
-            { x: startX - 86, y: g - 16 },
-            { x: startX - width, y: b - 14 }
-          ];
-          dots = [{ x: startX - 64, y: b - 10 }];
-          harakatPos = { x: startX - 64, y: b - 40 };
-          break;
-
-        // --- KELOMPOK SIN / SYIN (س ش) ---
-        case 'sin_init':
-        case 'syin_init':
-          width = 148;
-          checkpoints = [
-            { x: startX - 14, y: b - 28 },
-            { x: startX - 28, y: b },
-            { x: startX - 45, y: b - 28 },
-            { x: startX - 62, y: b },
-            { x: startX - 80, y: b - 28 },
-            { x: startX - 96, y: b },
-            { x: startX - width, y: b }
-          ];
-          if (glyphKey === 'syin_init') {
-            dots = [{ x: startX - 38, y: b - 48 }, { x: startX - 56, y: b - 48 }, { x: startX - 47, y: b - 61 }];
+          if (glyphId === 'ba_init') {
+            dots = [{ x: startX - 24, y: BASE_Y + 22 }];
+          } else if (glyphId === 'na_init') {
+            dots = [{ x: startX - 24, y: MID_Y + 6 }];
+          } else {
+            dots = [
+              { x: startX - 32, y: MID_Y + 8 },
+              { x: startX - 16, y: MID_Y + 8 },
+              { x: startX - 24, y: MID_Y - 5 }
+            ];
           }
-          harakatPos = { x: startX - 48, y: b - 78 };
+          harakatPos = { x: startX - 24, y: MID_Y - 14, type: harakat };
           break;
-
-        case 'sin_med':
-          width = 152;
+        }
+        case 'ba_mid':
+        case 'ta_mid': {
+          width = 104;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 46, y: BASE_Y };
+          const p2 = { x: startX - 52, y: MID_Y + 22 };
+          const p3 = { x: startX - 58, y: BASE_Y };
+          const p4 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 25, y: b },
-            { x: startX - 38, y: b - 28 },
-            { x: startX - 54, y: b },
-            { x: startX - 70, y: b - 28 },
-            { x: startX - 86, y: b },
-            { x: startX - 102, y: b - 28 },
-            { x: startX - 116, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 24, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 50, y: MID_Y + 34 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 54, y: MID_Y + 34 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 82, y: BASE_Y }, p4, 3)
           ];
-          harakatPos = { x: startX - 70, y: b - 56 };
+          if (glyphId === 'ba_mid') {
+            dots = [{ x: startX - 52, y: BASE_Y + 22 }];
+          } else {
+            dots = [
+              { x: startX - 60, y: MID_Y + 4 },
+              { x: startX - 44, y: MID_Y + 4 }
+            ];
+          }
+          harakatPos = { x: startX - 52, y: MID_Y - 16, type: harakat };
           break;
-
-        // --- KELOMPOK FA / QAF (ف ق) DENGAN KEPALA MEMBULAT ---
-        case 'fa_init':
-        case 'qaf_init':
-          width = 120;
+        }
+        case 'ba_final':
+        case 'ta_final': {
+          width = 142;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 32, y: BASE_Y };
+          const p2 = { x: startX - 84, y: BASE_Y + 8 };
+          const p3 = { x: startX - 134, y: MID_Y + 32 };
           checkpoints = [
-            { x: startX - 38, y: b - 14 },
-            { x: startX - 22, y: b - 24 },
-            { x: startX - 36, y: b - 40 },
-            { x: startX - 52, y: b - 24 },
-            { x: startX - 38, y: b - 12 },
-            { x: startX - 44, y: b },
-            { x: startX - 82, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 16, y: BASE_Y }, p1, 3),
+            ...sampleCubicBezier(
+              p1,
+              { x: startX - 42, y: BASE_Y + 12 },
+              { x: startX - 122, y: BASE_Y + 12 },
+              p3,
+              8
+            )
           ];
-          if (glyphKey === 'fa_init') dots = [{ x: startX - 37, y: b - 56 }];
-          if (glyphKey === 'qaf_init') dots = [{ x: startX - 29, y: b - 56 }, { x: startX - 45, y: b - 56 }];
-          harakatPos = { x: startX - 37, y: b - 82 };
+          if (glyphId === 'ba_final') {
+            dots = [{ x: startX - 82, y: BASE_Y + 28 }];
+          } else {
+            dots = [
+              { x: startX - 91, y: MID_Y + 26 },
+              { x: startX - 73, y: MID_Y + 26 }
+            ];
+          }
+          harakatPos = { x: startX - 82, y: MID_Y - 6, type: harakat };
           break;
-
-        case 'fa_med':
-        case 'qaf_med':
-          width = 120;
+        }
+        case 'na_solo': {
+          width = 110;
+          breaksConnection = true;
+          const p0 = { x: startX - 20, y: MID_Y + 24 };
+          const p1 = { x: startX - 24, y: BASE_Y + 26 };
+          const p2 = { x: startX - 96, y: MID_Y + 24 };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 56, y: b },
-            { x: startX - 42, y: b - 16 },
-            { x: startX - 58, y: b - 34 },
-            { x: startX - 74, y: b - 16 },
-            { x: startX - 58, y: b },
-            { x: startX - 88, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleCubicBezier(
+              p0,
+              { x: startX - 14, y: GROUND_Y - 12 },
+              { x: startX - 96, y: GROUND_Y - 12 },
+              p2,
+              8
+            )
           ];
-          if (glyphKey === 'fa_med') dots = [{ x: startX - 58, y: b - 50 }];
-          if (glyphKey === 'qaf_med') dots = [{ x: startX - 50, y: b - 50 }, { x: startX - 66, y: b - 50 }];
-          harakatPos = { x: startX - 58, y: b - 76 };
+          dots = [{ x: startX - 58, y: MID_Y + 24 }];
+          harakatPos = { x: startX - 58, y: MID_Y - 8, type: harakat };
           break;
+        }
 
-        case 'qaf_final':
+        // --- KELOMPOK SIN / SYIN / SHAD / DHAD / THA / ZHA ---
+        case 'sa_init':
+        case 'sha_init': {
+          width = 132;
+          const p0 = { x: startX - 14, y: MID_Y + 32 };
+          const p1 = { x: startX - 26, y: BASE_Y };
+          const p2 = { x: startX - 40, y: MID_Y + 32 };
+          const p3 = { x: startX - 54, y: BASE_Y };
+          const p4 = { x: startX - 68, y: MID_Y + 32 };
+          const p5 = { x: startX - 82, y: BASE_Y };
+          const p6 = { x: startX - width, y: BASE_Y };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 18, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 34, y: BASE_Y }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 46, y: BASE_Y }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 62, y: BASE_Y }, p4, 3),
+            ...sampleQuadBezier(p4, { x: startX - 74, y: BASE_Y }, p5, 3),
+            ...sampleQuadBezier(p5, { x: startX - 108, y: BASE_Y }, p6, 3)
+          ];
+          if (glyphId === 'sha_init') {
+            dots = [
+              { x: startX - 50, y: MID_Y + 14 },
+              { x: startX - 32, y: MID_Y + 14 },
+              { x: startX - 41, y: MID_Y + 1 }
+            ];
+          }
+          harakatPos = { x: startX - 42, y: MID_Y - 14, type: harakat };
+          break;
+        }
+        case 'sa_mid': {
           width = 140;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 34, y: BASE_Y };
+          const p2 = { x: startX - 46, y: MID_Y + 32 };
+          const p3 = { x: startX - 60, y: BASE_Y };
+          const p4 = { x: startX - 72, y: MID_Y + 32 };
+          const p5 = { x: startX - 86, y: BASE_Y };
+          const p6 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 46, y: b },
-            { x: startX - 34, y: b - 16 },
-            { x: startX - 48, y: b - 32 },
-            { x: startX - 62, y: b - 16 },
-            { x: startX - 48, y: b },
-            { x: startX - 52, y: b + 24 },
-            { x: startX - 76, y: g - 12 },
-            { x: startX - 114, y: g - 12 },
-            { x: startX - width, y: b - 12 }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 18, y: BASE_Y }, p1, 2),
+            ...sampleQuadBezier(p1, { x: startX - 40, y: BASE_Y }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 52, y: BASE_Y }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 66, y: BASE_Y }, p4, 3),
+            ...sampleQuadBezier(p4, { x: startX - 78, y: BASE_Y }, p5, 3),
+            ...sampleQuadBezier(p5, { x: startX - 114, y: BASE_Y }, p6, 3)
           ];
-          dots = [{ x: startX - 40, y: b - 48 }, { x: startX - 56, y: b - 48 }];
-          harakatPos = { x: startX - 48, y: b - 74 };
+          harakatPos = { x: startX - 60, y: MID_Y - 14, type: harakat };
           break;
-
-        // --- KELOMPOK 'AIN / GHAIN (ع غ) ---
-        case 'ain_init':
-        case 'ghain_init':
-          width = 122;
+        }
+        case 'sa_sad_init': {
+          width = 135;
+          const p0 = { x: startX - 68, y: BASE_Y };
+          const p1 = { x: startX - 20, y: MID_Y + 16 };
+          const p2 = { x: startX - 14, y: BASE_Y };
+          const p3 = { x: startX - 80, y: BASE_Y };
+          const p4 = { x: startX - 92, y: MID_Y + 32 };
+          const p5 = { x: startX - 102, y: BASE_Y };
+          const p6 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX - 24, y: b - 38 },
-            { x: startX - 44, y: b - 44 },
-            { x: startX - 58, y: b - 24 },
-            { x: startX - 36, y: b - 6 },
-            { x: startX - 52, y: b },
-            { x: startX - 86, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleCubicBezier(
+              p0,
+              { x: startX - 52, y: MID_Y + 14 },
+              { x: startX - 24, y: MID_Y + 12 },
+              p1,
+              5
+            ),
+            ...sampleQuadBezier(p1, { x: startX - 12, y: BASE_Y }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 48, y: BASE_Y }, p3, 4),
+            ...sampleQuadBezier(p3, { x: startX - 88, y: BASE_Y }, p4, 2),
+            ...sampleQuadBezier(p4, { x: startX - 96, y: BASE_Y }, p5, 2),
+            ...sampleQuadBezier(p5, { x: startX - 118, y: BASE_Y }, p6, 3)
           ];
-          if (glyphKey === 'ghain_init') dots = [{ x: startX - 42, y: b - 60 }];
-          harakatPos = { x: startX - 42, y: b - 82 };
+          harakatPos = { x: startX - 44, y: MID_Y - 12, type: harakat };
           break;
-
-        case 'ain_med':
-          width = 122;
+        }
+        case 'sa_sad_mid': {
+          width = 148;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 78, y: BASE_Y };
+          const p2 = { x: startX - 30, y: MID_Y + 16 };
+          const p3 = { x: startX - 24, y: BASE_Y };
+          const p4 = { x: startX - 92, y: BASE_Y };
+          const p5 = { x: startX - 104, y: MID_Y + 32 };
+          const p6 = { x: startX - 114, y: BASE_Y };
+          const p7 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 32, y: b },
-            { x: startX - 48, y: b - 18 },
-            { x: startX - 68, y: b - 32 },
-            { x: startX - 42, y: b - 32 },
-            { x: startX - 58, y: b - 14 },
-            { x: startX - 74, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 40, y: BASE_Y }, p1, 4),
+            ...sampleCubicBezier(
+              p1,
+              { x: startX - 62, y: MID_Y + 14 },
+              { x: startX - 34, y: MID_Y + 12 },
+              p2,
+              5
+            ),
+            ...sampleQuadBezier(p2, { x: startX - 22, y: BASE_Y }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 58, y: BASE_Y }, p4, 4),
+            ...sampleQuadBezier(p4, { x: startX - 98, y: BASE_Y }, p5, 2),
+            ...sampleQuadBezier(p5, { x: startX - 108, y: BASE_Y }, p6, 2),
+            ...sampleQuadBezier(p6, { x: startX - 130, y: BASE_Y }, p7, 3)
           ];
-          harakatPos = { x: startX - 55, y: b - 54 };
+          harakatPos = { x: startX - 54, y: MID_Y - 12, type: harakat };
           break;
-
-        case 'ain_final':
-        case 'ghain_final':
-          width = 136;
+        }
+        case 'zha_init': {
+          width = 126;
+          const p0 = { x: startX - 74, y: BASE_Y };
+          const p1 = { x: startX - 22, y: MID_Y + 16 };
+          const p2 = { x: startX - 16, y: BASE_Y };
+          const p3 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 30, y: b },
-            { x: startX - 46, y: b - 18 },
-            { x: startX - 66, y: b - 32 },
-            { x: startX - 40, y: b - 32 },
-            { x: startX - 62, y: b - 8 },
-            { x: startX - 96, y: b + 22 },
-            { x: startX - 84, y: g - 8 },
-            { x: startX - 36, y: g - 6 }
+            p0,
+            ...sampleCubicBezier(
+              p0,
+              { x: startX - 56, y: MID_Y + 14 },
+              { x: startX - 26, y: MID_Y + 12 },
+              p1,
+              5
+            ),
+            ...sampleQuadBezier(p1, { x: startX - 14, y: BASE_Y }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 70, y: BASE_Y }, p3, 5)
           ];
-          if (glyphKey === 'ghain_final') dots = [{ x: startX - 53, y: b - 50 }];
-          harakatPos = { x: startX - 53, y: b - 74 };
+          dots = [{ x: startX - 34, y: MID_Y + 2 }];
+          harakatPos = { x: startX - 48, y: MID_Y - 18, type: harakat };
           break;
+        }
 
         // --- KELOMPOK MIM (م) ---
-        case 'mim_init':
-          width = 115;
+        case 'ma_init': {
+          width = 104;
+          const p0 = { x: startX - 22, y: BASE_Y - 14 };
+          const p1 = { x: startX - 38, y: MID_Y + 24 };
+          const p2 = { x: startX - 52, y: BASE_Y - 10 };
+          const p3 = { x: startX - 34, y: BASE_Y };
+          const p4 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX - 46, y: b - 12 },
-            { x: startX - 32, y: b - 26 },
-            { x: startX - 20, y: b - 12 },
-            { x: startX - 34, y: b },
-            { x: startX - 74, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 22, y: MID_Y + 24 }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 52, y: MID_Y + 24 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 50, y: BASE_Y }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 70, y: BASE_Y }, p4, 4)
           ];
-          harakatPos = { x: startX - 34, y: b - 48 };
+          harakatPos = { x: startX - 38, y: MID_Y - 12, type: harakat };
           break;
-
-        case 'mim_med':
-          width = 118;
+        }
+        case 'ma_mid': {
+          width = 114;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 42, y: BASE_Y };
+          const p2 = { x: startX - 56, y: BASE_Y + 20 };
+          const p3 = { x: startX - 70, y: BASE_Y };
+          const p4 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 34, y: b },
-            { x: startX - 44, y: b + 18 },
-            { x: startX - 64, y: b + 18 },
-            { x: startX - 62, y: b },
-            { x: startX - 90, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 22, y: BASE_Y }, p1, 3),
+            ...sampleCubicBezier(
+              p1,
+              { x: startX - 42, y: BASE_Y + 22 },
+              { x: startX - 70, y: BASE_Y + 22 },
+              p3,
+              6
+            ),
+            ...sampleQuadBezier(p3, { x: startX - 92, y: BASE_Y }, p4, 3)
           ];
-          harakatPos = { x: startX - 54, y: b - 34 };
+          harakatPos = { x: startX - 56, y: MID_Y - 10, type: harakat };
           break;
+        }
+        case 'ma_final': {
+          width = 112;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 38, y: BASE_Y };
+          const p2 = { x: startX - 54, y: MID_Y + 24 };
+          const p3 = { x: startX - 68, y: BASE_Y };
+          const p4 = { x: startX - 68, y: GROUND_Y - 8 };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 20, y: BASE_Y }, p1, 3),
+            ...sampleCubicBezier(
+              p1,
+              { x: startX - 38, y: MID_Y + 22 },
+              { x: startX - 68, y: MID_Y + 22 },
+              p3,
+              6
+            ),
+            ...sampleQuadBezier(p3, { x: startX - 68, y: BASE_Y + 34 }, p4, 5)
+          ];
+          harakatPos = { x: startX - 54, y: MID_Y - 12, type: harakat };
+          break;
+        }
 
-        case 'mim_final':
+        // --- KELOMPOK 'AIN / GHAIN (ع غ) ---
+        case 'ai_init':
+        case 'gh_init': {
           width = 108;
+          const p0 = { x: startX - 22, y: MID_Y + 12 };
+          const p1 = { x: startX - 52, y: MID_Y + 28 };
+          const p2 = { x: startX - 24, y: BASE_Y };
+          const p3 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 32, y: b },
-            { x: startX - 46, y: b - 22 },
-            { x: startX - 64, y: b - 12 },
-            { x: startX - 54, y: b + 2 },
-            { x: startX - 64, y: b + 36 },
-            { x: startX - 64, y: g - 6 }
+            p0,
+            ...sampleCubicBezier(
+              p0,
+              { x: startX - 42, y: MID_Y + 4 },
+              { x: startX - 56, y: MID_Y + 18 },
+              p1,
+              4
+            ),
+            ...sampleQuadBezier(p1, { x: startX - 48, y: BASE_Y }, p2, 4),
+            ...sampleQuadBezier(p2, { x: startX - 68, y: BASE_Y }, p3, 4)
           ];
-          harakatPos = { x: startX - 50, y: b - 48 };
+          if (glyphId === 'gh_init') {
+            dots = [{ x: startX - 36, y: MID_Y - 4 }];
+          }
+          harakatPos = { x: startX - 36, y: MID_Y - 22, type: harakat };
           break;
+        }
+        case 'ai_mid': {
+          width = 116;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 42, y: BASE_Y };
+          const p2 = { x: startX - 68, y: MID_Y + 18 };
+          const p3 = { x: startX - 44, y: MID_Y + 18 };
+          const p4 = { x: startX - 68, y: BASE_Y };
+          const p5 = { x: startX - width, y: BASE_Y };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 22, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 58, y: BASE_Y - 12 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 56, y: MID_Y + 10 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 52, y: BASE_Y - 10 }, p4, 3),
+            ...sampleQuadBezier(p4, { x: startX - 92, y: BASE_Y }, p5, 3)
+          ];
+          harakatPos = { x: startX - 56, y: MID_Y - 12, type: harakat };
+          break;
+        }
+        case 'ai_final':
+        case 'gh_final': {
+          width = 122;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 38, y: BASE_Y };
+          const p2 = { x: startX - 64, y: MID_Y + 18 };
+          const p3 = { x: startX - 40, y: MID_Y + 18 };
+          const p4 = { x: startX - 78, y: BASE_Y + 32 };
+          const p5 = { x: startX - 32, y: GROUND_Y - 4 };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 20, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 54, y: BASE_Y - 12 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 52, y: MID_Y + 10 }, p3, 3),
+            ...sampleCubicBezier(
+              p3,
+              { x: startX - 66, y: BASE_Y - 4 },
+              { x: startX - 88, y: BASE_Y + 26 },
+              p4,
+              5
+            ),
+            ...sampleQuadBezier(p4, { x: startX - 64, y: GROUND_Y }, p5, 5)
+          ];
+          if (glyphId === 'gh_final') {
+            dots = [{ x: startX - 52, y: MID_Y - 4 }];
+          }
+          harakatPos = { x: startX - 52, y: MID_Y - 22, type: harakat };
+          break;
+        }
 
-        // --- KELOMPOK HA / JIM / KHA (ح ج خ) ---
+        // --- KELOMPOK JIM / HA / KHA (ج ح خ) ---
+        case 'ja_init':
         case 'ha_init':
-        case 'jim_init':
-        case 'kha_init':
-          width = 130;
+        case 'kha_init': {
+          width = 118;
+          const p0 = { x: startX - 68, y: MID_Y + 20 };
+          const p1 = { x: startX - 18, y: MID_Y + 20 };
+          const p2 = { x: startX - 64, y: BASE_Y };
+          const p3 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX - 68, y: b - 24 },
-            { x: startX - 46, y: b - 36 },
-            { x: startX - 22, y: b - 26 },
-            { x: startX - 48, y: b - 12 },
-            { x: startX - 74, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 44, y: MID_Y + 10 }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 46, y: MID_Y + 34 }, p2, 4),
+            ...sampleQuadBezier(p2, { x: startX - 92, y: BASE_Y }, p3, 4)
           ];
-          if (glyphKey === 'jim_init') dots = [{ x: startX - 46, y: b + 22 }];
-          if (glyphKey === 'kha_init') dots = [{ x: startX - 46, y: b - 54 }];
-          harakatPos = { x: startX - 46, y: b - 78 };
+          if (glyphId === 'ja_init') {
+            dots = [{ x: startX - 44, y: BASE_Y + 22 }];
+          } else if (glyphId === 'kha_init') {
+            dots = [{ x: startX - 44, y: MID_Y - 4 }];
+          }
+          harakatPos = { x: startX - 44, y: MID_Y - 22, type: harakat };
           break;
-
-        case 'jim_med':
-          width = 130;
+        }
+        case 'ja_mid': {
+          width = 126;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 78, y: MID_Y + 22 };
+          const p2 = { x: startX - 34, y: MID_Y + 22 };
+          const p3 = { x: startX - 74, y: BASE_Y };
+          const p4 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 24, y: b },
-            { x: startX - 38, y: b - 26 },
-            { x: startX - 68, y: b - 26 },
-            { x: startX - 52, y: b - 10 },
-            { x: startX - 74, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 36, y: BASE_Y }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 56, y: MID_Y + 12 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 58, y: MID_Y + 34 }, p3, 4),
+            ...sampleQuadBezier(p3, { x: startX - 100, y: BASE_Y }, p4, 3)
           ];
-          dots = [{ x: startX - 52, y: b + 22 }];
-          harakatPos = { x: startX - 52, y: b - 48 };
+          dots = [{ x: startX - 56, y: BASE_Y + 22 }];
+          harakatPos = { x: startX - 56, y: MID_Y - 12, type: harakat };
           break;
-
-        case 'ha_final':
-          width = 136;
+        }
+        case 'ha_final': {
+          width = 124;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 74, y: MID_Y + 20 };
+          const p2 = { x: startX - 30, y: MID_Y + 20 };
+          const p3 = { x: startX - 78, y: BASE_Y + 32 };
+          const p4 = { x: startX - 32, y: GROUND_Y - 4 };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 26, y: b },
-            { x: startX - 38, y: b - 24 },
-            { x: startX - 68, y: b - 24 },
-            { x: startX - 48, y: b - 4 },
-            { x: startX - 94, y: b + 22 },
-            { x: startX - 82, y: g - 8 },
-            { x: startX - 36, y: g - 6 }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 36, y: BASE_Y }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 52, y: MID_Y + 10 }, p2, 3),
+            ...sampleCubicBezier(
+              p2,
+              { x: startX - 64, y: BASE_Y - 2 },
+              { x: startX - 88, y: BASE_Y + 26 },
+              p3,
+              5
+            ),
+            ...sampleQuadBezier(p3, { x: startX - 64, y: GROUND_Y }, p4, 5)
           ];
-          harakatPos = { x: startX - 52, y: b - 46 };
+          harakatPos = { x: startX - 52, y: MID_Y - 12, type: harakat };
           break;
+        }
 
-        // --- KELOMPOK SHAD / DHAD (ص ض) ---
-        case 'shad_init':
-        case 'dhad_init':
-          width = 148;
+        // --- KELOMPOK FA / QAF (ف ق) ---
+        case 'fa_init':
+        case 'qa_init': {
+          width = 108;
+          const p0 = { x: startX - 24, y: MID_Y + 26 };
+          const p1 = { x: startX - 42, y: MID_Y + 14 };
+          const p2 = { x: startX - 54, y: MID_Y + 30 };
+          const p3 = { x: startX - 24, y: MID_Y + 32 };
+          const p4 = { x: startX - 24, y: BASE_Y };
+          const p5 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX - 65, y: b },
-            { x: startX - 24, y: b - 26 },
-            { x: startX - 18, y: b - 4 },
-            { x: startX - 65, y: b },
-            { x: startX - 86, y: b - 22 },
-            { x: startX - 96, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 30, y: MID_Y + 12 }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 54, y: MID_Y + 16 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 48, y: MID_Y + 42 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 20, y: BASE_Y - 8 }, p4, 3),
+            ...sampleQuadBezier(p4, { x: startX - 68, y: BASE_Y }, p5, 4)
           ];
-          if (glyphKey === 'dhad_init') dots = [{ x: startX - 38, y: b - 46 }];
-          harakatPos = { x: startX - 38, y: b - 72 };
+          if (glyphId === 'fa_init') {
+            dots = [{ x: startX - 38, y: MID_Y - 2 }];
+          } else {
+            dots = [
+              { x: startX - 47, y: MID_Y - 2 },
+              { x: startX - 29, y: MID_Y - 2 }
+            ];
+          }
+          harakatPos = { x: startX - 38, y: MID_Y - 22, type: harakat };
           break;
-
-        case 'shad_med':
-          width = 152;
+        }
+        case 'fa_mid':
+        case 'qa_mid': {
+          width = 118;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 42, y: BASE_Y };
+          const p2 = { x: startX - 44, y: MID_Y + 22 };
+          const p3 = { x: startX - 62, y: MID_Y + 12 };
+          const p4 = { x: startX - 76, y: MID_Y + 28 };
+          const p5 = { x: startX - 68, y: BASE_Y };
+          const p6 = { x: startX - width, y: BASE_Y };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 35, y: b },
-            { x: startX - 55, y: b - 26 },
-            { x: startX - 82, y: b - 22 },
-            { x: startX - 88, y: b },
-            { x: startX - 106, y: b - 20 },
-            { x: startX - 115, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 22, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 38, y: BASE_Y - 12 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 50, y: MID_Y + 10 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 76, y: MID_Y + 14 }, p4, 3),
+            ...sampleQuadBezier(p4, { x: startX - 76, y: BASE_Y - 6 }, p5, 3),
+            ...sampleQuadBezier(p5, { x: startX - 94, y: BASE_Y }, p6, 3)
           ];
-          harakatPos = { x: startX - 68, y: b - 52 };
+          if (glyphId === 'fa_mid') {
+            dots = [{ x: startX - 60, y: MID_Y - 4 }];
+          } else {
+            dots = [
+              { x: startX - 69, y: MID_Y - 4 },
+              { x: startX - 51, y: MID_Y - 4 }
+            ];
+          }
+          harakatPos = { x: startX - 60, y: MID_Y - 22, type: harakat };
           break;
-
-        // --- HA BULAT (هـ) ---
-        case 'ha_round_init':
-          width = 115;
+        }
+        case 'qa_final': {
+          width = 126;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 34, y: BASE_Y };
+          const p2 = { x: startX - 46, y: MID_Y + 14 };
+          const p3 = { x: startX - 58, y: MID_Y + 30 };
+          const p4 = { x: startX - 34, y: BASE_Y };
+          const p5 = { x: startX - 40, y: BASE_Y + 28 };
+          const p6 = { x: startX - 112, y: MID_Y + 32 };
           checkpoints = [
-            { x: startX - 42, y: b - 34 },
-            { x: startX - 20, y: b - 14 },
-            { x: startX - 42, y: b },
-            { x: startX - 56, y: b - 18 },
-            { x: startX - 44, y: b },
-            { x: startX - width, y: b }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 18, y: BASE_Y }, p1, 2),
+            ...sampleQuadBezier(p1, { x: startX - 34, y: MID_Y + 14 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 58, y: MID_Y + 16 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 48, y: MID_Y + 40 }, p4, 3),
+            ...sampleQuadBezier(p4, { x: startX - 32, y: BASE_Y + 14 }, p5, 3),
+            ...sampleCubicBezier(
+              p5,
+              { x: startX - 52, y: GROUND_Y - 12 },
+              { x: startX - 112, y: GROUND_Y - 12 },
+              p6,
+              7
+            )
           ];
-          harakatPos = { x: startX - 42, y: b - 60 };
+          dots = [
+            { x: startX - 54, y: MID_Y - 2 },
+            { x: startX - 36, y: MID_Y - 2 }
+          ];
+          harakatPos = { x: startX - 45, y: MID_Y - 22, type: harakat };
           break;
+        }
+        case 'qa_solo': {
+          width = 114;
+          breaksConnection = true;
+          const p0 = { x: startX - 26, y: MID_Y + 26 };
+          const p1 = { x: startX - 42, y: MID_Y + 12 };
+          const p2 = { x: startX - 54, y: MID_Y + 28 };
+          const p3 = { x: startX - 26, y: BASE_Y };
+          const p4 = { x: startX - 32, y: BASE_Y + 28 };
+          const p5 = { x: startX - 102, y: MID_Y + 32 };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 30, y: MID_Y + 12 }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 54, y: MID_Y + 14 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 46, y: MID_Y + 40 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 24, y: BASE_Y + 14 }, p4, 3),
+            ...sampleCubicBezier(
+              p4,
+              { x: startX - 44, y: GROUND_Y - 12 },
+              { x: startX - 102, y: GROUND_Y - 12 },
+              p5,
+              7
+            )
+          ];
+          dots = [
+            { x: startX - 50, y: MID_Y - 4 },
+            { x: startX - 32, y: MID_Y - 4 }
+          ];
+          harakatPos = { x: startX - 41, y: MID_Y - 22, type: harakat };
+          break;
+        }
 
-        // --- HURUF PEMUTUS SAMBUNGAN: RA / ZAY (ر ز) - TURUN KE GARIS BAWAH ---
+        // --- HURUF PEMUTUS SAMBUNGAN (ا د ذ ر ز و) ---
+        case 'alif_hamza_init':
+        case 'alif_solo': {
+          width = 64;
+          breaksConnection = true;
+          const p0 = { x: startX - 32, y: SKY_Y + 6 };
+          const p1 = { x: startX - 32, y: BASE_Y };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 32, y: MID_Y }, p1, 6)
+          ];
+          harakatPos = {
+            x: startX - 32,
+            y: SKY_Y - 16,
+            type: glyphId === 'alif_hamza_init' ? 'hamza_fatha' : 'none'
+          };
+          break;
+        }
+        case 'alif_final': {
+          width = 88;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 48, y: BASE_Y };
+          const p2 = { x: startX - 48, y: SKY_Y + 6 };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 24, y: BASE_Y }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 48, y: MID_Y }, p2, 6)
+          ];
+          harakatPos = { x: startX - 48, y: SKY_Y - 16, type: 'none' };
+          break;
+        }
+        case 'da_init':
+        case 'dza_init': {
+          width = 88;
+          breaksConnection = true;
+          const p0 = { x: startX - 32, y: MID_Y + 6 };
+          const p1 = { x: startX - 20, y: BASE_Y };
+          const p2 = { x: startX - 74, y: BASE_Y };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 18, y: MID_Y + 26 }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 48, y: BASE_Y + 4 }, p2, 4)
+          ];
+          if (glyphId === 'dza_init') {
+            dots = [{ x: startX - 32, y: MID_Y - 12 }];
+          }
+          harakatPos = {
+            x: startX - 32,
+            y: glyphId === 'dza_init' ? MID_Y - 30 : MID_Y - 16,
+            type: harakat
+          };
+          break;
+        }
+        case 'da_final':
+        case 'dza_final': {
+          width = 104;
+          breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 44, y: BASE_Y };
+          const p2 = { x: startX - 48, y: MID_Y + 8 };
+          const p3 = { x: startX - 46, y: BASE_Y };
+          const p4 = { x: startX - 92, y: BASE_Y };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 22, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 46, y: MID_Y + 28 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 46, y: MID_Y + 28 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 70, y: BASE_Y + 4 }, p4, 4)
+          ];
+          if (glyphId === 'dza_final') {
+            dots = [{ x: startX - 48, y: MID_Y - 10 }];
+          }
+          harakatPos = {
+            x: startX - 48,
+            y: glyphId === 'dza_final' ? MID_Y - 28 : MID_Y - 14,
+            type: harakat
+          };
+          break;
+        }
+        case 'ra_init':
+        case 'za_init': {
+          width = 86;
+          breaksConnection = true;
+          const p0 = { x: startX - 26, y: MID_Y + 22 };
+          const p1 = { x: startX - 26, y: BASE_Y + 12 };
+          const p2 = { x: startX - 76, y: GROUND_Y - 6 };
+          checkpoints = [
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 24, y: BASE_Y }, p1, 4),
+            ...sampleQuadBezier(p1, { x: startX - 36, y: GROUND_Y - 16 }, p2, 6)
+          ];
+          if (glyphId === 'za_init') {
+            dots = [{ x: startX - 28, y: MID_Y + 2 }];
+          }
+          harakatPos = {
+            x: startX - 28,
+            y: glyphId === 'za_init' ? MID_Y - 18 : MID_Y - 4,
+            type: harakat
+          };
+          break;
+        }
         case 'ra_final':
-          width = 105;
+        case 'za_final': {
+          width = 106;
           breaksConnection = true;
+          const p0 = { x: startX, y: BASE_Y };
+          const p1 = { x: startX - 42, y: BASE_Y };
+          const p2 = { x: startX - 46, y: MID_Y + 28 };
+          const p3 = { x: startX - 48, y: BASE_Y + 14 };
+          const p4 = { x: startX - 96, y: GROUND_Y - 6 };
           checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 32, y: b },
-            { x: startX - 40, y: b - 14 },
-            { x: startX - 46, y: b + 16 },
-            { x: startX - 66, y: b + 40 },
-            { x: startX - width, y: g - 14 }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 22, y: BASE_Y }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 44, y: MID_Y + 34 }, p2, 2),
+            ...sampleQuadBezier(p2, { x: startX - 46, y: BASE_Y }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 58, y: GROUND_Y - 16 }, p4, 6)
           ];
-          harakatPos = { x: startX - 42, y: b - 42 };
+          if (glyphId === 'za_final') {
+            dots = [{ x: startX - 46, y: MID_Y + 6 }];
+          }
+          harakatPos = {
+            x: startX - 46,
+            y: glyphId === 'za_final' ? MID_Y - 14 : MID_Y,
+            type: harakat
+          };
           break;
-
-        case 'ra_iso':
-        case 'zay_iso':
-          width = 78;
+        }
+        case 'wa_init': {
+          width = 92;
           breaksConnection = true;
+          const p0 = { x: startX - 24, y: MID_Y + 24 };
+          const p1 = { x: startX - 40, y: MID_Y + 10 };
+          const p2 = { x: startX - 50, y: MID_Y + 28 };
+          const p3 = { x: startX - 24, y: BASE_Y };
+          const p4 = { x: startX - 78, y: GROUND_Y - 6 };
           checkpoints = [
-            { x: startX - 18, y: b - 20 },
-            { x: startX - 24, y: b + 12 },
-            { x: startX - 45, y: b + 38 },
-            { x: startX - width, y: g - 14 }
+            p0,
+            ...sampleQuadBezier(p0, { x: startX - 28, y: MID_Y + 10 }, p1, 3),
+            ...sampleQuadBezier(p1, { x: startX - 52, y: MID_Y + 14 }, p2, 3),
+            ...sampleQuadBezier(p2, { x: startX - 42, y: BASE_Y + 4 }, p3, 3),
+            ...sampleQuadBezier(p3, { x: startX - 34, y: GROUND_Y - 16 }, p4, 6)
           ];
-          if (glyphKey === 'zay_iso') dots = [{ x: startX - 24, y: b - 42 }];
-          harakatPos = { x: startX - 24, y: b - 68 };
+          harakatPos = { x: startX - 38, y: MID_Y - 14, type: harakat };
           break;
-
-        // --- HURUF PEMUTUS SAMBUNGAN: DAL / DZAL (د ذ) - BERTUMPU DI GARIS DASAR ---
-        case 'dal_final':
-        case 'dzal_final':
-          width = 95;
-          breaksConnection = true;
-          checkpoints = [
-            { x: startX, y: b },
-            { x: startX - 35, y: b },
-            { x: startX - 56, y: b - 34 },
-            { x: startX - 46, y: b - 4 },
-            { x: startX - width, y: b }
-          ];
-          if (glyphKey === 'dzal_final') dots = [{ x: startX - 56, y: b - 54 }];
-          harakatPos = { x: startX - 56, y: b - 80 };
-          break;
-
-        case 'dal_iso':
-        case 'dzal_iso':
-          width = 76;
-          breaksConnection = true;
-          checkpoints = [
-            { x: startX - 38, y: b - 36 },
-            { x: startX - 20, y: b - 14 },
-            { x: startX - 28, y: b },
-            { x: startX - width, y: b }
-          ];
-          if (glyphKey === 'dzal_iso') dots = [{ x: startX - 38, y: b - 56 }];
-          harakatPos = { x: startX - 38, y: b - 82 };
-          break;
-
-        // --- HURUF PEMUTUS SAMBUNGAN: WAW (و) - TURUN KE GARIS BAWAH ---
-        case 'waw_iso':
-          width = 82;
-          breaksConnection = true;
-          checkpoints = [
-            { x: startX - 26, y: b - 8 },
-            { x: startX - 42, y: b - 28 },
-            { x: startX - 22, y: b - 26 },
-            { x: startX - 24, y: b + 12 },
-            { x: startX - 46, y: b + 38 },
-            { x: startX - width, y: g - 14 }
-          ];
-          harakatPos = { x: startX - 32, y: b - 56 };
-          break;
+        }
       }
 
       return {
-        checkpoints,
+        glyphId,
         width,
         breaksConnection,
+        checkpoints,
         dots,
-        harakat: { type: harakatType, x: harakatPos.x, y: harakatPos.y }
+        harakatPos
       };
     }
 
@@ -1397,316 +1790,281 @@
      * ============================================================================
      */
     const LEVEL_META = {
-      1: {
-        shortDesc: '1 Bagian Guide',
-        ruleText: 'Level 1: Sambung 1 bagian (acak) dengan garis putus-putus',
-        guidedCount: 1,
-        freehandCount: 0
-      },
-      2: {
-        shortDesc: '2 Bagian Guide',
-        ruleText: 'Level 2: Sambung 2 bagian (acak) dengan garis putus-putus',
-        guidedCount: 2,
-        freehandCount: 0
-      },
-      3: {
-        shortDesc: '3 Bagian Guide',
-        ruleText: 'Level 3: Sambung lengkap depan, tengah & akhir dengan guide',
-        guidedCount: 3,
-        freehandCount: 0
-      },
-      4: {
-        shortDesc: '1 Bebas + 2 Guide',
-        ruleText: 'Level 4: 1 bagian tanpa guide + 2 bagian dengan guide',
-        guidedCount: 2,
-        freehandCount: 1
-      },
-      5: {
-        shortDesc: '2 Bebas + 1 Guide',
-        ruleText: 'Level 5: 2 bagian tanpa guide + 1 bagian dengan guide',
-        guidedCount: 1,
-        freehandCount: 2
-      },
-      6: {
-        shortDesc: '3 Bagian Bebas',
-        ruleText: 'Level 6: Tantangan mandiri! Tulis 3 bagian tanpa guide',
-        guidedCount: 0,
-        freehandCount: 3
-      }
+      1: { guidedCount: 1, freehandCount: 0 },
+      2: { guidedCount: 2, freehandCount: 0 },
+      3: { guidedCount: 3, freehandCount: 0 },
+      4: { guidedCount: 2, freehandCount: 1 },
+      5: { guidedCount: 1, freehandCount: 2 },
+      6: { guidedCount: 0, freehandCount: 3 }
     };
 
     const WORD_BANK = {
       1: [
-        { word: 'كَتَبَ', latin: 'Kataba', meaning: 'Menulis', surah: 'QS. Al-Baqarah: 187', parts: [
-          { label: 'كَـ', glyph: 'kaf_init', harakat: 'fathah' },
-          { label: 'ـتَـ', glyph: 'ta_med', harakat: 'fathah' },
-          { label: 'ـبَ', glyph: 'ba_final', harakat: 'fathah' }
+        { word: 'كَتَبَ', latin: 'Kataba', meaning: 'Menulis', parts: [
+          { glyph: 'ka_init', label: 'كَـ', harakat: 'fatha' },
+          { glyph: 'ta_mid', label: 'ـتَـ', harakat: 'fatha' },
+          { glyph: 'ba_final', label: 'ـبَ', harakat: 'fatha' }
         ]},
-        { word: 'عَلِمَ', latin: "'Alima", meaning: 'Mengetahui', surah: 'QS. Al-Baqarah: 60', parts: [
-          { label: 'عَـ', glyph: 'ain_init', harakat: 'fathah' },
-          { label: 'ـلِـ', glyph: 'lam_med', harakat: 'kasrah' },
-          { label: 'ـمَ', glyph: 'mim_final', harakat: 'fathah' }
+        { word: 'عَلِمَ', latin: "'Alima", meaning: 'Mengetahui', parts: [
+          { glyph: 'ai_init', label: 'عَـ', harakat: 'fatha' },
+          { glyph: 'la_mid', label: 'ـلِـ', harakat: 'kasra' },
+          { glyph: 'ma_final', label: 'ـمَ', harakat: 'fatha' }
         ]},
-        { word: 'سَمِعَ', latin: "Sami'a", meaning: 'Mendengar', surah: 'QS. Al-Mujadilah: 1', parts: [
-          { label: 'سَـ', glyph: 'sin_init', harakat: 'fathah' },
-          { label: 'ـمِـ', glyph: 'mim_med', harakat: 'kasrah' },
-          { label: 'ـعَ', glyph: 'ain_final', harakat: 'fathah' }
+        { word: 'سَمِعَ', latin: "Sami'a", meaning: 'Mendengar', parts: [
+          { glyph: 'sa_init', label: 'سَـ', harakat: 'fatha' },
+          { glyph: 'ma_mid', label: 'ـمِـ', harakat: 'kasra' },
+          { glyph: 'ai_final', label: 'ـعَ', harakat: 'fatha' }
         ]},
-        { word: 'عَمِلَ', latin: "'Amila", meaning: 'Beramal', surah: 'QS. An-Nahl: 97', parts: [
-          { label: 'عَـ', glyph: 'ain_init', harakat: 'fathah' },
-          { label: 'ـمِـ', glyph: 'mim_med', harakat: 'kasrah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'عَمِلَ', latin: "'Amila", meaning: 'Beramal', parts: [
+          { glyph: 'ai_init', label: 'عَـ', harakat: 'fatha' },
+          { glyph: 'ma_mid', label: 'ـمِـ', harakat: 'kasra' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'مَلَكَ', latin: 'Malaka', meaning: 'Menguasai', surah: 'QS. Al-Mulk: 1', parts: [
-          { label: 'مَـ', glyph: 'mim_init', harakat: 'fathah' },
-          { label: 'ـلَـ', glyph: 'lam_med', harakat: 'fathah' },
-          { label: 'ـكَ', glyph: 'kaf_final', harakat: 'fathah' }
+        { word: 'مَلَكَ', latin: 'Malaka', meaning: 'Menguasai', parts: [
+          { glyph: 'ma_init', label: 'مَـ', harakat: 'fatha' },
+          { glyph: 'la_mid', label: 'ـلَـ', harakat: 'fatha' },
+          { glyph: 'ka_final', label: 'ـكَ', harakat: 'fatha' }
         ]},
-        { word: 'سَلَكَ', latin: 'Salaka', meaning: 'Menempuh', surah: 'QS. Al-Jin: 17', parts: [
-          { label: 'سَـ', glyph: 'sin_init', harakat: 'fathah' },
-          { label: 'ـلَـ', glyph: 'lam_med', harakat: 'fathah' },
-          { label: 'ـكَ', glyph: 'kaf_final', harakat: 'fathah' }
+        { word: 'سَلَكَ', latin: 'Salaka', meaning: 'Menempuh', parts: [
+          { glyph: 'sa_init', label: 'سَـ', harakat: 'fatha' },
+          { glyph: 'la_mid', label: 'ـلَـ', harakat: 'fatha' },
+          { glyph: 'ka_final', label: 'ـكَ', harakat: 'fatha' }
         ]},
-        { word: 'كَسَبَ', latin: 'Kasaba', meaning: 'Mengusahakan', surah: 'QS. Al-Baqarah: 286', parts: [
-          { label: 'كَـ', glyph: 'kaf_init', harakat: 'fathah' },
-          { label: 'ـسَـ', glyph: 'sin_med', harakat: 'fathah' },
-          { label: 'ـبَ', glyph: 'ba_final', harakat: 'fathah' }
+        { word: 'كَسَبَ', latin: 'Kasaba', meaning: 'Berusaha', parts: [
+          { glyph: 'ka_init', label: 'كَـ', harakat: 'fatha' },
+          { glyph: 'sa_mid', label: 'ـسَـ', harakat: 'fatha' },
+          { glyph: 'ba_final', label: 'ـبَ', harakat: 'fatha' }
         ]},
-        { word: 'نَصَبَ', latin: 'Nashaba', meaning: 'Menegakkan', surah: 'QS. Al-Ghasyiyah: 19', parts: [
-          { label: 'نَـ', glyph: 'nun_init', harakat: 'fathah' },
-          { label: 'ـصَـ', glyph: 'shad_med', harakat: 'fathah' },
-          { label: 'ـبَ', glyph: 'ba_final', harakat: 'fathah' }
+        { word: 'حَكَمَ', latin: 'Hakama', meaning: 'Menghukumi', parts: [
+          { glyph: 'ha_init', label: 'حَـ', harakat: 'fatha' },
+          { glyph: 'ka_mid', label: 'ـكَـ', harakat: 'fatha' },
+          { glyph: 'ma_final', label: 'ـمَ', harakat: 'fatha' }
         ]}
       ],
       2: [
-        { word: 'سَبَقَ', latin: 'Sabaqa', meaning: 'Mendahului', surah: 'QS. Al-Anfal: 68', parts: [
-          { label: 'سَـ', glyph: 'sin_init', harakat: 'fathah' },
-          { label: 'ـبَـ', glyph: 'ba_med', harakat: 'fathah' },
-          { label: 'ـقَ', glyph: 'qaf_final', harakat: 'fathah' }
+        { word: 'سَبَقَ', latin: 'Sabaqa', meaning: 'Mendahului', parts: [
+          { glyph: 'sa_init', label: 'سَـ', harakat: 'fatha' },
+          { glyph: 'ba_mid', label: 'ـبَـ', harakat: 'fatha' },
+          { glyph: 'qa_final', label: 'ـقَ', harakat: 'fatha' }
         ]},
-        { word: 'قَتَلَ', latin: 'Qatala', meaning: 'Membunuh', surah: "QS. Al-Ma'idah: 32", parts: [
-          { label: 'قَـ', glyph: 'qaf_init', harakat: 'fathah' },
-          { label: 'ـتَـ', glyph: 'ta_med', harakat: 'fathah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'قَتَلَ', latin: 'Qatala', meaning: 'Mengalahkan', parts: [
+          { glyph: 'qa_init', label: 'قَـ', harakat: 'fatha' },
+          { glyph: 'ta_mid', label: 'ـتَـ', harakat: 'fatha' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'فَتَحَ', latin: 'Fataha', meaning: 'Membuka', surah: 'QS. Al-Fath: 1', parts: [
-          { label: 'فَـ', glyph: 'fa_init', harakat: 'fathah' },
-          { label: 'ـتَـ', glyph: 'ta_med', harakat: 'fathah' },
-          { label: 'ـحَ', glyph: 'ha_final', harakat: 'fathah' }
+        { word: 'فَتَحَ', latin: 'Fataha', meaning: 'Membuka', parts: [
+          { glyph: 'fa_init', label: 'فَـ', harakat: 'fatha' },
+          { glyph: 'ta_mid', label: 'ـتَـ', harakat: 'fatha' },
+          { glyph: 'ha_final', label: 'ـحَ', harakat: 'fatha' }
         ]},
-        { word: 'بَعَثَ', latin: "Ba'atsa", meaning: 'Membangkitkan', surah: "QS. Al-Jumu'ah: 2", parts: [
-          { label: 'بَـ', glyph: 'ba_init', harakat: 'fathah' },
-          { label: 'ـعَـ', glyph: 'ain_med', harakat: 'fathah' },
-          { label: 'ـثَ', glyph: 'tsa_final', harakat: 'fathah' }
+        { word: 'نَفَعَ', latin: "Nafa'a", meaning: 'Bermanfaat', parts: [
+          { glyph: 'na_init', label: 'نَـ', harakat: 'fatha' },
+          { glyph: 'fa_mid', label: 'ـفَـ', harakat: 'fatha' },
+          { glyph: 'ai_final', label: 'ـعَ', harakat: 'fatha' }
         ]},
-        { word: 'نَفَعَ', latin: "Nafa'a", meaning: 'Memberi manfaat', surah: "QS. Al-A'raf: 188", parts: [
-          { label: 'نَـ', glyph: 'nun_init', harakat: 'fathah' },
-          { label: 'ـفَـ', glyph: 'fa_med', harakat: 'fathah' },
-          { label: 'ـعَ', glyph: 'ain_final', harakat: 'fathah' }
+        { word: 'ثَبَتَ', latin: 'Tsabata', meaning: 'Teguh', parts: [
+          { glyph: 'tsa_init', label: 'ثَـ', harakat: 'fatha' },
+          { glyph: 'ba_mid', label: 'ـبَـ', harakat: 'fatha' },
+          { glyph: 'ta_final', label: 'ـتَ', harakat: 'fatha' }
         ]},
-        { word: 'ثَبَتَ', latin: 'Tsabata', meaning: 'Teguh / Tetap', surah: 'QS. Al-Anfal: 45', parts: [
-          { label: 'ثَـ', glyph: 'tsa_init', harakat: 'fathah' },
-          { label: 'ـبَـ', glyph: 'ba_med', harakat: 'fathah' },
-          { label: 'ـتَ', glyph: 'ta_final', harakat: 'fathah' }
+        { word: 'فَسَقَ', latin: 'Fasaqa', meaning: 'Berbuat fasik', parts: [
+          { glyph: 'fa_init', label: 'فَـ', harakat: 'fatha' },
+          { glyph: 'sa_mid', label: 'ـسَـ', harakat: 'fatha' },
+          { glyph: 'qa_final', label: 'ـقَ', harakat: 'fatha' }
         ]},
-        { word: 'قَبِلَ', latin: 'Qabila', meaning: 'Menerima', surah: "QS. Ali 'Imran: 37", parts: [
-          { label: 'قَـ', glyph: 'qaf_init', harakat: 'fathah' },
-          { label: 'ـبِـ', glyph: 'ba_med', harakat: 'kasrah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'قَبِلَ', latin: 'Qabila', meaning: 'Menerima', parts: [
+          { glyph: 'qa_init', label: 'قَـ', harakat: 'fatha' },
+          { glyph: 'ba_mid', label: 'ـبِـ', harakat: 'kasra' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'فَصَلَ', latin: 'Fashala', meaning: 'Memisahkan', surah: 'QS. Al-Baqarah: 249', parts: [
-          { label: 'فَـ', glyph: 'fa_init', harakat: 'fathah' },
-          { label: 'ـصَـ', glyph: 'shad_med', harakat: 'fathah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'نَصَحَ', latin: 'Nashaha', meaning: 'Menasihati', parts: [
+          { glyph: 'na_init', label: 'نَـ', harakat: 'fatha' },
+          { glyph: 'sa_sad_mid', label: 'ـصَـ', harakat: 'fatha' },
+          { glyph: 'ha_final', label: 'ـحَ', harakat: 'fatha' }
         ]}
       ],
       3: [
-        { word: 'جَعَلَ', latin: "Ja'ala", meaning: 'Menjadikan', surah: 'QS. Al-Baqarah: 22', parts: [
-          { label: 'جَـ', glyph: 'jim_init', harakat: 'fathah' },
-          { label: 'ـعَـ', glyph: 'ain_med', harakat: 'fathah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'جَعَلَ', latin: "Ja'ala", meaning: 'Menjadikan', parts: [
+          { glyph: 'ja_init', label: 'جَـ', harakat: 'fatha' },
+          { glyph: 'ai_mid', label: 'ـعَـ', harakat: 'fatha' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'حَمَلَ', latin: 'Hamala', meaning: 'Memikul', surah: 'QS. Thaha: 100', parts: [
-          { label: 'حَـ', glyph: 'ha_init', harakat: 'fathah' },
-          { label: 'ـمَـ', glyph: 'mim_med', harakat: 'fathah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'حَمَلَ', latin: 'Hamala', meaning: 'Memikul', parts: [
+          { glyph: 'ha_init', label: 'حَـ', harakat: 'fatha' },
+          { glyph: 'ma_mid', label: 'ـمَـ', harakat: 'fatha' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'خَلَقَ', latin: 'Khalaqa', meaning: 'Menciptakan', surah: "QS. Al-'Alaq: 2", parts: [
-          { label: 'خَـ', glyph: 'kha_init', harakat: 'fathah' },
-          { label: 'ـلَـ', glyph: 'lam_med', harakat: 'fathah' },
-          { label: 'ـقَ', glyph: 'qaf_final', harakat: 'fathah' }
+        { word: 'خَلَقَ', latin: 'Khalaqa', meaning: 'Menciptakan', parts: [
+          { glyph: 'kha_init', label: 'خَـ', harakat: 'fatha' },
+          { glyph: 'la_mid', label: 'ـلَـ', harakat: 'fatha' },
+          { glyph: 'qa_final', label: 'ـقَ', harakat: 'fatha' }
         ]},
-        { word: 'جَمَعَ', latin: "Jama'a", meaning: 'Mengumpulkan', surah: 'QS. Al-Humazah: 2', parts: [
-          { label: 'جَـ', glyph: 'jim_init', harakat: 'fathah' },
-          { label: 'ـمَـ', glyph: 'mim_med', harakat: 'fathah' },
-          { label: 'ـعَ', glyph: 'ain_final', harakat: 'fathah' }
+        { word: 'جَمَعَ', latin: "Jama'a", meaning: 'Mengumpulkan', parts: [
+          { glyph: 'ja_init', label: 'جَـ', harakat: 'fatha' },
+          { glyph: 'ma_mid', label: 'ـمَـ', harakat: 'fatha' },
+          { glyph: 'ai_final', label: 'ـعَ', harakat: 'fatha' }
         ]},
-        { word: 'بَلَغَ', latin: 'Balagha', meaning: 'Sampai', surah: 'QS. Al-Kahfi: 90', parts: [
-          { label: 'بَـ', glyph: 'ba_init', harakat: 'fathah' },
-          { label: 'ـلَـ', glyph: 'lam_med', harakat: 'fathah' },
-          { label: 'ـغَ', glyph: 'ghain_final', harakat: 'fathah' }
+        { word: 'بَلَغَ', latin: 'Balagha', meaning: 'Sampai', parts: [
+          { glyph: 'ba_init', label: 'بَـ', harakat: 'fatha' },
+          { glyph: 'la_mid', label: 'ـلَـ', harakat: 'fatha' },
+          { glyph: 'gh_final', label: 'ـغَ', harakat: 'fatha' }
         ]},
-        { word: 'شَفَعَ', latin: "Syafa'a", meaning: 'Memberi syafaat', surah: 'QS. An-Nisa: 85', parts: [
-          { label: 'شَـ', glyph: 'syin_init', harakat: 'fathah' },
-          { label: 'ـفَـ', glyph: 'fa_med', harakat: 'fathah' },
-          { label: 'ـعَ', glyph: 'ain_final', harakat: 'fathah' }
+        { word: 'غَفَلَ', latin: 'Ghafala', meaning: 'Lalai', parts: [
+          { glyph: 'gh_init', label: 'غَـ', harakat: 'fatha' },
+          { glyph: 'fa_mid', label: 'ـفَـ', harakat: 'fatha' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'غَفَلَ', latin: 'Ghafala', meaning: 'Lalai', surah: "QS. Al-A'raf: 179", parts: [
-          { label: 'غَـ', glyph: 'ghain_init', harakat: 'fathah' },
-          { label: 'ـفَـ', glyph: 'fa_med', harakat: 'fathah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'ظَلَمَ', latin: 'Zhalama', meaning: 'Menzalimi', parts: [
+          { glyph: 'zha_init', label: 'ظَـ', harakat: 'fatha' },
+          { glyph: 'la_mid', label: 'ـلَـ', harakat: 'fatha' },
+          { glyph: 'ma_final', label: 'ـمَ', harakat: 'fatha' }
         ]},
-        { word: 'صَنَعَ', latin: "Shana'a", meaning: 'Membuat', surah: 'QS. Hud: 37', parts: [
-          { label: 'صَـ', glyph: 'shad_init', harakat: 'fathah' },
-          { label: 'ـنَـ', glyph: 'nun_med', harakat: 'fathah' },
-          { label: 'ـعَ', glyph: 'ain_final', harakat: 'fathah' }
+        { word: 'عَجِبَ', latin: "'Ajiba", meaning: 'Heran', parts: [
+          { glyph: 'ai_init', label: 'عَـ', harakat: 'fatha' },
+          { glyph: 'ja_mid', label: 'ـجِـ', harakat: 'kasra' },
+          { glyph: 'ba_final', label: 'ـبَ', harakat: 'fatha' }
         ]}
       ],
       4: [
-        { word: 'نَصَرَ', latin: 'Nashara', meaning: 'Menolong', surah: "QS. Ali 'Imran: 123", parts: [
-          { label: 'نَـ', glyph: 'nun_init', harakat: 'fathah' },
-          { label: 'ـصَـ', glyph: 'shad_med', harakat: 'fathah' },
-          { label: 'ـرَ', glyph: 'ra_final', harakat: 'fathah' }
+        { word: 'نَصَرَ', latin: 'Nashara', meaning: 'Menolong', parts: [
+          { glyph: 'na_init', label: 'نَـ', harakat: 'fatha' },
+          { glyph: 'sa_sad_mid', label: 'ـصَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' }
         ]},
-        { word: 'كَفَرَ', latin: 'Kafara', meaning: 'Ingkar', surah: 'QS. Al-Baqarah: 6', parts: [
-          { label: 'كَـ', glyph: 'kaf_init', harakat: 'fathah' },
-          { label: 'ـفَـ', glyph: 'fa_med', harakat: 'fathah' },
-          { label: 'ـرَ', glyph: 'ra_final', harakat: 'fathah' }
+        { word: 'كَفَرَ', latin: 'Kafara', meaning: 'Ingkar', parts: [
+          { glyph: 'ka_init', label: 'كَـ', harakat: 'fatha' },
+          { glyph: 'fa_mid', label: 'ـفَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' }
         ]},
-        { word: 'شَكَرَ', latin: 'Syakara', meaning: 'Bersyukur', surah: 'QS. Ibrahim: 7', parts: [
-          { label: 'شَـ', glyph: 'syin_init', harakat: 'fathah' },
-          { label: 'ـكَـ', glyph: 'kaf_med', harakat: 'fathah' },
-          { label: 'ـرَ', glyph: 'ra_final', harakat: 'fathah' }
+        { word: 'شَكَرَ', latin: 'Syakara', meaning: 'Bersyukur', parts: [
+          { glyph: 'sha_init', label: 'شَـ', harakat: 'fatha' },
+          { glyph: 'ka_mid', label: 'ـكَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' }
         ]},
-        { word: 'غَفَرَ', latin: 'Ghafara', meaning: 'Mengampuni', surah: "QS. Al-A'raf: 155", parts: [
-          { label: 'غَـ', glyph: 'ghain_init', harakat: 'fathah' },
-          { label: 'ـفَـ', glyph: 'fa_med', harakat: 'fathah' },
-          { label: 'ـرَ', glyph: 'ra_final', harakat: 'fathah' }
+        { word: 'غَفَرَ', latin: 'Ghafara', meaning: 'Mengampuni', parts: [
+          { glyph: 'gh_init', label: 'غَـ', harakat: 'fatha' },
+          { glyph: 'fa_mid', label: 'ـفَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' }
         ]},
-        { word: 'صَبَرَ', latin: 'Shabara', meaning: 'Bersabar', surah: 'QS. Asy-Syura: 43', parts: [
-          { label: 'صَـ', glyph: 'shad_init', harakat: 'fathah' },
-          { label: 'ـبَـ', glyph: 'ba_med', harakat: 'fathah' },
-          { label: 'ـرَ', glyph: 'ra_final', harakat: 'fathah' }
+        { word: 'صَبَرَ', latin: 'Shabara', meaning: 'Bersabar', parts: [
+          { glyph: 'sa_sad_init', label: 'صَـ', harakat: 'fatha' },
+          { glyph: 'ba_mid', label: 'ـبَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' }
         ]},
-        { word: 'عَبَدَ', latin: "'Abada", meaning: 'Menyembah', surah: 'QS. Al-Kafirun: 4', parts: [
-          { label: 'عَـ', glyph: 'ain_init', harakat: 'fathah' },
-          { label: 'ـبَـ', glyph: 'ba_med', harakat: 'fathah' },
-          { label: 'ـدَ', glyph: 'dal_final', harakat: 'fathah' }
+        { word: 'عَبَدَ', latin: "'Abada", meaning: 'Menyembah', parts: [
+          { glyph: 'ai_init', label: 'عَـ', harakat: 'fatha' },
+          { glyph: 'ba_mid', label: 'ـبَـ', harakat: 'fatha' },
+          { glyph: 'da_final', label: 'ـدَ', harakat: 'fatha' }
         ]},
-        { word: 'سَجَدَ', latin: 'Sajada', meaning: 'Bersujud', surah: "QS. Al-A'raf: 206", parts: [
-          { label: 'سَـ', glyph: 'sin_init', harakat: 'fathah' },
-          { label: 'ـجَـ', glyph: 'jim_med', harakat: 'fathah' },
-          { label: 'ـدَ', glyph: 'dal_final', harakat: 'fathah' }
+        { word: 'سَجَدَ', latin: 'Sajada', meaning: 'Bersujud', parts: [
+          { glyph: 'sa_init', label: 'سَـ', harakat: 'fatha' },
+          { glyph: 'ja_mid', label: 'ـجَـ', harakat: 'fatha' },
+          { glyph: 'da_final', label: 'ـدَ', harakat: 'fatha' }
         ]},
-        { word: 'كَذَبَ', latin: 'Kadzaba', meaning: 'Berdusta', surah: "QS. Al-'Alaq: 13", parts: [
-          { label: 'كَـ', glyph: 'kaf_init', harakat: 'fathah' },
-          { label: 'ـذَ', glyph: 'dzal_final', harakat: 'fathah' },
-          { label: 'بَ', glyph: 'ba_iso', harakat: 'fathah' }
+        { word: 'صَدَقَ', latin: 'Shadaqa', meaning: 'Jujur', parts: [
+          { glyph: 'sa_sad_init', label: 'صَـ', harakat: 'fatha' },
+          { glyph: 'da_final', label: 'ـدَ', harakat: 'fatha' },
+          { glyph: 'qa_solo', label: 'قَ', harakat: 'fatha' }
         ]}
       ],
       5: [
-        { word: 'رَحِمَ', latin: 'Rahima', meaning: 'Menyayangi', surah: 'QS. Hud: 119', parts: [
-          { label: 'رَ', glyph: 'ra_iso', harakat: 'fathah' },
-          { label: 'حِـ', glyph: 'ha_init', harakat: 'kasrah' },
-          { label: 'ـمَ', glyph: 'mim_final', harakat: 'fathah' }
+        { word: 'رَحِمَ', latin: 'Rahima', meaning: 'Menyayangi', parts: [
+          { glyph: 'ra_init', label: 'رَ', harakat: 'fatha' },
+          { glyph: 'ha_init', label: 'حِـ', harakat: 'kasra' },
+          { glyph: 'ma_final', label: 'ـمَ', harakat: 'fatha' }
         ]},
-        { word: 'دَخَلَ', latin: 'Dakhala', meaning: 'Masuk', surah: 'QS. Al-Kahfi: 35', parts: [
-          { label: 'دَ', glyph: 'dal_iso', harakat: 'fathah' },
-          { label: 'خَـ', glyph: 'kha_init', harakat: 'fathah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'رَزَقَ', latin: 'Razaqa', meaning: 'Memberi rezeki', parts: [
+          { glyph: 'ra_init', label: 'رَ', harakat: 'fatha' },
+          { glyph: 'za_init', label: 'زَ', harakat: 'fatha' },
+          { glyph: 'qa_solo', label: 'قَ', harakat: 'fatha' }
         ]},
-        { word: 'ذَكَرَ', latin: 'Dzakara', meaning: 'Mengingat', surah: 'QS. Al-Baqarah: 114', parts: [
-          { label: 'ذَ', glyph: 'dzal_iso', harakat: 'fathah' },
-          { label: 'كَـ', glyph: 'kaf_init', harakat: 'fathah' },
-          { label: 'ـرَ', glyph: 'ra_final', harakat: 'fathah' }
+        { word: 'دَخَلَ', latin: 'Dakhala', meaning: 'Masuk', parts: [
+          { glyph: 'da_init', label: 'دَ', harakat: 'fatha' },
+          { glyph: 'kha_init', label: 'خَـ', harakat: 'fatha' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'وَجَدَ', latin: 'Wajada', meaning: 'Mendapati', surah: 'QS. Adh-Dhuha: 7', parts: [
-          { label: 'وَ', glyph: 'waw_iso', harakat: 'fathah' },
-          { label: 'جَـ', glyph: 'jim_init', harakat: 'fathah' },
-          { label: 'ـدَ', glyph: 'dal_final', harakat: 'fathah' }
+        { word: 'ذَكَرَ', latin: 'Dzakara', meaning: 'Mengingat', parts: [
+          { glyph: 'dza_init', label: 'ذَ', harakat: 'fatha' },
+          { glyph: 'ka_init', label: 'كَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' }
         ]},
-        { word: 'وَعَدَ', latin: "Wa'ada", meaning: 'Berjanji', surah: 'QS. Al-Baqarah: 80', parts: [
-          { label: 'وَ', glyph: 'waw_iso', harakat: 'fathah' },
-          { label: 'عَـ', glyph: 'ain_init', harakat: 'fathah' },
-          { label: 'ـدَ', glyph: 'dal_final', harakat: 'fathah' }
+        { word: 'وَجَدَ', latin: 'Wajada', meaning: 'Mendapati', parts: [
+          { glyph: 'wa_init', label: 'وَ', harakat: 'fatha' },
+          { glyph: 'ja_init', label: 'جَـ', harakat: 'fatha' },
+          { glyph: 'da_final', label: 'ـدَ', harakat: 'fatha' }
         ]},
-        { word: 'رَفَعَ', latin: "Rafa'a", meaning: 'Mengangkat', surah: 'QS. Al-Mujadilah: 11', parts: [
-          { label: 'رَ', glyph: 'ra_iso', harakat: 'fathah' },
-          { label: 'فَـ', glyph: 'fa_init', harakat: 'fathah' },
-          { label: 'ـعَ', glyph: 'ain_final', harakat: 'fathah' }
+        { word: 'وَعَدَ', latin: "Wa'ada", meaning: 'Berjanji', parts: [
+          { glyph: 'wa_init', label: 'وَ', harakat: 'fatha' },
+          { glyph: 'ai_init', label: 'عَـ', harakat: 'fatha' },
+          { glyph: 'da_final', label: 'ـدَ', harakat: 'fatha' }
         ]},
-        { word: 'ذَهَبَ', latin: 'Dzahaba', meaning: 'Pergi', surah: 'QS. Al-Anbiya: 87', parts: [
-          { label: 'ذَ', glyph: 'dzal_iso', harakat: 'fathah' },
-          { label: 'هَـ', glyph: 'ha_round_init', harakat: 'fathah' },
-          { label: 'ـبَ', glyph: 'ba_final', harakat: 'fathah' }
+        { word: 'وَلَدَ', latin: 'Walada', meaning: 'Melahirkan', parts: [
+          { glyph: 'wa_init', label: 'وَ', harakat: 'fatha' },
+          { glyph: 'la_init', label: 'لَـ', harakat: 'fatha' },
+          { glyph: 'da_final', label: 'ـدَ', harakat: 'fatha' }
         ]},
-        { word: 'وَلَدَ', latin: 'Walada', meaning: 'Melahirkan', surah: 'QS. Al-Ikhlas: 3', parts: [
-          { label: 'وَ', glyph: 'waw_iso', harakat: 'fathah' },
-          { label: 'لَـ', glyph: 'lam_init', harakat: 'fathah' },
-          { label: 'ـدَ', glyph: 'dal_final', harakat: 'fathah' }
+        { word: 'رَفَعَ', latin: "Rafa'a", meaning: 'Mengangkat', parts: [
+          { glyph: 'ra_init', label: 'رَ', harakat: 'fatha' },
+          { glyph: 'fa_init', label: 'فَـ', harakat: 'fatha' },
+          { glyph: 'ai_final', label: 'ـعَ', harakat: 'fatha' }
         ]}
       ],
       6: [
-        { word: 'أَمَرَ', latin: 'Amara', meaning: 'Memerintahkan', surah: "QS. Al-A'raf: 29", parts: [
-          { label: 'أَ', glyph: 'alif_hamzah_iso', harakat: 'fathah' },
-          { label: 'مَـ', glyph: 'mim_init', harakat: 'fathah' },
-          { label: 'ـرَ', glyph: 'ra_final', harakat: 'fathah' }
+        { word: 'أَمَرَ', latin: 'Amara', meaning: 'Memerintah', parts: [
+          { glyph: 'alif_hamza_init', label: 'أَ', harakat: 'hamza_fatha' },
+          { glyph: 'ma_init', label: 'مَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' }
         ]},
-        { word: 'أَخَذَ', latin: 'Akhadza', meaning: 'Mengambil', surah: "QS. Al-A'raf: 150", parts: [
-          { label: 'أَ', glyph: 'alif_hamzah_iso', harakat: 'fathah' },
-          { label: 'خَـ', glyph: 'kha_init', harakat: 'fathah' },
-          { label: 'ـذَ', glyph: 'dzal_final', harakat: 'fathah' }
+        { word: 'أَخَذَ', latin: 'Akhadza', meaning: 'Mengambil', parts: [
+          { glyph: 'alif_hamza_init', label: 'أَ', harakat: 'hamza_fatha' },
+          { glyph: 'kha_init', label: 'خَـ', harakat: 'fatha' },
+          { glyph: 'dza_final', label: 'ـذَ', harakat: 'fatha' }
         ]},
-        { word: 'أَكَلَ', latin: 'Akala', meaning: 'Makan', surah: "QS. Al-Ma'idah: 3", parts: [
-          { label: 'أَ', glyph: 'alif_hamzah_iso', harakat: 'fathah' },
-          { label: 'كَـ', glyph: 'kaf_init', harakat: 'fathah' },
-          { label: 'ـلَ', glyph: 'lam_final', harakat: 'fathah' }
+        { word: 'أَكَلَ', latin: 'Akala', meaning: 'Makan', parts: [
+          { glyph: 'alif_hamza_init', label: 'أَ', harakat: 'hamza_fatha' },
+          { glyph: 'ka_init', label: 'كَـ', harakat: 'fatha' },
+          { glyph: 'la_final', label: 'ـلَ', harakat: 'fatha' }
         ]},
-        { word: 'رَكِبَ', latin: 'Rakiba', meaning: 'Mengendarai', surah: 'QS. Al-Kahfi: 71', parts: [
-          { label: 'رَ', glyph: 'ra_iso', harakat: 'fathah' },
-          { label: 'كِـ', glyph: 'kaf_init', harakat: 'kasrah' },
-          { label: 'ـبَ', glyph: 'ba_final', harakat: 'fathah' }
+        { word: 'قَرَأَ', latin: "Qara'a", meaning: 'Membaca', parts: [
+          { glyph: 'qa_init', label: 'قَـ', harakat: 'fatha' },
+          { glyph: 'ra_final', label: 'ـرَ', harakat: 'fatha' },
+          { glyph: 'alif_hamza_init', label: 'أَ', harakat: 'hamza_fatha' }
         ]},
-        { word: 'وَرِثَ', latin: 'Waritsa', meaning: 'Mewarisi', surah: 'QS. An-Naml: 16', parts: [
-          { label: 'وَ', glyph: 'waw_iso', harakat: 'fathah' },
-          { label: 'رِ', glyph: 'ra_iso', harakat: 'kasrah' },
-          { label: 'ثَ', glyph: 'tsa_iso', harakat: 'fathah' }
+        { word: 'بَدَأَ', latin: "Bada'a", meaning: 'Memulai', parts: [
+          { glyph: 'ba_init', label: 'بَـ', harakat: 'fatha' },
+          { glyph: 'da_final', label: 'ـدَ', harakat: 'fatha' },
+          { glyph: 'alif_hamza_init', label: 'أَ', harakat: 'hamza_fatha' }
         ]},
-        { word: 'أَذِنَ', latin: 'Adzina', meaning: 'Mengizinkan', surah: 'QS. Al-Insyiqaq: 2', parts: [
-          { label: 'أَ', glyph: 'alif_hamzah_iso', harakat: 'fathah' },
-          { label: 'ذِ', glyph: 'dzal_iso', harakat: 'kasrah' },
-          { label: 'نَ', glyph: 'nun_iso', harakat: 'fathah' }
+        { word: 'دَعَا', latin: "Da'a", meaning: 'Berdoa', parts: [
+          { glyph: 'da_init', label: 'دَ', harakat: 'fatha' },
+          { glyph: 'ai_init', label: 'عَـ', harakat: 'fatha' },
+          { glyph: 'alif_final', label: 'ـا', harakat: 'none' }
         ]},
-        { word: 'زَعَمَ', latin: "Za'ama", meaning: 'Mengira', surah: 'QS. At-Taghabun: 7', parts: [
-          { label: 'زَ', glyph: 'zay_iso', harakat: 'fathah' },
-          { label: 'عَـ', glyph: 'ain_init', harakat: 'fathah' },
-          { label: 'ـمَ', glyph: 'mim_final', harakat: 'fathah' }
+        { word: 'زَادَ', latin: 'Zada', meaning: 'Menambah', parts: [
+          { glyph: 'za_init', label: 'زَ', harakat: 'fatha' },
+          { glyph: 'alif_solo', label: 'ا', harakat: 'none' },
+          { glyph: 'da_init', label: 'دَ', harakat: 'fatha' }
         ]},
-        { word: 'وَضَعَ', latin: "Wadha'a", meaning: 'Meletakkan', surah: 'QS. Ar-Rahman: 10', parts: [
-          { label: 'وَ', glyph: 'waw_iso', harakat: 'fathah' },
-          { label: 'ضَـ', glyph: 'dhad_init', harakat: 'fathah' },
-          { label: 'ـعَ', glyph: 'ain_final', harakat: 'fathah' }
+        { word: 'أَذِنَ', latin: 'Adzina', meaning: 'Mengizinkan', parts: [
+          { glyph: 'alif_hamza_init', label: 'أَ', harakat: 'hamza_fatha' },
+          { glyph: 'dza_init', label: 'ذِ', harakat: 'kasra' },
+          { glyph: 'na_solo', label: 'نَ', harakat: 'fatha' }
         ]}
       ]
     };
 
     /**
      * ============================================================================
-     * 4. STATE PERMAINAN & PROGRESI LEVEL 1 - 6
+     * 4. STATE PERMAINAN & PROGRESI BERURUTAN LEVEL 1 - 6
      * ============================================================================
      */
-    const POSITION_NAMES = ['Awal (Depan)', 'Tengah', 'Akhir (Belakang)'];
-
     let gameState = {
       currentLevel: 1,
-      unlockedMaxLevel: 1,
-      previewUnlockAll: true,
-      completedLevels: new Set(),
 
       // Sesi 5 soal acak per level
       sessionQuestions: [],
       questionIndex: 0,
-      sessionResults: [], // Array of { word, passed: boolean }
+      sessionResults: [], // Array of { word, latin, passed: boolean }
 
       // State soal aktif
       currentWordObj: null,
@@ -1728,46 +2086,54 @@
      * 5. WEB AUDIO API (EFEK SUARA CERIA)
      * ============================================================================
      */
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let audioCtx = null;
 
-    function playTone(freq, type = 'sine', duration = 0.14, delay = 0) {
+    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.08) {
       try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-        gain.gain.setValueAtTime(0.13, audioCtx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + delay);
-        osc.stop(audioCtx.currentTime + delay + duration);
-      } catch (e) {}
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Abaikan jika browser memblokir audio sebelum interaksi pertama
+      }
     }
 
     function playSoundCheckpoint() {
-      playTone(560 + gameState.checkpointIdx * 42, 'sine', 0.07);
+      playTone(620 + gameState.checkpointIdx * 28, 'sine', 0.08, 0.06);
     }
 
     function playSoundSegmentSuccess() {
-      playTone(523.25, 'triangle', 0.13, 0);
-      playTone(659.25, 'triangle', 0.13, 0.09);
-      playTone(783.99, 'triangle', 0.2, 0.18);
-    }
-
-    function playSoundError() {
-      playTone(215, 'sawtooth', 0.16, 0);
-      playTone(180, 'sawtooth', 0.2, 0.13);
+      playTone(523.25, 'triangle', 0.14, 0.1);
+      setTimeout(() => playTone(659.25, 'triangle', 0.18, 0.1), 90);
     }
 
     function playSoundWordPass() {
-      [523.25, 659.25, 783.99, 1046.50].forEach((n, i) => playTone(n, 'triangle', 0.22, i * 0.1));
+      playTone(523.25, 'triangle', 0.15, 0.11);
+      setTimeout(() => playTone(659.25, 'triangle', 0.15, 0.11), 90);
+      setTimeout(() => playTone(783.99, 'triangle', 0.28, 0.12), 180);
+    }
+
+    function playSoundError() {
+      playTone(230, 'sawtooth', 0.16, 0.07);
+      setTimeout(() => playTone(185, 'sawtooth', 0.22, 0.07), 120);
     }
 
     /**
      * ============================================================================
-     * 6. LOGIKA PENGACAKAN SOAL & KONFIGURASI MODE LEVEL 1-6
+     * 6. LOGIKA PENGACAKAN SOAL & ALUR SESI
      * ============================================================================
      */
     function shuffleArray(arr) {
@@ -1780,19 +2146,12 @@
     }
 
     function generateSegmentModesForLevel(levelNum) {
-      // Pilih indeks bagian (0=Awal, 1=Tengah, 2=Akhir) secara acak sesuai aturan level
-      const indices = shuffleArray([0, 1, 2]);
       const meta = LEVEL_META[levelNum];
-      const modes = ['prefilled', 'prefilled', 'prefilled'];
-
-      let ptr = 0;
-      for (let f = 0; f < meta.freehandCount; f++) {
-        modes[indices[ptr++]] = 'freehand';
-      }
-      for (let g = 0; g < meta.guidedCount; g++) {
-        modes[indices[ptr++]] = 'guided';
-      }
-      return modes;
+      const modes = [];
+      for (let i = 0; i < meta.guidedCount; i++) modes.push('guided');
+      for (let i = 0; i < meta.freehandCount; i++) modes.push('freehand');
+      while (modes.length < 3) modes.push('prefilled');
+      return shuffleArray(modes);
     }
 
     function startLevel(levelNum) {
@@ -1806,9 +2165,8 @@
       gameState.sessionQuestions = shuffleArray(pool).slice(0, QUESTIONS_PER_LEVEL);
 
       document.getElementById('levelSummaryModal').classList.remove('show');
-      document.getElementById('levelRuleBadge').textContent = LEVEL_META[levelNum].ruleText;
+      document.getElementById('hudLevelBadge').textContent = `Level ${levelNum} / 6`;
 
-      updateLevelButtonsUI();
       loadQuestion(0);
     }
 
@@ -1831,13 +2189,12 @@
       const gap12 = tempGlyphs[1].breaksConnection ? GAP_IF_BROKEN : 0;
       const totalWidth = tempGlyphs[0].width + gap01 + tempGlyphs[1].width + gap12 + tempGlyphs[2].width;
 
-      // Tengah area tulis berada di X = 445 (antara margin merah X=46 dan tepi kanan X=775)
-      let cursorX = 445 + totalWidth / 2;
+      // Tengah area tulis disesuaikan secara dinamis untuk layar HP maupun desktop
+      let cursorX = getWordCenterX() + totalWidth / 2;
 
-      gameState.builtSegments = wordObj.parts.map((part, idx) => {
+      gameState.builtSegments = wordObj.parts.map((part) => {
         const built = buildGlyph(part.glyph, cursorX, part.harakat);
         built.label = part.label;
-        built.posName = POSITION_NAMES[idx];
         cursorX -= built.width + (built.breaksConnection ? GAP_IF_BROKEN : 0);
         return built;
       });
@@ -1846,10 +2203,9 @@
       gameState.segmentModes = generateSegmentModesForLevel(gameState.currentLevel);
       gameState.segmentDone = gameState.segmentModes.map(m => m === 'prefilled');
 
-      // Update UI teks soal
+      // Update UI teks soal yang ringkas untuk kelas 2 SD
       document.getElementById('targetWordArabic').textContent = wordObj.word;
-      document.getElementById('targetWordTitle').textContent = `${wordObj.latin} (${wordObj.meaning})`;
-      document.getElementById('targetWordSurah').textContent = wordObj.surah;
+      document.getElementById('targetWordTitle').textContent = `${wordObj.latin} • ${wordObj.meaning}`;
 
       updateHeartsUI();
       updateScoreAndDotsUI();
@@ -1873,11 +2229,11 @@
 
       const seg = gameState.builtSegments[nextIdx];
       const modeType = gameState.segmentModes[nextIdx];
-      const actionHint = modeType === 'guided'
-        ? 'ikuti garis putus-putus dari kanan ke kiri.'
-        : 'tulis mandiri tanpa garis bantu dari titik hijau ke oranye.';
+      const msg = modeType === 'guided'
+        ? `Ikuti garis putus huruf <strong>${seg.label}</strong> dari hijau ke oranye!`
+        : `Tulis huruf <strong>${seg.label}</strong> dari titik hijau ke oranye!`;
 
-      setFeedback(`Bagian <strong>${seg.posName} (${seg.label})</strong>: ${actionHint}`, 'normal');
+      setFeedback(msg, 'normal');
     }
 
     /**
@@ -1886,252 +2242,236 @@
      * ============================================================================
      */
     function drawNotebookLines() {
-      ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const marginX = getMarginX();
 
-      // Grid bantu tipis vertikal
+      // Garis langit (atas)
+      ctx.beginPath();
+      ctx.strokeStyle = '#BAE6FD';
+      ctx.lineWidth = 2;
+      ctx.moveTo(marginX, SKY_Y);
+      ctx.lineTo(canvas.width - 14, SKY_Y);
+      ctx.stroke();
+
+      // Garis tengah (putus-putus lembut)
       ctx.save();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)';
-      ctx.lineWidth = 1;
-      for (let x = 80; x < LOGICAL_WIDTH; x += 40) {
-        ctx.beginPath();
-        ctx.moveTo(x, 22);
-        ctx.lineTo(x, LOGICAL_HEIGHT - 22);
-        ctx.stroke();
-      }
-
-      // 1. Garis Atas / Langit (Sky)
-      ctx.strokeStyle = '#48CAE4';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      ctx.moveTo(56, LINES.sky);
-      ctx.lineTo(LOGICAL_WIDTH - 24, LINES.sky);
+      ctx.setLineDash([7, 7]);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.6;
+      ctx.moveTo(marginX, MID_Y);
+      ctx.lineTo(canvas.width - 14, MID_Y);
       ctx.stroke();
-
-      // 2. Garis Dasar / Baseline (Tumpuan utama)
-      ctx.strokeStyle = '#3A86FF';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.moveTo(56, LINES.base);
-      ctx.lineTo(LOGICAL_WIDTH - 24, LINES.base);
-      ctx.stroke();
-
-      // 3. Garis Bawah / Tanah (Ground untuk ekor ر / و / ن / ل)
-      ctx.strokeStyle = '#F4A261';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.moveTo(56, LINES.ground);
-      ctx.lineTo(LOGICAL_WIDTH - 24, LINES.ground);
-      ctx.stroke();
-
-      // Label garis di sisi kiri
-      ctx.font = '600 11px Fredoka, sans-serif';
-      ctx.fillStyle = '#0096C7';
-      ctx.fillText('Atas', 62, LINES.sky - 6);
-      ctx.fillStyle = '#2563EB';
-      ctx.fillText('Dasar', 62, LINES.base - 7);
-      ctx.fillStyle = '#E07A5F';
-      ctx.fillText('Bawah', 62, LINES.ground - 6);
       ctx.restore();
-    }
 
-    function drawSmoothPath(points) {
-      if (points.length < 2) return;
+      // Garis dasar utama (tumpuan badan huruf - paling jelas)
       ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length - 1; i++) {
-        const xc = (points[i].x + points[i + 1].x) / 2;
-        const yc = (points[i].y + points[i + 1].y) / 2;
-        ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
-      }
-      const last = points[points.length - 1];
-      ctx.lineTo(last.x, last.y);
+      ctx.strokeStyle = '#3A86FF';
+      ctx.lineWidth = 2.6;
+      ctx.moveTo(marginX, BASE_Y);
+      ctx.lineTo(canvas.width - 14, BASE_Y);
+      ctx.stroke();
+
+      // Garis tanah bawah (batas ekor huruf turun)
+      ctx.beginPath();
+      ctx.strokeStyle = '#FDBA74';
+      ctx.lineWidth = 2;
+      ctx.moveTo(marginX, GROUND_Y);
+      ctx.lineTo(canvas.width - 14, GROUND_Y);
       ctx.stroke();
     }
 
-    function drawDotsAndHarakat(seg, color) {
+    function drawHarakatAndDots(seg, color) {
       ctx.save();
       ctx.fillStyle = color;
       ctx.strokeStyle = color;
-      ctx.lineCap = 'round';
 
-      // Gambar titik huruf
-      seg.dots.forEach(dot => {
+      // Gambar titik huruf (nuqthah)
+      seg.dots.forEach(d => {
         ctx.beginPath();
-        ctx.arc(dot.x, dot.y, 5.2, 0, Math.PI * 2);
+        ctx.arc(d.x, d.y, 4.8, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Gambar hamzah jika huruf Alif Hamzah
-      if (seg.label === 'أَ') {
-        const hx = seg.checkpoints[0].x;
-        const hy = seg.checkpoints[0].y - 16;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.arc(hx, hy - 3, 6, Math.PI * 0.4, Math.PI * 1.65);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(hx - 6, hy + 3);
-        ctx.lineTo(hx + 7, hy + 3);
-        ctx.stroke();
-      }
-
-      // Gambar harakat (fathah di atas, kasrah di bawah garis dasar)
-      if (seg.harakat) {
-        ctx.lineWidth = 4.5;
-        if (seg.harakat.type === 'fathah') {
+      // Gambar harakat (fathah / kasrah / hamzah)
+      const h = seg.harakatPos;
+      if (h && h.type !== 'none') {
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        if (h.type === 'fatha') {
           ctx.beginPath();
-          ctx.moveTo(seg.harakat.x + 11, seg.harakat.y - 5);
-          ctx.lineTo(seg.harakat.x - 11, seg.harakat.y + 5);
+          ctx.moveTo(h.x + 11, h.y - 4);
+          ctx.lineTo(h.x - 11, h.y + 5);
           ctx.stroke();
-        } else if (seg.harakat.type === 'kasrah') {
-          const ky = LINES.ground + 16;
+        } else if (h.type === 'kasra') {
+          const ky = GROUND_Y - 12;
           ctx.beginPath();
-          ctx.moveTo(seg.harakat.x + 11, ky - 5);
-          ctx.lineTo(seg.harakat.x - 11, ky + 5);
+          ctx.moveTo(h.x + 11, ky - 4);
+          ctx.lineTo(h.x - 11, ky + 5);
+          ctx.stroke();
+        } else if (h.type === 'hamza_fatha') {
+          // Hamzah kecil di atas Alif
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(h.x, h.y + 7, 5.5, Math.PI * 0.4, Math.PI * 1.7);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(h.x - 5, h.y + 13);
+          ctx.lineTo(h.x + 6, h.y + 13);
+          ctx.stroke();
+          // Fathah di atas hamzah
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(h.x + 10, h.y - 10);
+          ctx.lineTo(h.x - 10, h.y - 2);
           ctx.stroke();
         }
       }
       ctx.restore();
     }
 
-    function drawAllSegments() {
+    function drawCompletedGlyph(seg, color = '#1E293B') {
+      const pts = seg.checkpoints;
+      if (!pts || pts.length === 0) return;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      drawHarakatAndDots(seg, color);
+    }
+
+    function drawGuidedDashedGlyph(seg, isGhost = false) {
+      const pts = seg.checkpoints;
+      if (!pts || pts.length === 0) return;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([8, 9]);
+      ctx.strokeStyle = isGhost ? 'rgba(255, 159, 28, 0.55)' : '#94A3B8';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      drawHarakatAndDots(seg, isGhost ? 'rgba(255, 159, 28, 0.55)' : '#CBD5E1');
+    }
+
+    function drawActiveBreadcrumbs(seg) {
+      const pts = seg.checkpoints;
+      if (!pts || pts.length < 2) return;
+
+      const startPt = pts[0];
+      const endPt = pts[pts.length - 1];
+
+      // Titik-titik panduan urutan di sepanjang huruf
+      for (let i = 1; i < pts.length - 1; i += 2) {
+        const passed = i < gameState.checkpointIdx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, passed ? 4.2 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = passed ? '#2EC4B6' : 'rgba(148, 163, 184, 0.55)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Lingkaran pulsing pada titik mulai hijau (kanan)
+      const pulse = 13 + Math.sin(gameState.arrowPhase) * 3;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(startPt.x, startPt.y, pulse, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(46, 196, 182, 0.25)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(startPt.x, startPt.y, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#2EC4B6';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+
+      // Titik tujuan oranye (kiri)
+      ctx.beginPath();
+      ctx.arc(endPt.x, endPt.y, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#FF9F1C';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      gameState.arrowPhase += 0.08;
+      drawNotebookLines();
+
       gameState.builtSegments.forEach((seg, idx) => {
         const isDone = gameState.segmentDone[idx];
         const mode = gameState.segmentModes[idx];
         const isActive = idx === gameState.activeSegmentIdx && !isDone && !gameState.isTransitioning;
 
+        if (isDone) {
+          const color = mode === 'prefilled' ? '#334155' : '#0F766E';
+          drawCompletedGlyph(seg, color);
+        } else {
+          if (mode === 'guided') {
+            drawGuidedDashedGlyph(seg, false);
+          } else if (gameState.showGhostHint && isActive) {
+            drawGuidedDashedGlyph(seg, true);
+          }
+
+          if (isActive) {
+            drawActiveBreadcrumbs(seg);
+          }
+        }
+      });
+
+      // Gambar goresan tangan anak saat ini
+      if (gameState.currentStroke.length > 1) {
         ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = '#2563EB';
+        ctx.lineWidth = 8.5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-
-        if (isDone) {
-          // Tercetak utuh atau sudah selesai ditulis anak
-          ctx.strokeStyle = '#1E293B';
-          ctx.lineWidth = 10.5;
-          ctx.setLineDash([]);
-          drawSmoothPath(seg.checkpoints);
-          drawDotsAndHarakat(seg, '#1E293B');
-        } else if (mode === 'guided' || (isActive && gameState.showGhostHint)) {
-          // Mode garis putus-putus (guide) atau bayangan jawaban saat gagal ke-2
-          ctx.strokeStyle = (isActive && gameState.showGhostHint)
-            ? 'rgba(255, 159, 28, 0.7)'
-            : (isActive ? 'rgba(58, 134, 255, 0.48)' : 'rgba(148, 163, 184, 0.32)');
-          ctx.lineWidth = 8.5;
-          ctx.setLineDash([9, 11]);
-          drawSmoothPath(seg.checkpoints);
-          drawDotsAndHarakat(seg, 'rgba(148, 163, 184, 0.35)');
-
-          // Tampilkan titik jejak urutan (breadcrumbs) tipis pada segmen aktif agar lekukan berputar mudah diikuti
-          if (isActive) {
-            seg.checkpoints.forEach((pt, cIdx) => {
-              if (cIdx === 0 || cIdx === seg.checkpoints.length - 1) return;
-              const passed = cIdx < gameState.checkpointIdx;
-              ctx.fillStyle = passed ? 'rgba(46, 196, 182, 0.65)' : 'rgba(58, 134, 255, 0.35)';
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, passed ? 4.5 : 3.5, 0, Math.PI * 2);
-              ctx.fill();
-            });
-          }
-        } else if (mode === 'freehand') {
-          // Mode tanpa guide: hanya tampilkan titik sambung awal agar posisi rapi
-          const startPt = seg.checkpoints[0];
-          ctx.fillStyle = isActive ? 'rgba(46, 196, 182, 0.25)' : 'rgba(148, 163, 184, 0.22)';
-          ctx.beginPath();
-          ctx.arc(startPt.x, startPt.y, 7, 0, Math.PI * 2);
-          ctx.fill();
+        ctx.moveTo(gameState.currentStroke[0].x, gameState.currentStroke[0].y);
+        for (let i = 1; i < gameState.currentStroke.length; i++) {
+          ctx.lineTo(gameState.currentStroke[i].x, gameState.currentStroke[i].y);
         }
-
-        if (isActive) {
-          drawActiveIndicators(seg);
-        }
-
+        ctx.stroke();
         ctx.restore();
-      });
-    }
+      }
 
-    function drawActiveIndicators(seg) {
-      const startPt = seg.checkpoints[0];
-      const endPt = seg.checkpoints[seg.checkpoints.length - 1];
-
-      ctx.save();
-      // Titik akhir (Oranye di kiri)
-      ctx.fillStyle = 'rgba(255, 159, 28, 0.25)';
-      ctx.beginPath();
-      ctx.arc(endPt.x, endPt.y, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FF9F1C';
-      ctx.beginPath();
-      ctx.arc(endPt.x, endPt.y, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Titik mulai berdenyut (Hijau di kanan)
-      const pulse = Math.sin(gameState.arrowPhase * 2.2) * 3;
-      ctx.fillStyle = 'rgba(46, 196, 182, 0.28)';
-      ctx.beginPath();
-      ctx.arc(startPt.x, startPt.y, 15 + pulse, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#2EC4B6';
-      ctx.beginPath();
-      ctx.arc(startPt.x, startPt.y, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Panah animasi arah Kanan -> Kiri
-      const arrowX = startPt.x - 24 - ((gameState.arrowPhase * 18) % 34);
-      const arrowY = Math.min(startPt.y, LINES.base) - 32;
-
-      ctx.strokeStyle = '#2EC4B6';
-      ctx.fillStyle = '#2EC4B6';
-      ctx.lineWidth = 2.8;
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      ctx.moveTo(arrowX + 15, arrowY);
-      ctx.lineTo(arrowX, arrowY);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(arrowX, arrowY);
-      ctx.lineTo(arrowX + 7, arrowY - 4.5);
-      ctx.lineTo(arrowX + 7, arrowY + 4.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawUserStroke() {
-      if (gameState.currentStroke.length < 2) return;
-      ctx.save();
-      ctx.strokeStyle = '#2563EB';
-      ctx.lineWidth = 10.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.setLineDash([]);
-      drawSmoothPath(gameState.currentStroke);
-      ctx.restore();
-    }
-
-    function renderLoop() {
-      gameState.arrowPhase += 0.04;
-      drawNotebookLines();
-      drawAllSegments();
-      drawUserStroke();
       requestAnimationFrame(renderLoop);
     }
 
     /**
      * ============================================================================
-     * 8. DETEKSI SENTUHAN & VALIDASI CHECKPOINT KANAN -> KIRI
+     * 8. DETEKSI SENTUHAN & VALIDASI CHECKPOINT KANAN-KE-KIRI
      * ============================================================================
      */
     function getLogicalCoords(e) {
       const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
       return {
-        x: (e.clientX - rect.left) * (LOGICAL_WIDTH / rect.width),
-        y: (e.clientY - rect.top) * (LOGICAL_HEIGHT / rect.height)
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
       };
     }
 
@@ -2140,27 +2480,30 @@
     }
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (gameState.isTransitioning || gameState.segmentDone.every(Boolean)) return;
+      if (gameState.isTransitioning) return;
 
       const pos = getLogicalCoords(e);
       const activeSeg = gameState.builtSegments[gameState.activeSegmentIdx];
+      if (!activeSeg) return;
+
       const startPt = activeSeg.checkpoints[0];
       const endPt = activeSeg.checkpoints[activeSeg.checkpoints.length - 1];
+      const tol = getTouchTolerance();
 
       // Tolak jika mulai dari ujung kiri (terbalik)
-      if (getDistance(pos, endPt) <= TOLERANCE + 8 && getDistance(pos, startPt) > TOLERANCE + 6) {
-        triggerMistake('Arah terbalik! Mulailah dari titik hijau di kanan menuju ke kiri.');
+      if (getDistance(pos, endPt) <= tol + 8 && getDistance(pos, startPt) > tol + 6) {
+        triggerMistake('Terbalik! Mulai dari titik hijau di kanan ya.');
         return;
       }
 
-      if (getDistance(pos, startPt) <= TOLERANCE + 8) {
+      if (getDistance(pos, startPt) <= tol + 8) {
         gameState.isDrawing = true;
         gameState.checkpointIdx = 1;
         gameState.currentStroke = [pos];
         canvas.setPointerCapture(e.pointerId);
         playSoundCheckpoint();
       } else {
-        setFeedback('Sentuh tepat pada <strong>titik hijau</strong> di sebelah kanan untuk memulai.', 'normal');
+        setFeedback('Sentuh <strong>titik hijau</strong> di sebelah kanan dulu ya!', 'normal');
       }
     });
 
@@ -2169,19 +2512,20 @@
 
       const pos = getLogicalCoords(e);
       gameState.currentStroke.push(pos);
+      const tol = getTouchTolerance();
 
       const activeSeg = gameState.builtSegments[gameState.activeSegmentIdx];
       const checkpoints = activeSeg.checkpoints;
       const currentTarget = checkpoints[gameState.checkpointIdx];
       const prevPoint = checkpoints[Math.max(0, gameState.checkpointIdx - 1)];
 
-      // Cek apakah melompati lekukan huruf (abaikan jika jari masih berada di dekat titik sebelumnya pada huruf berlingkar)
-      if (currentTarget && getDistance(pos, currentTarget) > TOLERANCE * 1.15 && getDistance(pos, prevPoint) > TOLERANCE * 1.35) {
+      // Cek apakah melompati lekukan huruf
+      if (currentTarget && getDistance(pos, currentTarget) > tol * 1.15 && getDistance(pos, prevPoint) > tol * 1.35) {
         for (let i = gameState.checkpointIdx + 3; i < checkpoints.length; i++) {
-          if (getDistance(pos, checkpoints[i]) <= TOLERANCE * 0.75) {
+          if (getDistance(pos, checkpoints[i]) <= tol * 0.75) {
             gameState.isDrawing = false;
             gameState.currentStroke = [];
-            triggerMistake('Garis melompati bentuk huruf! Ikuti alurnya secara berurutan.');
+            triggerMistake('Ikuti bentuk hurufnya pelan-pelan ya!');
             return;
           }
         }
@@ -2189,7 +2533,7 @@
 
       // Cek pencapaian checkpoint berikutnya
       if (gameState.checkpointIdx < checkpoints.length) {
-        if (getDistance(pos, checkpoints[gameState.checkpointIdx]) <= TOLERANCE) {
+        if (getDistance(pos, checkpoints[gameState.checkpointIdx]) <= tol) {
           gameState.checkpointIdx++;
           playSoundCheckpoint();
         }
@@ -2212,13 +2556,13 @@
       const activeSeg = gameState.builtSegments[gameState.activeSegmentIdx];
       if (gameState.checkpointIdx < activeSeg.checkpoints.length) {
         gameState.currentStroke = [];
-        triggerMistake('Garis terputus sebelum selesai! Tarik terus sampai titik oranye di kiri.');
+        triggerMistake('Jangan dilepas dulu! Tarik sampai titik oranye.');
       }
     });
 
     /**
      * ============================================================================
-     * 9. MEKANISME 3 KESEMPATAN, PENILAIAN SOAL & KENAIKAN LEVEL
+     * 9. MEKANISME 3 KESEMPATAN, PENILAIAN SOAL & KENAIKAN LEVEL BERURUTAN
      * ============================================================================
      */
     function triggerMistake(reasonText) {
@@ -2231,17 +2575,17 @@
       wrapper.classList.add('shake');
 
       if (gameState.chancesLeft === 2) {
-        setFeedback(`❌ ${reasonText} (Sisa 2 kesempatan)`, 'error');
+        setFeedback(`❌ ${reasonText}`, 'error');
       } else if (gameState.chancesLeft === 1) {
         // Kesempatan ke-2 gagal -> Munculkan bayangan jawaban!
         gameState.showGhostHint = true;
-        setFeedback(`💡 Kesempatan terakhir! Bayangan huruf dimunculkan, ayo ikuti dari kanan ke kiri.`, 'error');
+        setFeedback(`💡 Ayo ikuti bayangan hurufnya dari kanan ke kiri!`, 'error');
       } else if (gameState.chancesLeft <= 0) {
         // Kesempatan habis -> Lengkapi kata otomatis dan lanjut ke soal berikutnya
         gameState.isTransitioning = true;
         gameState.segmentDone = [true, true, true];
         renderSegmentCardsUI();
-        setFeedback(`⏭️ Kesempatan habis! Perhatikan bentuk kata <strong>${gameState.currentWordObj.word}</strong>, lanjut soal berikutnya...`, 'error');
+        setFeedback(`⏭️ Perhatikan hurufnya ya, lanjut soal berikutnya!`, 'error');
 
         gameState.sessionResults.push({
           word: gameState.currentWordObj.word,
@@ -2252,7 +2596,7 @@
 
         setTimeout(() => {
           goToNextQuestionOrSummary();
-        }, 1500);
+        }, 1450);
       }
     }
 
@@ -2262,7 +2606,7 @@
       playSoundWordPass();
 
       const w = gameState.currentWordObj;
-      setFeedback(`🎉 Hebat! Kata <strong>${w.word}</strong> (${w.latin} - ${w.meaning}) tersambung sempurna!`, 'success');
+      setFeedback(`🎉 Hebat! <strong>${w.word}</strong> (${w.latin}) berhasil!`, 'success');
 
       gameState.sessionResults.push({
         word: w.word,
@@ -2273,7 +2617,7 @@
 
       setTimeout(() => {
         goToNextQuestionOrSummary();
-      }, 1300);
+      }, 1250);
     }
 
     function goToNextQuestionOrSummary() {
@@ -2289,42 +2633,36 @@
       const isPassed = correctCount >= PASS_SCORE;
       const lvl = gameState.currentLevel;
 
-      // Bintang berdasarkan skor
       const stars = correctCount === 5 ? '⭐⭐⭐' : (correctCount === 4 ? '⭐⭐' : '⭐');
       document.getElementById('modalStars').textContent = stars;
-      document.getElementById('modalScoreBadge').textContent = `Skor Kamu: ${correctCount} / ${QUESTIONS_PER_LEVEL}`;
+      document.getElementById('modalScoreBadge').textContent = `Benar: ${correctCount} / ${QUESTIONS_PER_LEVEL}`;
 
-      // Daftar ulasan 5 kata yang baru dikerjakan
       const reviewEl = document.getElementById('modalReviewList');
       reviewEl.innerHTML = gameState.sessionResults.map(item => `
         <div class="review-chip ${item.passed ? 'ok' : 'no'}">
           <span>${item.passed ? '✅' : '❌'}</span>
           <span class="ar" dir="rtl">${item.word}</span>
-          <span style="font-size:0.8rem; color:#475569;">${item.latin}</span>
         </div>
       `).join('');
 
       const actionArea = document.getElementById('modalActionArea');
 
       if (isPassed) {
-        gameState.completedLevels.add(lvl);
         if (lvl < 6) {
-          gameState.unlockedMaxLevel = Math.max(gameState.unlockedMaxLevel, lvl + 1);
-          document.getElementById('modalTitle').textContent = `MasyaAllah, Lulus Level ${lvl}! 🎉`;
-          document.getElementById('modalSub').textContent = `Kamu berhasil menjawab ${correctCount} dari 5 soal dengan benar. Level ${lvl + 1} sekarang terbuka!`;
-          actionArea.innerHTML = `<button class="btn btn-next" onclick="startLevel(${lvl + 1})">Lanjut ke Level ${lvl + 1} 🚀</button>`;
+          document.getElementById('modalTitle').textContent = `Hore! Lulus Level ${lvl}! 🎉`;
+          document.getElementById('modalSub').textContent = `Kamu hebat! Ayo lanjut ke Level ${lvl + 1}.`;
+          actionArea.innerHTML = `<button class="btn btn-next" onclick="startLevel(${lvl + 1})">Lanjut Level ${lvl + 1} 🚀</button>`;
         } else {
-          document.getElementById('modalTitle').textContent = `Alhamdulillah, Tamat Semua Level! 🏆`;
-          document.getElementById('modalSub').textContent = `Luar biasa! Kamu sudah mampu menyambung huruf-huruf Al-Qur'an secara mandiri tanpa garis bantu!`;
-          actionArea.innerHTML = `<button class="btn btn-next" onclick="startLevel(1)">Main Ulang dari Level 1 🔄</button>`;
+          document.getElementById('modalTitle').textContent = `Juara! Semua Level Tamat! 🏆`;
+          document.getElementById('modalSub').textContent = `MasyaAllah! Kamu sudah pintar menyambung huruf hijaiyah!`;
+          actionArea.innerHTML = `<button class="btn btn-next" onclick="startLevel(1)">Main Lagi dari Level 1 🔄</button>`;
         }
       } else {
-        document.getElementById('modalTitle').textContent = `Ayo Berlatih Lagi di Level ${lvl}! 💪`;
-        document.getElementById('modalSub').textContent = `Kamu baru benar ${correctCount} soal. Dibutuhkan minimal ${PASS_SCORE} jawaban benar untuk naik ke level berikutnya.`;
-        actionArea.innerHTML = `<button class="btn btn-retry" onclick="startLevel(${lvl})">Coba Lagi dengan Soal Acak Baru 🔄</button>`;
+        document.getElementById('modalTitle').textContent = `Ayo Coba Lagi! 💪`;
+        document.getElementById('modalSub').textContent = `Kumpulkan minimal ${PASS_SCORE} bintang untuk naik ke Level ${lvl + 1}.`;
+        actionArea.innerHTML = `<button class="btn btn-retry" onclick="startLevel(${lvl})">Ulangi Level ${lvl} 🔄</button>`;
       }
 
-      updateLevelButtonsUI();
       document.getElementById('levelSummaryModal').classList.add('show');
     }
 
@@ -2333,28 +2671,9 @@
      * 10. PEMBARUAN ANTARMUKA (UI HELPERS)
      * ============================================================================
      */
-    function updateLevelButtonsUI() {
-      document.querySelectorAll('#levelBar .level-btn').forEach(btn => {
-        const lvl = Number(btn.dataset.lvl);
-        const isUnlocked = gameState.previewUnlockAll || lvl <= gameState.unlockedMaxLevel;
-        btn.classList.toggle('locked', !isUnlocked);
-        btn.classList.toggle('active', lvl === gameState.currentLevel);
-        btn.classList.toggle('completed', gameState.completedLevels.has(lvl));
-
-        const numSpan = btn.querySelector('.lvl-num');
-        if (!isUnlocked) {
-          numSpan.textContent = `🔒 Level ${lvl}`;
-        } else if (gameState.completedLevels.has(lvl)) {
-          numSpan.textContent = `⭐ Level ${lvl}`;
-        } else {
-          numSpan.textContent = `Level ${lvl}`;
-        }
-      });
-    }
-
     function updateScoreAndDotsUI() {
       const correctCount = gameState.sessionResults.filter(r => r.passed).length;
-      document.getElementById('scoreBadge').textContent = `Benar: ${correctCount} / ${QUESTIONS_PER_LEVEL} (Min. ${PASS_SCORE})`;
+      document.getElementById('scoreBadge').textContent = `⭐ ${correctCount} / ${QUESTIONS_PER_LEVEL}`;
 
       const dotsContainer = document.getElementById('questionDots');
       let html = '';
@@ -2373,29 +2692,25 @@
 
     function renderSegmentCardsUI() {
       const container = document.getElementById('segmentCardsContainer');
-      const posLabels = ['Awal', 'Tengah', 'Akhir'];
 
       container.innerHTML = gameState.builtSegments.map((seg, idx) => {
         const isDone = gameState.segmentDone[idx];
         const isActive = idx === gameState.activeSegmentIdx && !isDone && !gameState.isTransitioning;
-        const mode = gameState.segmentModes[idx];
 
         let stateClass = '';
-        let tagText = posLabels[idx];
+        let iconTag = '•';
         if (isDone) {
           stateClass = 'done-seg';
-          tagText = '✓ Selesai';
+          iconTag = '✅';
         } else if (isActive) {
           stateClass = 'active-seg';
-          tagText = mode === 'guided' ? 'Garis Putus' : 'Tulis Bebas';
-        } else {
-          tagText = mode === 'guided' ? 'Guide' : 'Bebas';
+          iconTag = '✏️';
         }
 
         return `
           <div class="seg-card ${stateClass}">
             <div class="seg-char" dir="rtl">${seg.label}</div>
-            <span class="seg-tag">${tagText}</span>
+            <span class="seg-tag">${iconTag}</span>
           </div>
         `;
       }).join('');
@@ -2422,38 +2737,29 @@
      * 11. EVENT LISTENERS KONTROL
      * ============================================================================
      */
-    document.querySelectorAll('#levelBar .level-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const lvl = Number(btn.dataset.lvl);
-        const isUnlocked = gameState.previewUnlockAll || lvl <= gameState.unlockedMaxLevel;
-        if (!isUnlocked) {
-          setFeedback(`🔒 Selesaikan Level ${lvl - 1} dengan minimal ${PASS_SCORE} jawaban benar untuk membuka Level ${lvl}!`, 'error');
-          return;
-        }
-        startLevel(lvl);
-      });
-    });
-
-    document.getElementById('toggleUnlockAll').addEventListener('change', (e) => {
-      gameState.previewUnlockAll = e.target.checked;
-      updateLevelButtonsUI();
-    });
-
     document.getElementById('btnReset').addEventListener('click', () => {
       if (gameState.isTransitioning) return;
       gameState.currentStroke = [];
       gameState.checkpointIdx = 0;
       gameState.isDrawing = false;
-      setFeedback('Goresan dibersihkan. Mulai lagi dari <strong>titik hijau</strong> di sebelah kanan!', 'normal');
+      setFeedback('Ayo mulai lagi dari <strong>titik hijau</strong> di kanan!', 'normal');
     });
 
     document.getElementById('btnHint').addEventListener('click', () => {
       if (gameState.isTransitioning) return;
       gameState.showGhostHint = true;
-      setFeedback('💡 Bayangan jalur huruf ditampilkan! Ikuti panah dari kanan ke kiri.', 'normal');
+      setFeedback('💡 Ikuti bayangan huruf dari kanan ke kiri ya!', 'normal');
     });
 
-    // Jalankan purwarupa dari Level 1
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      playSoundWordPass();
+      document.getElementById('titleModal').classList.remove('show');
+    });
+
+    window.addEventListener('resize', syncResponsiveCanvasSize);
+
+    // Jalankan permainan berurutan dari Level 1 dengan ukuran kanvas mobile-first
+    syncResponsiveCanvasSize();
     startLevel(1);
     renderLoop();
   </script>
