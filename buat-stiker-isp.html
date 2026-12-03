@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Inline Stiker Lab - ISP</title>
+
+  <!-- Google Fonts: Inter & Chakra Petch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            sport: ['"Chakra Petch"', 'sans-serif'],
+          },
+          colors: {
+            ispBg: '#060B18',
+            ispNavy: '#0B1226',
+            ispBlue: '#0D47C5',
+            ispCyan: '#38BDF8',
+            ispPink: '#EC4899',
+            ispYellow: '#FACC15',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle dark transparency grid so die-cut white vinyl borders pop cleanly */
+    .checkerboard-isp {
+      background-color: #0b1226;
+      background-image:
+        linear-gradient(45deg, #13203b 25%, transparent 25%),
+        linear-gradient(-45deg, #13203b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #13203b 75%),
+        linear-gradient(-45deg, transparent 75%, #13203b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38BDF8;
+      border: 2px solid #0B1226;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+
+    @keyframes spinSmooth {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-smooth {
+      animation: spinSmooth 0.9s linear infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-step {
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+
+    /* Dedicated Print Stylesheet: hides entire web UI and prints ONLY the print sheet */
+    #printSheetArea {
+      display: none;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #appRoot, #toast, #printerModal, #processingOverlay {
+        display: none !important;
+      }
+      #printSheetArea {
+        display: block !important;
+        width: 100%;
+        padding: 8mm;
+        background: #ffffff;
+        color: #0B1226;
+      }
+      .print-single-img {
+        width: 100mm;
+        height: 100mm;
+        object-fit: contain;
+        display: block;
+        margin: 12mm auto;
+        border: 1px dashed #cbd5e1;
+      }
+      .print-grid-a4 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8mm;
+        justify-items: center;
+      }
+      .print-grid-item {
+        width: 82mm;
+        height: 82mm;
+        object-fit: contain;
+        border: 1px dashed #cbd5e1;
+        padding: 2mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-ispBg text-slate-100 font-sans antialiased selection:bg-ispCyan selection:text-ispNavy min-h-screen">
+
+  <!-- ==================== MAIN INTERACTIVE APP ROOT ==================== -->
+  <div id="appRoot" class="pb-14">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-ispNavy/95 backdrop-blur-md border-b border-slate-800/90">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-ispCyan via-ispBlue to-ispPink p-[2px] shadow-[0_0_16px_rgba(56,189,248,0.35)]">
+            <div class="w-full h-full rounded-[14px] bg-ispNavy flex items-center justify-center font-sport italic font-bold text-sm text-ispYellow">
+              ISP
+            </div>
+          </div>
+          <div>
+            <div class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-none flex items-center gap-1.5">
+              <span>Inline Stiker Lab</span><span class="text-ispCyan">- ISP</span>
+            </div>
+            <div class="text-[11px] font-medium text-slate-400 mt-0.5">Inline Skate Pekalongan</div>
+          </div>
+        </div>
+
+        <!-- Hardware Printer Connection Status Pill -->
+        <button id="btnOpenPrinterModal" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-ispCyan transition flex items-center gap-2 text-xs font-bold">
+          <span id="printerStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+          <span id="printerStatusLabel" class="text-slate-200 hidden sm:inline">Printer: Siap (Browser/Wi-Fi)</span>
+          <span class="text-slate-200 sm:hidden">Printer</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== STEP 1: UPLOAD FOTO & PILIH TIPE ==================== -->
+    <main class="max-w-5xl mx-auto px-4 pt-5">
+      <section id="screenStep1" class="animate-step space-y-5">
+
+        <!-- Hero Intro -->
+        <div class="text-center max-w-xl mx-auto">
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            Upload 1 Foto, Langsung Jadi <span class="text-ispYellow">2 Pilihan Desain ISP</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Sistem otomatis mendeteksi atlet atau grup fokus, menyesuaikan tema ISP Pekalongan, lalu siap unduh PNG atau cetak!
+          </p>
+        </div>
+
+        <!-- Primary Mobile-Friendly Upload Area (Placed First on Top) -->
+        <div class="bg-ispNavy rounded-3xl border border-slate-800 p-4 sm:p-5 space-y-4">
+          <label for="photoUploadInput" class="flex flex-col items-center justify-center w-full py-8 px-4 border-2 border-dashed border-ispCyan/60 hover:border-ispCyan bg-gradient-to-b from-ispCyan/10 to-ispBlue/5 hover:from-ispCyan/15 rounded-2xl cursor-pointer transition text-center">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-ispCyan via-ispBlue to-ispPink text-white flex items-center justify-center mb-3 shadow-lg">
+              <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <span class="text-base font-extrabold text-white">Pilih Foto / Buka Kamera HP</span>
+            <span id="uploadTypeHint" class="text-xs text-ispCyan font-semibold mt-1">✨ Deteksi otomatis jenis foto aktif</span>
+            <span class="text-[11px] text-slate-400 mt-1">Format JPG, PNG, WebP • Otomatis membuat Hasil A &amp; Hasil B</span>
+            <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <!-- Optional Custom Caption / Name -->
+          <div>
+            <label for="customLabelInput" class="block text-xs font-bold text-slate-300 mb-1.5">
+              Nama / Event <span class="text-slate-500 font-normal">(Opsional, bisa diedit nanti)</span>
+            </label>
+            <input id="customLabelInput" type="text" maxlength="24" placeholder="Contoh: Kiran • CFD Pekalongan" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-ispCyan outline-none text-sm font-semibold text-white placeholder:text-slate-500" />
+          </div>
+        </div>
+
+        <!-- 3 Upload Type Buttons (Compact & Clean, with Auto-Detect Toggle) -->
+        <div>
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Jenis Foto</span>
+            <button id="btnAutoType" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-ispCyan/20 text-ispCyan border border-ispCyan/60 transition">
+              ✨ Otomatis (Aktif)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <!-- Type 1: Solo -->
+            <button type="button" data-type="solo" class="type-card p-3 rounded-2xl border-2 border-slate-800 bg-ispNavy hover:border-slate-600 text-center transition active:scale-[0.98]">
+              <div class="text-2xl mb-1">🛼</div>
+              <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">Atlet Sendiri</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">1 atlet fokus</div>
+            </button>
+
+            <!-- Type 2: Group Athletes -->
+            <button type="button" data-type="squad" class="type-card p-3 rounded-2xl border-2 border-slate-800 bg-ispNavy hover:border-slate-600 text-center transition active:scale-[0.98]">
+              <div class="text-2xl mb-1">⚡</div>
+              <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">Grup Atlet</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Foto tim / ramai</div>
+            </button>
+
+            <!-- Type 3: Athlete & Parents / Companion -->
+            <button type="button" data-type="family" class="type-card p-3 rounded-2xl border-2 border-slate-800 bg-ispNavy hover:border-slate-600 text-center transition active:scale-[0.98]">
+              <div class="text-2xl mb-1">💛</div>
+              <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">Atlet &amp; Ortu</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Atlet &amp; pendamping</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STEP 2: BANDINGKAN & PILIH 1 DARI 2 HASIL ==================== -->
+      <section id="screenStep2" class="hidden animate-step space-y-4">
+
+        <!-- Resolution Warning Banner (if uploaded photo < 500px) -->
+        <div id="lowResWarning" class="hidden p-3 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-2">
+          <span>⚠️</span>
+          <span>Resolusi foto asli cukup kecil (&lt;500px). Bagus untuk Stiker WA, namun untuk cetak fisik besar disarankan memakai foto kamera asli.</span>
+        </div>
+
+        <!-- Quick Switcher Bar (Change Type without Re-uploading!) -->
+        <div class="bg-ispNavy rounded-2xl border border-slate-800 p-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="step2TypeLabel" class="text-[11px] font-bold text-ispCyan mr-1">✨ Jenis Foto:</span>
+              <button type="button" data-quick-type="solo" class="quick-type-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">🛼 Atlet Sendiri</button>
+              <button type="button" data-quick-type="squad" class="quick-type-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">⚡ Grup Atlet</button>
+              <button type="button" data-quick-type="family" class="quick-type-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">💛 Atlet &amp; Ortu</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnToggleTune" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-ispCyan transition">
+                ⚙️ Rapikan Crop
+              </button>
+              <button id="btnChangePhoto" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 transition">
+                📸 Ganti Foto
+              </button>
+            </div>
+          </div>
+
+          <!-- Directly Accessible Nama / Event Editor on Step 2 -->
+          <div class="pt-2.5 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center gap-2">
+            <label for="step2LabelInput" class="text-xs font-bold text-slate-300 shrink-0 flex items-center gap-1.5">
+              <span>✏️</span> Nama / Event:
+            </label>
+            <input id="step2LabelInput" type="text" maxlength="24" placeholder="Tulis nama panggilan atau event (otomatis tampil di Desain A &amp; B)..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-ispCyan outline-none text-xs sm:text-sm font-semibold text-white placeholder:text-slate-500" />
+          </div>
+        </div>
+
+        <!-- Optional Fine-Tune Drawer (Hidden by default for Zero-Friction UX) -->
+        <div id="tuneDrawer" class="hidden bg-ispNavy rounded-2xl border border-ispCyan/40 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-ispCyan uppercase tracking-wider">Penyesuaian Cepat Potongan</span>
+            <span id="detectSummaryBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-ispYellow">Deteksi Fokus Aktif</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                <span>Sensitivitas Crop</span>
+                <span id="valTuneThresh" class="text-ispCyan font-bold">48%</span>
+              </div>
+              <input id="tuneThreshold" type="range" min="15" max="82" step="2" value="48" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                <span>Zoom Subjek</span>
+                <span id="valTuneZoom" class="text-ispYellow font-bold">100%</span>
+              </div>
+              <input id="tuneZoom" type="range" min="0.7" max="1.45" step="0.05" value="1" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Prompt -->
+        <div class="text-center">
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Pilih 1 Desain Favoritmu!</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Hasil A bergaya <strong class="text-ispCyan">Die-Cut Cutout</strong> &amp; Hasil B bergaya <strong class="text-ispPink">Kartu/Bingkai ISP</strong> (pasti rapi meski latar ramai)</p>
+        </div>
+
+        <!-- 2 RESULTS SIDE-BY-SIDE (A vs B) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- CARD RESULT A -->
+          <div id="cardResultA" class="result-card bg-ispNavy rounded-3xl border-2 border-slate-800 hover:border-ispCyan p-3.5 sm:p-4 flex flex-col transition cursor-pointer">
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-ispCyan/20 text-ispCyan text-[10px] font-extrabold uppercase tracking-wider">HASIL A • DIE-CUT</span>
+                <h3 id="titleResultA" class="text-base font-extrabold text-white mt-0.5">Star Skater</h3>
+              </div>
+              <span class="text-xs font-bold text-slate-400">Transparan</span>
+            </div>
+
+            <div class="w-full aspect-square rounded-2xl overflow-hidden checkerboard-isp border border-slate-700/80 mb-3">
+              <canvas id="canvasResultA" width="1200" height="1200" class="w-full h-full block"></canvas>
+            </div>
+
+            <p id="descResultA" class="text-xs text-slate-400 mb-3.5 flex-1">Potongan karakter bersih dengan border putih stiker tempel, badge ISP, dan ornamen juara.</p>
+
+            <button id="btnSelectA" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-ispCyan to-ispBlue hover:brightness-110 text-white font-extrabold text-sm shadow-[0_0_18px_rgba(56,189,248,0.25)] transition active:scale-[0.98]">
+              Pilih Desain A →
+            </button>
+          </div>
+
+          <!-- CARD RESULT B -->
+          <div id="cardResultB" class="result-card bg-ispNavy rounded-3xl border-2 border-slate-800 hover:border-ispPink p-3.5 sm:p-4 flex flex-col transition cursor-pointer">
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-ispPink/20 text-ispPink text-[10px] font-extrabold uppercase tracking-wider">HASIL B • FRAMED ISP</span>
+                <h3 id="titleResultB" class="text-base font-extrabold text-white mt-0.5">ISP Pro Card</h3>
+              </div>
+              <span class="text-xs font-bold text-slate-400">Siap Cetak</span>
+            </div>
+
+            <div class="w-full aspect-square rounded-2xl overflow-hidden checkerboard-isp border border-slate-700/80 mb-3">
+              <canvas id="canvasResultB" width="1200" height="1200" class="w-full h-full block"></canvas>
+            </div>
+
+            <p id="descResultB" class="text-xs text-slate-400 mb-3.5 flex-1">Bingkai grafis jersey Pekalongan dengan motif batik cyan &amp; kilap vinyl yang selalu rapi.</p>
+
+            <button id="btnSelectB" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-ispPink to-rose-500 hover:brightness-110 text-white font-extrabold text-sm shadow-[0_0_18px_rgba(236,72,153,0.25)] transition active:scale-[0.98]">
+              Pilih Desain B →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STEP 3: SIMPAN PNG & CETAK HARDWARE ==================== -->
+      <section id="screenStep3" class="hidden animate-step max-w-2xl mx-auto space-y-4">
+        <div class="bg-ispNavy rounded-3xl border border-slate-800 p-4 sm:p-6 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span id="finalBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-ispYellow/20 text-ispYellow text-[11px] font-extrabold">DESAIN TERPILIH</span>
+              <h2 id="finalTitle" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Star Skater — ISP Pekalongan</h2>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-ispCyan">
+              1200×1200 px • 300 DPI
+            </span>
+          </div>
+
+          <!-- Large Final Preview -->
+          <div class="w-full max-w-[400px] mx-auto aspect-square rounded-2xl overflow-hidden checkerboard-isp border border-slate-700/80 mb-5 shadow-inner">
+            <canvas id="canvasFinal" width="1200" height="1200" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Print Layout Mode Selector -->
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 mb-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-300 uppercase tracking-wider">Pengaturan Cetak Fisik (Print)</span>
+              <button id="btnChangePrinterInline" type="button" class="text-[11px] font-bold text-ispCyan hover:underline">Atur Hardware</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-print-layout="single" class="print-layout-btn py-2.5 px-3 rounded-xl border-2 border-ispCyan bg-ispCyan/15 text-ispCyan text-xs font-bold transition text-left">
+                <div>🖼️ 1 Stiker Besar</div>
+                <div class="text-[10px] opacity-80 mt-0.5">Ukuran 10×10 cm (4R/Vinyl)</div>
+              </button>
+              <button type="button" data-print-layout="a4grid" class="print-layout-btn py-2.5 px-3 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-500 text-xs font-bold transition text-left">
+                <div>📄 Lembar Hemat A4 (6×)</div>
+                <div class="text-[10px] opacity-80 mt-0.5">Auto-susun 6 stiker / lembar</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Export & Print Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="btnDownloadPNG" type="button" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-ispCyan to-ispBlue hover:brightness-110 text-white font-extrabold text-sm shadow-[0_0_20px_rgba(56,189,248,0.28)] flex flex-col items-center justify-center transition active:scale-[0.98]">
+              <span>⬇️ Unduh PNG HD</span>
+              <span class="text-[11px] font-semibold text-sky-100">Simpan ke HP / Share WA</span>
+            </button>
+
+            <button id="btnPrintNow" type="button" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-ispPink to-rose-500 hover:brightness-110 text-white font-extrabold text-sm shadow-[0_0_20px_rgba(236,72,153,0.28)] flex flex-col items-center justify-center transition active:scale-[0.98]">
+              <span id="btnPrintLabel">🖨️ Cetak / Print Sekarang</span>
+              <span id="btnPrintSub" class="text-[11px] font-semibold text-pink-100">Konek Printer Wi-Fi / USB</span>
+            </button>
+          </div>
+
+          <!-- Booth Ticket Feedback Box (Shown when sent to Booth Queue) -->
+          <div id="boothTicketBox" class="hidden mt-4 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-center space-y-1">
+            <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Terkirim ke Stasiun Cetak Panitia ISP!</div>
+            <div id="boothTicketNumber" class="text-2xl font-sport font-extrabold text-white tracking-widest">#ISP-014</div>
+            <div class="text-xs text-slate-300">Tunjukkan nomor antrean ini di booth cetak untuk mengambil stikermu.</div>
+          </div>
+
+          <!-- Secondary Navigation -->
+          <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+            <button id="btnBackToStep2" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 transition">
+              ← Pilih Desain Lain (A/B)
+            </button>
+            <button id="btnStartOver" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-ispYellow transition">
+              ✨ Buat Stiker Baru
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== AI PROCESSING OVERLAY ==================== -->
+  <div id="processingOverlay" class="hidden fixed inset-0 z-50 bg-ispBg/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-16 h-16 rounded-full border-4 border-slate-800 border-t-ispCyan border-r-ispPink animate-spin-smooth mb-4"></div>
+    <h2 id="procTitle" class="text-base sm:text-lg font-extrabold text-white">Mendeteksi atlet &amp; subjek fokus...</h2>
+    <p id="procSub" class="text-xs sm:text-sm text-ispCyan mt-1 max-w-sm">Memotong background dan menyiapkan 2 pilihan tema ISP Pekalongan</p>
+  </div>
+
+  <!-- ==================== HARDWARE PRINTER / BOOTH CONNECTION MODAL ==================== -->
+  <div id="printerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-ispNavy border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <span>🖨️</span> Koneksi Perangkat Cetak
+        </h3>
+        <button id="btnClosePrinterModal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400">Pilih cara mencetak stiker sesuai perangkat yang tersedia di lokasi latihan atau event ISP Pekalongan:</p>
+
+      <div class="space-y-2.5">
+        <button type="button" data-hw="direct" class="hw-mode-btn w-full p-3.5 rounded-2xl border-2 border-ispCyan bg-ispCyan/15 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold text-white">Printer Langsung (Wi-Fi / USB)</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">AirPrint / Mopria</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1">Membuka dialog cetak bawaan HP/Laptop langsung dengan lembar stiker siap gunting.</p>
+        </button>
+
+        <button type="button" data-hw="booth" class="hw-mode-btn w-full p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-900 hover:border-slate-500 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold text-white">Booth Print Queue (Event ISP)</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-ispPink/20 text-ispPink">Stasiun Panitia</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Kirim file HD ke laptop/printer panitia &amp; dapatkan nomor antrean cetak (#ISP-0XX).</p>
+        </button>
+      </div>
+
+      <!-- Simulated Booth Print Queue Log -->
+      <div id="boothQueueLogBox" class="hidden p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5">
+        <div class="text-[11px] font-bold text-ispYellow uppercase tracking-wider">Antrean Booth Aktif (Simulasi):</div>
+        <div id="boothQueueList" class="text-xs text-slate-300 space-y-1 max-h-28 overflow-y-auto">
+          <div class="text-slate-500 italic">Belum ada kiriman dari perangkat ini.</div>
+        </div>
+      </div>
+
+      <button id="btnConfirmPrinterModal" type="button" class="w-full py-2.5 rounded-xl bg-ispCyan text-ispNavy font-extrabold text-sm hover:brightness-110 transition">
+        Simpan Pengaturan Cetak
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+    <div class="bg-ispNavy text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold border border-ispCyan/60">
+      <span id="toastIcon">✨</span>
+      <span id="toastMsg">Berhasil!</span>
+    </div>
+  </div>
+
+  <!-- ==================== DEDICATED PRINT SHEET (VISIBLE ONLY ON PRINT) ==================== -->
+  <div id="printSheetArea">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0D47C5; padding-bottom:6px; margin-bottom:10px; font-family:Inter, sans-serif;">
+      <strong style="font-size:14px; color:#0B1226;">Inline Stiker Lab - ISP • LEMBAR CETAK STIKER</strong>
+      <span id="printSheetMeta" style="font-size:11px; color:#475569;">Siap Gunting • 300 DPI</span>
+    </div>
+    <div id="printSheetContent"></div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Filter harmless MediaPipe / TensorFlow Lite WASM info logs so preview console stays clean
+      const origConsoleErr = console.error.bind(console);
+      console.error = function (...args) {
+        const msg = args.map((a) => (typeof a === 'string' ? a : '')).join(' ').trimStart();
+        if (
+          msg.includes('Created TensorFlow Lite XNNPACK delegate') ||
+          msg.startsWith('INFO:') ||
+          /^[IW]\d{4}\s/.test(msg)
+        ) {
+          return;
+        }
+        origConsoleErr(...args);
+      };
+
+      // ==================== CONSTANTS & THEME METADATA ====================
+      const OUT_SIZE = 1200; // High-res 1200x1200px (300 DPI at 10x10cm)
+
+      const TYPE_NAMES = {
+        solo: 'Atlet Sendiri',
+        squad: 'Grup Atlet',
+        family: 'Atlet & Ortu'
+      };
+
+      const TYPE_CONFIG = {
+        solo: {
+          hint: 'Dipilih manual: Atlet Sendiri (fokus 1 atlet)',
+          a: {
+            title: 'Star Skater',
+            desc: 'Potongan die-cut border putih tebal, teks "SIAP JADI JUARA!", badge ISP, piala & bintang.',
+            topText: 'SIAP JADI JUARA!',
+            bottomText: 'INLINE SKATE PEKALONGAN'
+          },
+          b: {
+            title: 'ISP Pro Card',
+            desc: 'Kartu kolektor atlet berlatar perisai Batik Cyan Pekalongan, sepatu skate & efek kilap vinyl.',
+            topText: 'FUTURE CHAMP',
+            bottomText: 'INLINE SKATE PEKALONGAN'
+          }
+        },
+        squad: {
+          hint: 'Dipilih manual: Grup Atlet (klaster fokus grup)',
+          a: {
+            title: 'Solid Squad',
+            desc: 'Potongan klaster grup atlet menyatu dengan border putih, teks "ISP SQUAD!", chevron & cone slalom.',
+            topText: 'ISP SQUAD!',
+            bottomText: 'SOLID DI LINTASAN • PEKALONGAN'
+          },
+          b: {
+            title: 'Team Memory Banner',
+            desc: 'Foto grup utuh dalam bingkai jersey stripe ISP (Navy–Blue–Cyan–Pink) + tanggal otomatis.',
+            topText: 'TIM INLINE SKATE',
+            bottomText: 'PEKALONGAN'
+          }
+        },
+        family: {
+          hint: 'Dipilih manual: Atlet & Ortu (momen bersama pendamping)',
+          a: {
+            title: 'Support System #1',
+            desc: 'Potongan hangat atlet & pendamping ber-outline putih bersih, ornamen hati mini, bintang & batik.',
+            topText: 'SUPPORT SYSTEM #1',
+            bottomText: 'BANGGA BERSAMA ISP'
+          },
+          b: {
+            title: 'Family Skate Polaroid',
+            desc: 'Stiker Polaroid putih bergradasi pita jersey ISP, helm mini & sparkle — cantik untuk cetak fisik.',
+            topText: 'SEMANGAT LATIHAN!',
+            bottomText: 'ISP PEKALONGAN'
+          }
+        }
+      };
+
+      // ==================== DOM ELEMENTS ====================
+      const screenStep1 = document.getElementById('screenStep1');
+      const screenStep2 = document.getElementById('screenStep2');
+      const screenStep3 = document.getElementById('screenStep3');
+      const processingOverlay = document.getElementById('processingOverlay');
+      const procTitle = document.getElementById('procTitle');
+      const procSub = document.getElementById('procSub');
+      const lowResWarning = document.getElementById('lowResWarning');
+      const uploadTypeHint = document.getElementById('uploadTypeHint');
+      const tuneDrawer = document.getElementById('tuneDrawer');
+      const detectSummaryBadge = document.getElementById('detectSummaryBadge');
+
+      const canvasResultA = document.getElementById('canvasResultA');
+      const ctxA = canvasResultA.getContext('2d');
+      const canvasResultB = document.getElementById('canvasResultB');
+      const ctxB = canvasResultB.getContext('2d');
+      const canvasFinal = document.getElementById('canvasFinal');
+      const ctxFinal = canvasFinal.getContext('2d');
+
+      // Offscreen buffers for photo segmentation & die-cut outline generation
+      const origPhotoCanvas = document.createElement('canvas');
+      const origPhotoCtx = origPhotoCanvas.getContext('2d', { willReadFrequently: true });
+      const cutoutCanvas = document.createElement('canvas');
+      const cutoutCtx = cutoutCanvas.getContext('2d', { willReadFrequently: true });
+
+      const tmpSubject = document.createElement('canvas');
+      tmpSubject.width = OUT_SIZE;
+      tmpSubject.height = OUT_SIZE;
+      const tmpSubjectCtx = tmpSubject.getContext('2d');
+
+      const tmpSilhouette = document.createElement('canvas');
+      tmpSilhouette.width = OUT_SIZE;
+      tmpSilhouette.height = OUT_SIZE;
+      const tmpSilhouetteCtx = tmpSilhouette.getContext('2d');
+
+      const tmpOutline = document.createElement('canvas');
+      tmpOutline.width = OUT_SIZE;
+      tmpOutline.height = OUT_SIZE;
+      const tmpOutlineCtx = tmpOutline.getContext('2d');
+
+      // AI Segmenter singleton
+      let imageSegmenter = null;
+      let segmenterInitAttempted = false;
+      let rawConfidenceMask = null;
+      let cutoutBounds = { minX: 0, minY: 0, maxX: 512, maxY: 512, valid: false };
+      let toastTimer = null;
+
+      // ==================== APP STATE ====================
+      const state = {
+        step: 1,                  // 1: Upload, 2: Choose A/B, 3: Export/Print
+        autoTypeMode: true,       // true: auto-detect photo type on upload
+        autoDetectedUsed: false,  // tracks whether current Step 2 type came from auto-detect
+        uploadType: 'solo',       // 'solo' | 'squad' | 'family'
+        selectedVariant: 'a',     // 'a' | 'b'
+        customLabel: '',
+        threshold: 48,            // 15..82 (%)
+        subjectZoom: 1.0,         // 0.7..1.45
+        hasPhoto: false,
+        detectedGroups: 1,
+        hwMode: 'direct',         // 'direct' | 'booth'
+        printLayout: 'single',    // 'single' | 'a4grid'
+        boothCounter: 14,
+        boothQueue: []
+      };
+
+      // ==================== TOAST HELPER ====================
+      function showToast(msg, icon = '✨') {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastIcon').textContent = icon;
+        document.getElementById('toastMsg').textContent = msg;
+        toast.classList.remove('opacity-0', '-translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-3');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      // ==================== STEP & TYPE NAVIGATION ====================
+      function goToStep(stepNum) {
+        state.step = stepNum;
+        screenStep1.classList.toggle('hidden', stepNum !== 1);
+        screenStep2.classList.toggle('hidden', stepNum !== 2);
+        screenStep3.classList.toggle('hidden', stepNum !== 3);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateTypeUI() {
+        const cfg = TYPE_CONFIG[state.uploadType];
+        const btnAuto = document.getElementById('btnAutoType');
+        const step2TypeLabel = document.getElementById('step2TypeLabel');
+
+        uploadTypeHint.textContent = state.autoTypeMode
+          ? '✨ Deteksi otomatis jenis foto aktif'
+          : cfg.hint;
+
+        if (btnAuto) {
+          btnAuto.className = state.autoTypeMode
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-ispCyan/20 text-ispCyan border border-ispCyan/60 transition'
+            : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-slate-400 hover:text-white border border-slate-700 transition';
+          btnAuto.textContent = state.autoTypeMode ? '✨ Otomatis (Aktif)' : '✨ Pakai Otomatis';
+        }
+
+        if (step2TypeLabel) {
+          step2TypeLabel.textContent = state.autoDetectedUsed
+            ? '✨ Terdeteksi Otomatis:'
+            : 'Jenis Foto:';
+        }
+
+        // Update Step 1 compact type cards (none highlighted while Auto mode is active)
+        document.querySelectorAll('.type-card').forEach((card) => {
+          const active = !state.autoTypeMode && card.dataset.type === state.uploadType;
+          card.className = active
+            ? 'type-card p-3 rounded-2xl border-2 border-ispCyan bg-gradient-to-br from-ispBlue/25 via-ispNavy to-ispNavy text-center transition active:scale-[0.98]'
+            : 'type-card p-3 rounded-2xl border-2 border-slate-800 bg-ispNavy hover:border-slate-600 text-center transition active:scale-[0.98]';
+        });
+
+        // Update Step 2 quick switcher buttons
+        document.querySelectorAll('.quick-type-btn').forEach((btn) => {
+          const active = btn.dataset.quickType === state.uploadType;
+          btn.className = active
+            ? 'quick-type-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-ispCyan text-ispNavy shadow-sm'
+            : 'quick-type-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500';
+        });
+
+        // Update Result A & B card labels
+        document.getElementById('titleResultA').textContent = cfg.a.title;
+        document.getElementById('descResultA').textContent = cfg.a.desc;
+        document.getElementById('titleResultB').textContent = cfg.b.title;
+        document.getElementById('descResultB').textContent = cfg.b.desc;
+      }
+
+      function setUploadType(newType, reprocess = false, fromManual = true) {
+        if (!TYPE_CONFIG[newType]) return;
+        state.uploadType = newType;
+        if (fromManual) {
+          state.autoTypeMode = false;
+          state.autoDetectedUsed = false;
+        }
+        updateTypeUI();
+        if (reprocess && state.hasPhoto) {
+          rebuildCutoutFromMask();
+          renderBothResults();
+          showToast(`Jenis foto diubah ke: ${TYPE_NAMES[newType]}`, '🎨');
+        }
+      }
+
+      /**
+       * Automatically classifies an uploaded photo into 'solo', 'squad', or 'family'
+       * by analyzing foreground connected components, head-profile peaks, height disparity, and aspect ratio.
+       */
+      function autoDetectUploadType(confMask, w, h) {
+        const maxDim = 140;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const sw = Math.max(24, Math.round(w * scale));
+        const sh = Math.max(24, Math.round(h * scale));
+
+        const bin = new Uint8Array(sw * sh);
+        let minX = sw, maxX = 0, minY = sh, maxY = 0, fgCount = 0;
+
+        for (let sy = 0; sy < sh; sy++) {
+          const oy = Math.min(h - 1, Math.floor((sy / sh) * h));
+          for (let sx = 0; sx < sw; sx++) {
+            const ox = Math.min(w - 1, Math.floor((sx / sw) * w));
+            if (confMask[oy * w + ox] >= 0.46) {
+              bin[sy * sw + sx] = 1;
+              if (sx < minX) minX = sx;
+              if (sx > maxX) maxX = sx;
+              if (sy < minY) minY = sy;
+              if (sy > maxY) maxY = sy;
+              fgCount++;
+            }
+          }
+        }
+
+        if (fgCount < sw * sh * 0.025) {
+          return 'solo';
+        }
+
+        // 1. Connected-component analysis to count distinct foreground blobs
+        const labels = new Int32Array(sw * sh);
+        const queue = new Int32Array(sw * sh);
+        const comps = [];
+        let curLabel = 0;
+
+        for (let i = 0; i < sw * sh; i++) {
+          if (bin[i] === 1 && labels[i] === 0) {
+            curLabel++;
+            let head = 0, tail = 0;
+            queue[tail++] = i;
+            labels[i] = curLabel;
+            let area = 0, cMinY = sh, cMaxY = 0;
+
+            while (head < tail) {
+              const cur = queue[head++];
+              const x = cur % sw;
+              const y = (cur / sw) | 0;
+              area++;
+              if (y < cMinY) cMinY = y;
+              if (y > cMaxY) cMaxY = y;
+              if (x > 0 && bin[cur - 1] === 1 && labels[cur - 1] === 0) { labels[cur - 1] = curLabel; queue[tail++] = cur - 1; }
+              if (x < sw - 1 && bin[cur + 1] === 1 && labels[cur + 1] === 0) { labels[cur + 1] = curLabel; queue[tail++] = cur + 1; }
+              if (y > 0 && bin[cur - sw] === 1 && labels[cur - sw] === 0) { labels[cur - sw] = curLabel; queue[tail++] = cur - sw; }
+              if (y < sh - 1 && bin[cur + sw] === 1 && labels[cur + sw] === 0) { labels[cur + sw] = curLabel; queue[tail++] = cur + sw; }
+            }
+
+            if (area >= fgCount * 0.08) {
+              comps.push({ area, topY: cMinY, height: cMaxY - cMinY + 1 });
+            }
+          }
+        }
+
+        comps.sort((a, b) => b.area - a.area);
+        const fgW = Math.max(1, maxX - minX + 1);
+        const fgH = Math.max(1, maxY - minY + 1);
+        const fgAspect = fgW / fgH;
+
+        // 2. Analyze top-edge contour across columns to detect shoulder-to-shoulder head peaks
+        const topProfile = new Float32Array(fgW);
+        for (let x = 0; x < fgW; x++) {
+          const sx = minX + x;
+          let foundY = maxY;
+          for (let sy = minY; sy <= maxY; sy++) {
+            if (bin[sy * sw + sx] === 1) {
+              foundY = sy;
+              break;
+            }
+          }
+          // Convert to relative height from bottom (0..1)
+          topProfile[x] = (maxY - foundY) / fgH;
+        }
+
+        // Smooth topProfile with small moving average
+        const smooth = new Float32Array(fgW);
+        const win = Math.max(2, Math.round(fgW * 0.04));
+        for (let x = 0; x < fgW; x++) {
+          let sum = 0, cnt = 0;
+          for (let k = Math.max(0, x - win); k <= Math.min(fgW - 1, x + win); k++) {
+            sum += topProfile[k];
+            cnt++;
+          }
+          smooth[x] = sum / cnt;
+        }
+
+        // Find local head peaks separated by at least 16% of foreground width
+        const minSep = Math.max(6, Math.round(fgW * 0.16));
+        const peaks = [];
+        for (let x = 2; x < fgW - 2; x++) {
+          const v = smooth[x];
+          if (v > 0.52 && v >= smooth[x - 1] && v >= smooth[x + 1] && v >= smooth[x - 2] && v >= smooth[x + 2]) {
+            if (peaks.length === 0 || x - peaks[peaks.length - 1].x >= minSep) {
+              peaks.push({ x, h: v });
+            } else if (v > peaks[peaks.length - 1].h) {
+              peaks[peaks.length - 1] = { x, h: v };
+            }
+          }
+        }
+
+        // Verify peaks actually have a shoulder dip between them
+        const validPeaks = [];
+        for (let i = 0; i < peaks.length; i++) {
+          if (validPeaks.length === 0) {
+            validPeaks.push(peaks[i]);
+          } else {
+            const prev = validPeaks[validPeaks.length - 1];
+            let valley = 1;
+            for (let x = prev.x; x <= peaks[i].x; x++) {
+              if (smooth[x] < valley) valley = smooth[x];
+            }
+            const minPeakH = Math.min(prev.h, peaks[i].h);
+            if (minPeakH - valley >= 0.07) {
+              validPeaks.push(peaks[i]);
+            } else if (peaks[i].h > prev.h) {
+              validPeaks[validPeaks.length - 1] = peaks[i];
+            }
+          }
+        }
+
+        const personCount = Math.max(comps.length, validPeaks.length);
+
+        // 3. Decision rules: Solo vs Family (parent + child height gap) vs Squad
+        if (personCount >= 3 || fgAspect >= 1.42) {
+          return 'squad';
+        }
+
+        if (personCount === 2) {
+          const heights = validPeaks.length >= 2
+            ? validPeaks.map((p) => p.h).sort((a, b) => b - a)
+            : comps.map((c) => c.height / fgH).sort((a, b) => b - a);
+          const heightDiff = heights[0] - heights[1];
+          // Notable height difference between two people strongly indicates athlete + parent/companion
+          if (heightDiff >= 0.12) {
+            return 'family';
+          }
+          return 'squad';
+        }
+
+        if (fgAspect >= 1.18) {
+          return 'squad';
+        }
+
+        return 'solo';
+      }
+
+      // ==================== AI SEGMENTATION & SMART SOLO / GROUP CLUSTERING ====================
+      async function getOrInitSegmenter() {
+        if (imageSegmenter) return imageSegmenter;
+        if (segmenterInitAttempted) return null;
+        segmenterInitAttempted = true;
+
+        try {
+          const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+          const filesetResolver = await vision.FilesetResolver.forVisionTasks(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+          );
+          imageSegmenter = await vision.ImageSegmenter.createFromOptions(filesetResolver, {
+            baseOptions: {
+              modelAssetPath:
+                'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+              delegate: 'CPU'
+            },
+            runningMode: 'IMAGE',
+            outputCategoryMask: false,
+            outputConfidenceMasks: true
+          });
+          return imageSegmenter;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      /**
+       * Client-side fallback foreground mask when AI WASM cannot load (offline/restricted network).
+       */
+      function computeFallbackMask(srcCanvas) {
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+        const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+        const data = sctx.getImageData(0, 0, w, h).data;
+        const conf = new Float32Array(w * h);
+
+        const bgSamples = [];
+        const stepX = Math.max(1, Math.floor(w / 24));
+        const stepY = Math.max(1, Math.floor(h / 24));
+        for (let x = 0; x < w; x += stepX) {
+          const iTop = x * 4;
+          bgSamples.push([data[iTop], data[iTop + 1], data[iTop + 2]]);
+          const iTop2 = (Math.min(h - 1, 6) * w + x) * 4;
+          bgSamples.push([data[iTop2], data[iTop2 + 1], data[iTop2 + 2]]);
+        }
+        for (let y = 0; y < h; y += stepY) {
+          const iL = (y * w) * 4;
+          const iR = (y * w + (w - 1)) * 4;
+          bgSamples.push([data[iL], data[iL + 1], data[iL + 2]]);
+          bgSamples.push([data[iR], data[iR + 1], data[iR + 2]]);
+        }
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const rx = state.uploadType === 'solo' ? w * 0.40 : w * 0.48;
+        const ry = h * 0.46;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const p = y * w + x;
+            const i = p * 4;
+            if (data[i + 3] < 20) {
+              conf[p] = 0;
+              continue;
+            }
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+
+            let minDist = 999;
+            for (let s = 0; s < bgSamples.length; s++) {
+              const dr = r - bgSamples[s][0];
+              const dg = g - bgSamples[s][1];
+              const db = b - bgSamples[s][2];
+              const d = Math.sqrt(dr * dr + dg * dg + db * db);
+              if (d < minDist) minDist = d;
+            }
+
+            const nx = (x - cx) / rx;
+            const ny = (y - cy) / ry;
+            const radial = Math.sqrt(nx * nx + ny * ny);
+            const centerPrior = Math.max(0, 1 - Math.pow(radial, 1.8) * 0.68);
+            const colorScore = Math.min(1, minDist / 68);
+            conf[p] = Math.min(1, Math.max(0, colorScore * 0.68 + centerPrior * 0.42 - (radial > 1.2 ? 0.35 : 0)));
+          }
+        }
+        return conf;
+      }
+
+      /**
+       * Connected-Components Analysis supporting both:
+       * - Solo mode: isolates ONLY the single most prominent center-weighted athlete.
+       * - Group/Family mode: Foreground Clustering (keeps primary subject + neighboring foreground people >= 52% height, removes distant bystanders).
+       */
+      function filterFocusedComponents(binaryMask, w, h, mode) {
+        const maxDim = 180;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const sw = Math.max(16, Math.round(w * scale));
+        const sh = Math.max(16, Math.round(h * scale));
+
+        const small = new Uint8Array(sw * sh);
+        for (let sy = 0; sy < sh; sy++) {
+          const oy = Math.min(h - 1, Math.floor((sy / sh) * h));
+          for (let sx = 0; sx < sw; sx++) {
+            const ox = Math.min(w - 1, Math.floor((sx / sw) * w));
+            small[sy * sw + sx] = binaryMask[oy * w + ox];
+          }
+        }
+
+        const labels = new Int32Array(sw * sh);
+        const queue = new Int32Array(sw * sh);
+        const components = [];
+        let curLabel = 0;
+        const cx = sw * 0.5;
+        const cy = sh * 0.5;
+        const maxDist = Math.hypot(cx, cy) || 1;
+
+        for (let i = 0; i < sw * sh; i++) {
+          if (small[i] === 1 && labels[i] === 0) {
+            curLabel++;
+            let head = 0;
+            let tail = 0;
+            queue[tail++] = i;
+            labels[i] = curLabel;
+
+            let area = 0;
+            let sumX = 0;
+            let sumY = 0;
+            let minY = sh;
+            let maxY = 0;
+
+            while (head < tail) {
+              const cur = queue[head++];
+              const x = cur % sw;
+              const y = (cur / sw) | 0;
+              area++;
+              sumX += x;
+              sumY += y;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+
+              if (x > 0 && small[cur - 1] === 1 && labels[cur - 1] === 0) {
+                labels[cur - 1] = curLabel;
+                queue[tail++] = cur - 1;
+              }
+              if (x < sw - 1 && small[cur + 1] === 1 && labels[cur + 1] === 0) {
+                labels[cur + 1] = curLabel;
+                queue[tail++] = cur + 1;
+              }
+              if (y > 0 && small[cur - sw] === 1 && labels[cur - sw] === 0) {
+                labels[cur - sw] = curLabel;
+                queue[tail++] = cur - sw;
+              }
+              if (y < sh - 1 && small[cur + sw] === 1 && labels[cur + sw] === 0) {
+                labels[cur + sw] = curLabel;
+                queue[tail++] = cur + sw;
+              }
+            }
+
+            if (area >= 12) {
+              const meanX = sumX / area;
+              const meanY = sumY / area;
+              const dist = Math.hypot(meanX - cx, meanY - cy) / maxDist;
+              const focusWeight = Math.max(0.25, 1.18 - dist * 0.88);
+              components.push({
+                label: curLabel,
+                area,
+                height: maxY - minY + 1,
+                dist,
+                score: area * focusWeight * focusWeight
+              });
+            }
+          }
+        }
+
+        if (components.length === 0) {
+          state.detectedGroups = 0;
+          return binaryMask;
+        }
+
+        components.sort((a, b) => b.score - a.score);
+        const primary = components[0];
+        const keptLabels = new Set([primary.label]);
+
+        if (mode !== 'solo') {
+          // Foreground Clustering: retain group members comparable in foreground height & prominence
+          for (let i = 1; i < components.length; i++) {
+            const comp = components[i];
+            const heightRatio = comp.height / Math.max(1, primary.height);
+            const areaRatio = comp.area / Math.max(1, primary.area);
+            if (heightRatio >= 0.52 && areaRatio >= 0.16 && comp.dist <= 0.82) {
+              keptLabels.add(comp.label);
+            }
+          }
+        }
+
+        state.detectedGroups = keptLabels.size;
+
+        const out = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const sy = Math.min(sh - 1, Math.floor((y / h) * sh));
+          for (let x = 0; x < w; x++) {
+            const sx = Math.min(sw - 1, Math.floor((x / w) * sw));
+            const p = y * w + x;
+            if (binaryMask[p] === 1 && keptLabels.has(labels[sy * sw + sx])) {
+              out[p] = 1;
+            }
+          }
+        }
+        return out;
+      }
+
+      /**
+       * Rebuilds cutoutCanvas from origPhotoCanvas & rawConfidenceMask using current threshold & uploadType.
+       */
+      function rebuildCutoutFromMask() {
+        const w = origPhotoCanvas.width;
+        const h = origPhotoCanvas.height;
+        if (!w || !h || !rawConfidenceMask) return;
+
+        cutoutCanvas.width = w;
+        cutoutCanvas.height = h;
+        const srcData = origPhotoCtx.getImageData(0, 0, w, h);
+        const outData = cutoutCtx.createImageData(w, h);
+        const src = srcData.data;
+        const dst = outData.data;
+
+        const thresh = state.threshold / 100;
+        const feather = 0.08;
+        const rawBin = new Uint8Array(w * h);
+        for (let p = 0; p < w * h; p++) {
+          rawBin[p] = rawConfidenceMask[p] >= thresh ? 1 : 0;
+        }
+
+        const filteredBin = filterFocusedComponents(rawBin, w, h, state.uploadType);
+
+        let minX = w, minY = h, maxX = 0, maxY = 0, visiblePx = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const p = y * w + x;
+            const i = p * 4;
+            let alpha = 0;
+
+            if (filteredBin[p] === 1) {
+              const c = rawConfidenceMask[p];
+              const soft = Math.min(1, Math.max(0, (c - (thresh - feather)) / (feather * 2)));
+              alpha = Math.round(src[i + 3] * soft);
+            }
+
+            dst[i] = src[i];
+            dst[i + 1] = src[i + 1];
+            dst[i + 2] = src[i + 2];
+            dst[i + 3] = alpha;
+
+            if (alpha > 45) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              visiblePx++;
+            }
+          }
+        }
+
+        cutoutCtx.putImageData(outData, 0, 0);
+
+        if (visiblePx > 60) {
+          cutoutBounds = { minX, minY, maxX, maxY, valid: true };
+        } else {
+          cutoutBounds = { minX: 0, minY: 0, maxX: w, maxY: h, valid: false };
+        }
+
+        detectSummaryBadge.textContent =
+          state.uploadType === 'solo'
+            ? 'Fokus 1 Atlet Terdeteksi'
+            : `Klaster Grup Fokus Aktif (${Math.max(1, state.detectedGroups)} objek)`;
+      }
+
+      /**
+       * Main pipeline when user uploads a photo from mobile gallery or camera.
+       */
+      async function handleUploadedPhoto(img) {
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        lowResWarning.classList.toggle('hidden', Math.min(natW, natH) >= 500);
+
+        processingOverlay.classList.remove('hidden');
+        procTitle.textContent = state.autoTypeMode
+          ? 'Mendeteksi jenis foto & subjek fokus...'
+          : state.uploadType === 'solo'
+            ? 'Mendeteksi atlet paling fokus...'
+            : 'Mendeteksi klaster grup fokus di depan...';
+        procSub.textContent = 'Memotong background & menyiapkan 2 pilihan desain Inline Stiker Lab - ISP';
+
+        try {
+          const maxSide = 768;
+          const ratio = Math.min(1, maxSide / Math.max(natW, natH));
+          const w = Math.max(64, Math.round(natW * ratio));
+          const h = Math.max(64, Math.round(natH * ratio));
+
+          origPhotoCanvas.width = w;
+          origPhotoCanvas.height = h;
+          origPhotoCtx.clearRect(0, 0, w, h);
+          origPhotoCtx.drawImage(img, 0, 0, w, h);
+
+          // Let overlay paint before running segmentation
+          await new Promise((r) => setTimeout(r, 80));
+
+          const segmenter = await getOrInitSegmenter();
+          if (segmenter) {
+            const segResult = segmenter.segment(origPhotoCanvas);
+            if (segResult && segResult.confidenceMasks && segResult.confidenceMasks.length > 0) {
+              const maskObj = segResult.confidenceMasks[segResult.confidenceMasks.length - 1];
+              const arr = maskObj.getAsFloat32Array();
+              if (arr && arr.length === w * h) {
+                rawConfidenceMask = new Float32Array(arr);
+              } else {
+                rawConfidenceMask = computeFallbackMask(origPhotoCanvas);
+              }
+              segResult.close();
+            } else {
+              rawConfidenceMask = computeFallbackMask(origPhotoCanvas);
+            }
+          } else {
+            rawConfidenceMask = computeFallbackMask(origPhotoCanvas);
+          }
+
+          if (state.autoTypeMode) {
+            state.uploadType = autoDetectUploadType(rawConfidenceMask, w, h);
+            state.autoDetectedUsed = true;
+          } else {
+            state.autoDetectedUsed = false;
+          }
+
+          state.hasPhoto = true;
+          state.threshold = 48;
+          state.subjectZoom = 1.0;
+          document.getElementById('tuneThreshold').value = 48;
+          document.getElementById('valTuneThresh').textContent = '48%';
+          document.getElementById('tuneZoom').value = 1.0;
+          document.getElementById('valTuneZoom').textContent = '100%';
+          document.getElementById('step2LabelInput').value = state.customLabel;
+          document.getElementById('boothTicketBox').classList.add('hidden');
+
+          rebuildCutoutFromMask();
+          updateTypeUI();
+          renderBothResults();
+          goToStep(2);
+          showToast(
+            state.autoDetectedUsed
+              ? `Terdeteksi otomatis: ${TYPE_NAMES[state.uploadType]}!`
+              : '2 pilihan desain ISP siap dipilih!',
+            '✨'
+          );
+        } catch (err) {
+          showToast('Foto gagal diproses. Coba pilih file gambar lain.', '⚠️');
+        } finally {
+          processingOverlay.classList.add('hidden');
+        }
+      }
+
+      // ==================== ISP VECTOR GRAPHICS HELPERS ====================
+      function traceShield(c, cx, cy, w, h) {
+        const hw = w / 2;
+        const top = cy - h / 2;
+        const bot = cy + h / 2;
+        c.beginPath();
+        c.moveTo(cx, top);
+        c.quadraticCurveTo(cx + hw * 0.9, top, cx + hw, top + h * 0.14);
+        c.lineTo(cx + hw * 0.92, top + h * 0.62);
+        c.quadraticCurveTo(cx + hw * 0.72, bot - h * 0.08, cx, bot);
+        c.quadraticCurveTo(cx - hw * 0.72, bot - h * 0.08, cx - hw * 0.92, top + h * 0.62);
+        c.lineTo(cx - hw, top + h * 0.14);
+        c.quadraticCurveTo(cx - hw * 0.9, top, cx, top);
+        c.closePath();
+      }
+
+      function drawISPLogoBadge(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+
+        // Outer white die-cut outline
+        c.font = 'italic 900 104px "Chakra Petch", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 26;
+        c.strokeStyle = '#FFFFFF';
+        c.strokeText('iSP', 0, 4);
+        c.lineWidth = 14;
+        c.strokeStyle = '#0B1226';
+        c.strokeText('iSP', 0, 4);
+
+        // 'i' in Sky Cyan with yellow dot & pink skate wheels
+        c.save();
+        c.translate(-70, 4);
+        c.fillStyle = '#38BDF8';
+        c.strokeStyle = '#0B1226';
+        c.lineWidth = 6;
+        c.beginPath();
+        c.roundRect(-17, -20, 32, 58, 9);
+        c.fill();
+        c.stroke();
+        c.beginPath();
+        c.roundRect(-22, 22, 48, 18, 7);
+        c.fill();
+        c.stroke();
+        for (let w = 0; w < 3; w++) {
+          c.fillStyle = '#EC4899';
+          c.beginPath();
+          c.arc(-13 + w * 15, 45, 6.5, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+        c.fillStyle = '#FACC15';
+        c.beginPath();
+        c.arc(2, -41, 12, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+
+        // 'S' in Sun Yellow with road dashes
+        c.save();
+        c.font = 'italic 900 108px "Chakra Petch", sans-serif';
+        c.lineWidth = 10;
+        c.strokeStyle = '#0B1226';
+        c.strokeText('S', -2, 6);
+        c.fillStyle = '#FACC15';
+        c.fillText('S', -2, 6);
+        c.strokeStyle = '#0B1226';
+        c.lineWidth = 3.2;
+        c.setLineDash([7, 5]);
+        c.beginPath();
+        c.moveTo(16, -26);
+        c.quadraticCurveTo(-16, -20, -4, 4);
+        c.quadraticCurveTo(16, 26, -18, 32);
+        c.stroke();
+        c.setLineDash([]);
+        c.restore();
+
+        // 'P' in Hot Pink with yellow helmet visor
+        c.save();
+        c.translate(66, 6);
+        c.font = 'italic 900 108px "Chakra Petch", sans-serif';
+        c.lineWidth = 10;
+        c.strokeStyle = '#0B1226';
+        c.strokeText('P', 0, 0);
+        c.fillStyle = '#EC4899';
+        c.fillText('P', 0, 0);
+        c.fillStyle = '#FACC15';
+        c.lineWidth = 4;
+        c.beginPath();
+        c.roundRect(-2, -30, 32, 14, 6);
+        c.fill();
+        c.stroke();
+        c.restore();
+
+        c.restore();
+      }
+
+      function drawTrophyIcon(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+
+        c.strokeStyle = '#FFFFFF';
+        c.lineWidth = 22;
+        c.beginPath();
+        c.moveTo(-40, -48);
+        c.lineTo(40, -48);
+        c.quadraticCurveTo(38, 14, 0, 18);
+        c.quadraticCurveTo(-38, 14, -40, -48);
+        c.closePath();
+        c.stroke();
+
+        c.strokeStyle = '#FACC15';
+        c.lineWidth = 8;
+        c.beginPath();
+        c.arc(-38, -22, 16, Math.PI * 0.5, Math.PI * 1.5);
+        c.stroke();
+        c.beginPath();
+        c.arc(38, -22, 16, -Math.PI * 0.5, Math.PI * 0.5);
+        c.stroke();
+
+        c.fillStyle = '#0D47C5';
+        c.strokeStyle = '#0B1226';
+        c.lineWidth = 5;
+        c.fillRect(-10, 14, 20, 24);
+        c.beginPath();
+        c.roundRect(-34, 34, 68, 18, 6);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#FACC15';
+        c.beginPath();
+        c.moveTo(-40, -48);
+        c.lineTo(40, -48);
+        c.quadraticCurveTo(38, 14, 0, 18);
+        c.quadraticCurveTo(-38, 14, -40, -48);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#EC4899';
+        c.font = '800 24px "Chakra Petch", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('#1', 0, -18);
+        c.restore();
+      }
+
+      function drawStarsCluster(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        const drawStar = (sx, sy, r, col) => {
+          c.save();
+          c.translate(sx, sy);
+          c.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const rad = i % 2 === 0 ? r : r * 0.36;
+            const ang = (i * Math.PI) / 4;
+            if (i === 0) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          }
+          c.closePath();
+          c.strokeStyle = '#FFFFFF';
+          c.lineWidth = 14;
+          c.stroke();
+          c.fillStyle = col;
+          c.strokeStyle = '#0B1226';
+          c.lineWidth = 4;
+          c.fill();
+          c.stroke();
+          c.restore();
+        };
+        drawStar(-18, -10, 38, '#FACC15');
+        drawStar(34, -24, 24, '#38BDF8');
+        drawStar(24, 28, 26, '#EC4899');
+        c.restore();
+      }
+
+      function drawInlineSkateIcon(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+
+        c.strokeStyle = '#FFFFFF';
+        c.lineWidth = 22;
+        c.beginPath();
+        c.moveTo(-44, -50);
+        c.lineTo(10, -50);
+        c.lineTo(18, -4);
+        c.lineTo(60, 14);
+        c.lineTo(60, 32);
+        c.lineTo(-52, 32);
+        c.closePath();
+        c.stroke();
+
+        for (let i = 0; i < 4; i++) {
+          const wx = -40 + i * 28;
+          c.fillStyle = '#FFFFFF';
+          c.beginPath();
+          c.arc(wx, 48, 18, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#EC4899';
+          c.strokeStyle = '#0B1226';
+          c.lineWidth = 4.5;
+          c.beginPath();
+          c.arc(wx, 48, 12.5, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#FACC15';
+          c.beginPath();
+          c.arc(wx, 48, 4.5, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        const g = c.createLinearGradient(-44, -50, 56, 32);
+        g.addColorStop(0, '#0D47C5');
+        g.addColorStop(0.55, '#38BDF8');
+        g.addColorStop(1, '#0B1226');
+        c.fillStyle = g;
+        c.strokeStyle = '#0B1226';
+        c.lineWidth = 5.5;
+        c.beginPath();
+        c.moveTo(-44, -50);
+        c.lineTo(10, -50);
+        c.lineTo(18, -4);
+        c.lineTo(60, 14);
+        c.lineTo(60, 32);
+        c.lineTo(-52, 32);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#FACC15';
+        c.beginPath();
+        c.roundRect(-34, -30, 44, 13, 5);
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+
+      function drawChevronIcon(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        const cols = ['#0D47C5', '#38BDF8', '#EC4899'];
+        for (let i = 0; i < 3; i++) {
+          const ox = -48 + i * 40;
+          c.strokeStyle = '#FFFFFF';
+          c.lineWidth = 22;
+          c.beginPath();
+          c.moveTo(ox, -36);
+          c.lineTo(ox + 28, 0);
+          c.lineTo(ox, 36);
+          c.stroke();
+          c.strokeStyle = cols[i];
+          c.lineWidth = 11;
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      function drawConeIcon(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        c.lineJoin = 'round';
+
+        c.strokeStyle = '#FFFFFF';
+        c.lineWidth = 20;
+        c.beginPath();
+        c.moveTo(0, -52);
+        c.lineTo(38, 42);
+        c.lineTo(-38, 42);
+        c.closePath();
+        c.stroke();
+
+        c.fillStyle = '#38BDF8';
+        c.strokeStyle = '#0B1226';
+        c.lineWidth = 5;
+        c.beginPath();
+        c.roundRect(-46, 32, 92, 16, 7);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#EC4899';
+        c.beginPath();
+        c.moveTo(-7, -52);
+        c.lineTo(7, -52);
+        c.lineTo(36, 34);
+        c.lineTo(-36, 34);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#FFFFFF';
+        c.beginPath();
+        c.moveTo(-16, -22);
+        c.lineTo(16, -22);
+        c.lineTo(22, -6);
+        c.lineTo(-22, -6);
+        c.closePath();
+        c.fill();
+        c.fillStyle = '#FACC15';
+        c.beginPath();
+        c.moveTo(-25, 6);
+        c.lineTo(25, 6);
+        c.lineTo(29, 20);
+        c.lineTo(-29, 20);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      function drawHeartsCluster(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        const drawHeart = (hx, hy, r, col) => {
+          c.save();
+          c.translate(hx, hy);
+          c.beginPath();
+          c.moveTo(0, r * 0.35);
+          c.bezierCurveTo(-r * 1.1, -r * 0.35, -r * 0.65, -r * 1.25, 0, -r * 0.55);
+          c.bezierCurveTo(r * 0.65, -r * 1.25, r * 1.1, -r * 0.35, 0, r * 0.35);
+          c.closePath();
+          c.strokeStyle = '#FFFFFF';
+          c.lineWidth = 14;
+          c.stroke();
+          c.fillStyle = col;
+          c.strokeStyle = '#0B1226';
+          c.lineWidth = 4;
+          c.fill();
+          c.stroke();
+          c.restore();
+        };
+        drawHeart(-16, 4, 34, '#EC4899');
+        drawHeart(28, -22, 24, '#FACC15');
+        drawHeart(26, 26, 20, '#38BDF8');
+        c.restore();
+      }
+
+      function drawHelmetIcon(c, x, y, scale, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.scale(scale || 1, scale || 1);
+        c.lineJoin = 'round';
+        c.lineWidth = 22;
+        c.strokeStyle = '#FFFFFF';
+        c.beginPath();
+        c.moveTo(-60, 18);
+        c.quadraticCurveTo(-54, -48, 8, -46);
+        c.quadraticCurveTo(62, -42, 66, 10);
+        c.lineTo(34, 24);
+        c.quadraticCurveTo(-10, 10, -60, 18);
+        c.closePath();
+        c.stroke();
+
+        c.fillStyle = '#EC4899';
+        c.strokeStyle = '#0B1226';
+        c.lineWidth = 5.5;
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#38BDF8';
+        c.beginPath();
+        c.roundRect(-38, -28, 56, 11, 5);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#FACC15';
+        c.beginPath();
+        c.roundRect(12, -12, 48, 22, 9);
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+
+      function drawDieCutText(c, text, x, y, fontSize, fillColor, rot) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot || 0);
+        c.font = `italic 800 ${fontSize}px "Chakra Petch", sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineJoin = 'round';
+
+        c.shadowColor = 'rgba(0,0,0,0.42)';
+        c.shadowBlur = 14;
+        c.shadowOffsetY = 6;
+        c.lineWidth = 30;
+        c.strokeStyle = '#FFFFFF';
+        c.strokeText(text, 0, 0);
+        c.shadowColor = 'transparent';
+
+        c.lineWidth = 14;
+        c.strokeStyle = '#0B1226';
+        c.strokeText(text, 0, 0);
+
+        c.fillStyle = fillColor;
+        c.fillText(text, 0, 0);
+        c.restore();
+      }
+
+      function drawJerseyRibbon(c, mainText, subLabel, x, y, fromCol, toCol) {
+        c.save();
+        c.translate(x, y);
+        c.font = 'italic 800 50px "Chakra Petch", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineJoin = 'round';
+
+        const metrics = c.measureText(mainText);
+        const bw = Math.min(1060, Math.max(460, metrics.width + 110));
+        const bh = subLabel ? 114 : 90;
+
+        // Skewed white die-cut backing
+        c.save();
+        c.transform(1, 0, -0.12, 1, 0, 0);
+        c.shadowColor = 'rgba(0,0,0,0.45)';
+        c.shadowBlur = 18;
+        c.shadowOffsetY = 8;
+        c.fillStyle = '#FFFFFF';
+        c.beginPath();
+        c.roundRect(-bw / 2 - 12, -bh / 2 - 12, bw + 24, bh + 24, 24);
+        c.fill();
+        c.shadowColor = 'transparent';
+
+        const grad = c.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+        grad.addColorStop(0, fromCol || '#0D47C5');
+        grad.addColorStop(0.55, '#0B1226');
+        grad.addColorStop(1, toCol || '#EC4899');
+        c.fillStyle = grad;
+        c.beginPath();
+        c.roundRect(-bw / 2, -bh / 2, bw, bh, 18);
+        c.fill();
+        c.strokeStyle = '#38BDF8';
+        c.lineWidth = 4;
+        c.stroke();
+        c.restore();
+
+        const mainY = subLabel ? -14 : 2;
+        c.lineWidth = 8;
+        c.strokeStyle = '#0B1226';
+        c.strokeText(mainText, 0, mainY);
+        c.fillStyle = '#FFFFFF';
+        c.fillText(mainText, 0, mainY);
+
+        if (subLabel) {
+          c.font = '700 28px Inter, sans-serif';
+          c.fillStyle = '#FACC15';
+          c.fillText(subLabel.toUpperCase(), 0, 32);
+        }
+        c.restore();
+      }
+
+      /**
+       * Draws cropped character/group centered in a face-safe box with thick white die-cut vinyl border.
+       */
+      function drawDieCutSubject(targetCtx, boxCenterY, maxW, maxH, borderRadius) {
+        if (!cutoutCanvas.width || !cutoutCanvas.height) return;
+        const b = cutoutBounds.valid
+          ? cutoutBounds
+          : { minX: 0, minY: 0, maxX: cutoutCanvas.width, maxY: cutoutCanvas.height };
+
+        const bw = Math.max(20, b.maxX - b.minX);
+        const bh = Math.max(20, b.maxY - b.minY);
+        const baseScale = Math.min(maxW / bw, maxH / bh) * state.subjectZoom;
+        const dw = bw * baseScale;
+        const dh = bh * baseScale;
+        const dx = (OUT_SIZE - dw) / 2;
+        const dy = boxCenterY - dh / 2;
+
+        // 1. Paint cropped subject into tmpSubject
+        tmpSubjectCtx.clearRect(0, 0, OUT_SIZE, OUT_SIZE);
+        tmpSubjectCtx.drawImage(cutoutCanvas, b.minX, b.minY, bw, bh, dx, dy, dw, dh);
+
+        // 2. Build solid white silhouette & dilate in 36 angles for smooth die-cut vinyl border
+        tmpSilhouetteCtx.clearRect(0, 0, OUT_SIZE, OUT_SIZE);
+        tmpSilhouetteCtx.globalCompositeOperation = 'source-over';
+        tmpSilhouetteCtx.drawImage(tmpSubject, 0, 0);
+        tmpSilhouetteCtx.globalCompositeOperation = 'source-in';
+        tmpSilhouetteCtx.fillStyle = '#FFFFFF';
+        tmpSilhouetteCtx.fillRect(0, 0, OUT_SIZE, OUT_SIZE);
+        tmpSilhouetteCtx.globalCompositeOperation = 'source-over';
+
+        tmpOutlineCtx.clearRect(0, 0, OUT_SIZE, OUT_SIZE);
+        const r = borderRadius || 24;
+        for (let i = 0; i < 36; i++) {
+          const ang = (i / 36) * Math.PI * 2;
+          tmpOutlineCtx.drawImage(tmpSilhouette, Math.cos(ang) * r, Math.sin(ang) * r);
+        }
+        for (let i = 0; i < 18; i++) {
+          const ang = (i / 18) * Math.PI * 2;
+          tmpOutlineCtx.drawImage(tmpSilhouette, Math.cos(ang) * (r * 0.52), Math.sin(ang) * (r * 0.52));
+        }
+        tmpOutlineCtx.drawImage(tmpSilhouette, 0, 0);
+
+        // 3. Draw white die-cut vinyl border with realistic elevation shadow
+        targetCtx.save();
+        targetCtx.shadowColor = 'rgba(0,0,0,0.42)';
+        targetCtx.shadowBlur = 24;
+        targetCtx.shadowOffsetY = 12;
+        targetCtx.drawImage(tmpOutline, 0, 0);
+        targetCtx.restore();
+
+        // 4. Draw crisp cutout subject on top
+        targetCtx.drawImage(tmpSubject, 0, 0);
+      }
+
+      /**
+       * Draws full original photo cover-fitted inside the current clip region.
+       */
+      function drawFullPhotoCover(targetCtx, cx, cy, boxW, boxH) {
+        const w = origPhotoCanvas.width;
+        const h = origPhotoCanvas.height;
+        if (!w || !h) return;
+        const sc = Math.max(boxW / w, boxH / h) * state.subjectZoom;
+        const dw = w * sc;
+        const dh = h * sc;
+        targetCtx.drawImage(origPhotoCanvas, cx - dw / 2, cy - dh / 2, dw, dh);
+      }
+
+      // ==================== RENDER RESULT A (DIE-CUT CUTOUT STYLE) ====================
+      function renderResultA(targetCtx) {
+        targetCtx.clearRect(0, 0, OUT_SIZE, OUT_SIZE);
+        const type = state.uploadType;
+        const cfg = TYPE_CONFIG[type].a;
+        const label = state.customLabel.trim();
+
+        // Subtle dynamic ISP aura ring behind subject so die-cut feels punchy
+        targetCtx.save();
+        const aura = targetCtx.createRadialGradient(OUT_SIZE / 2, OUT_SIZE / 2, 120, OUT_SIZE / 2, OUT_SIZE / 2, 480);
+        aura.addColorStop(0, type === 'family' ? 'rgba(236,72,153,0.38)' : 'rgba(56,189,248,0.40)');
+        aura.addColorStop(0.6, 'rgba(13,71,197,0.22)');
+        aura.addColorStop(1, 'rgba(11,18,38,0)');
+        targetCtx.fillStyle = aura;
+        targetCtx.beginPath();
+        targetCtx.arc(OUT_SIZE / 2, OUT_SIZE / 2, 480, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+
+        if (type === 'solo') {
+          drawDieCutSubject(targetCtx, 595, 760, 740, 26);
+          drawISPLogoBadge(targetCtx, 210, 315, 0.92, -0.12);
+          drawStarsCluster(targetCtx, 995, 295, 1.0, 0.14);
+          drawTrophyIcon(targetCtx, 195, 845, 0.98, -0.14);
+          drawInlineSkateIcon(targetCtx, 995, 855, 0.96, 0.12);
+          drawDieCutText(targetCtx, cfg.topText, OUT_SIZE / 2, 138, 92, '#FACC15', -0.025);
+          drawJerseyRibbon(targetCtx, cfg.bottomText, label, OUT_SIZE / 2, 1058, '#0D47C5', '#EC4899');
+        } else if (type === 'squad') {
+          // Wide face-safe positioning for squad group
+          drawDieCutSubject(targetCtx, 610, 960, 680, 24);
+          drawISPLogoBadge(targetCtx, 195, 250, 0.85, -0.1);
+          drawChevronIcon(targetCtx, 1015, 255, 0.95, -0.06);
+          drawConeIcon(targetCtx, 165, 890, 0.95, -0.1);
+          drawConeIcon(targetCtx, 1035, 890, 0.95, 0.1);
+          drawDieCutText(targetCtx, cfg.topText, OUT_SIZE / 2, 128, 100, '#FACC15', -0.02);
+          drawJerseyRibbon(targetCtx, cfg.bottomText, label, OUT_SIZE / 2, 1068, '#0D47C5', '#38BDF8');
+        } else {
+          // Family / Support System
+          drawDieCutSubject(targetCtx, 605, 900, 700, 24);
+          drawISPLogoBadge(targetCtx, 195, 270, 0.84, -0.1);
+          drawHeartsCluster(targetCtx, 1005, 285, 1.05, 0.12);
+          drawStarsCluster(targetCtx, 180, 865, 0.95, -0.15);
+          drawHelmetIcon(targetCtx, 1010, 875, 0.92, 0.12);
+          drawDieCutText(targetCtx, cfg.topText, OUT_SIZE / 2, 132, 84, '#EC4899', -0.02);
+          drawJerseyRibbon(targetCtx, cfg.bottomText, label, OUT_SIZE / 2, 1062, '#EC4899', '#0D47C5');
+        }
+      }
+
+      // ==================== RENDER RESULT B (FRAMED ISP GRAPHIC — ALWAYS CLEAN) ====================
+      function renderResultB(targetCtx) {
+        targetCtx.clearRect(0, 0, OUT_SIZE, OUT_SIZE);
+        const type = state.uploadType;
+        const cfg = TYPE_CONFIG[type].b;
+        const label = state.customLabel.trim();
+
+        if (type === 'solo') {
+          // ISP PRO CARD: Shield Crest with Pekalongan Batik Cyan + Cutout/Photo Hero + Vinyl Gloss
+          targetCtx.save();
+          traceShield(targetCtx, OUT_SIZE / 2, OUT_SIZE / 2 + 10, 950, 1040);
+          targetCtx.fillStyle = '#FFFFFF';
+          targetCtx.shadowColor = 'rgba(0,0,0,0.45)';
+          targetCtx.shadowBlur = 30;
+          targetCtx.shadowOffsetY = 14;
+          targetCtx.fill();
+          targetCtx.shadowColor = 'transparent';
+
+          traceShield(targetCtx, OUT_SIZE / 2, OUT_SIZE / 2 + 10, 900, 990);
+          targetCtx.save();
+          targetCtx.clip();
+
+          // Jersey gradient backdrop
+          const bg = targetCtx.createLinearGradient(150, 100, 1050, 1100);
+          bg.addColorStop(0, '#0B1226');
+          bg.addColorStop(0.32, '#0D47C5');
+          bg.addColorStop(0.68, '#38BDF8');
+          bg.addColorStop(1, '#EC4899');
+          targetCtx.fillStyle = bg;
+          targetCtx.fillRect(0, 0, OUT_SIZE, OUT_SIZE);
+
+          // Pekalongan Batik Cyan Swirls
+          targetCtx.strokeStyle = 'rgba(255,255,255,0.16)';
+          targetCtx.lineWidth = 7;
+          for (let r = 0; r < 6; r++) {
+            for (let col = 0; col < 6; col++) {
+              const sx = 180 + col * 170 + (r % 2) * 85;
+              const sy = 150 + r * 165;
+              targetCtx.beginPath();
+              targetCtx.arc(sx, sy, 44, 0.2, Math.PI * 1.75);
+              targetCtx.stroke();
+              targetCtx.beginPath();
+              targetCtx.arc(sx + 8, sy + 6, 20, 0.5, Math.PI * 1.9);
+              targetCtx.stroke();
+            }
+          }
+
+          // Diagonal Jersey Speed Stripes
+          targetCtx.save();
+          targetCtx.translate(OUT_SIZE / 2, OUT_SIZE / 2);
+          targetCtx.rotate(-0.32);
+          targetCtx.fillStyle = 'rgba(255,255,255,0.28)';
+          targetCtx.fillRect(-650, -290, 1300, 12);
+          targetCtx.fillStyle = 'rgba(236,72,153,0.55)';
+          targetCtx.fillRect(-650, 220, 1300, 16);
+          targetCtx.fillStyle = 'rgba(250,204,21,0.45)';
+          targetCtx.fillRect(-650, 248, 1300, 10);
+          targetCtx.restore();
+
+          // Framed portrait circle inside the shield (always neat!)
+          targetCtx.save();
+          targetCtx.beginPath();
+          targetCtx.arc(OUT_SIZE / 2, 575, 310, 0, Math.PI * 2);
+          targetCtx.closePath();
+          targetCtx.lineWidth = 22;
+          targetCtx.strokeStyle = '#FFFFFF';
+          targetCtx.stroke();
+          targetCtx.clip();
+          drawFullPhotoCover(targetCtx, OUT_SIZE / 2, 575, 620, 620);
+          targetCtx.restore();
+
+          // Glossy vinyl sheen across card
+          const shine = targetCtx.createLinearGradient(120, 80, 1080, 1080);
+          shine.addColorStop(0, 'rgba(255,255,255,0.28)');
+          shine.addColorStop(0.28, 'rgba(255,255,255,0.06)');
+          shine.addColorStop(0.36, 'rgba(255,255,255,0)');
+          shine.addColorStop(0.68, 'rgba(255,255,255,0)');
+          shine.addColorStop(0.76, 'rgba(255,255,255,0.16)');
+          shine.addColorStop(1, 'rgba(255,255,255,0)');
+          targetCtx.fillStyle = shine;
+          targetCtx.fillRect(0, 0, OUT_SIZE, OUT_SIZE);
+          targetCtx.restore();
+
+          // Dark navy shield inner rim
+          traceShield(targetCtx, OUT_SIZE / 2, OUT_SIZE / 2 + 10, 900, 990);
+          targetCtx.strokeStyle = '#0B1226';
+          targetCtx.lineWidth = 10;
+          targetCtx.stroke();
+          targetCtx.restore();
+
+          drawISPLogoBadge(targetCtx, 250, 290, 0.88, -0.1);
+          drawInlineSkateIcon(targetCtx, 935, 815, 0.92, 0.14);
+          drawStarsCluster(targetCtx, 945, 290, 0.92, 0.12);
+          drawDieCutText(targetCtx, cfg.topText, OUT_SIZE / 2, 165, 86, '#38BDF8', 0);
+          drawJerseyRibbon(targetCtx, cfg.bottomText, label, OUT_SIZE / 2, 1015, '#0B1226', '#0D47C5');
+
+        } else if (type === 'squad') {
+          // TEAM MEMORY BANNER: Wide landscape-friendly Jersey Stripe Frame + Auto Date
+          const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
+
+          // White outer die-cut sticker frame
+          targetCtx.save();
+          targetCtx.shadowColor = 'rgba(0,0,0,0.45)';
+          targetCtx.shadowBlur = 28;
+          targetCtx.shadowOffsetY = 12;
+          targetCtx.fillStyle = '#FFFFFF';
+          targetCtx.beginPath();
+          targetCtx.roundRect(74, 118, 1052, 964, 54);
+          targetCtx.fill();
+          targetCtx.shadowColor = 'transparent';
+
+          // Jersey gradient inner card
+          const jGrad = targetCtx.createLinearGradient(96, 140, 1104, 1060);
+          jGrad.addColorStop(0, '#0B1226');
+          jGrad.addColorStop(0.35, '#0D47C5');
+          jGrad.addColorStop(0.7, '#38BDF8');
+          jGrad.addColorStop(1, '#EC4899');
+          targetCtx.fillStyle = jGrad;
+          targetCtx.beginPath();
+          targetCtx.roundRect(96, 140, 1008, 920, 42);
+          targetCtx.fill();
+
+          // Wide Photo Window (4:3 friendly so no faces on left/right get cropped out!)
+          targetCtx.save();
+          targetCtx.beginPath();
+          targetCtx.roundRect(132, 265, 936, 610, 28);
+          targetCtx.closePath();
+          targetCtx.lineWidth = 14;
+          targetCtx.strokeStyle = '#FFFFFF';
+          targetCtx.stroke();
+          targetCtx.clip();
+          drawFullPhotoCover(targetCtx, 600, 570, 936, 610);
+          targetCtx.restore();
+
+          // Date Pill at top right
+          targetCtx.fillStyle = '#0B1226';
+          targetCtx.beginPath();
+          targetCtx.roundRect(815, 168, 255, 58, 29);
+          targetCtx.fill();
+          targetCtx.strokeStyle = '#FACC15';
+          targetCtx.lineWidth = 4;
+          targetCtx.stroke();
+          targetCtx.font = '700 26px Inter, sans-serif';
+          targetCtx.fillStyle = '#FACC15';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(dateStr, 942, 198);
+
+          // Top header text
+          targetCtx.font = 'italic 800 54px "Chakra Petch", sans-serif';
+          targetCtx.textAlign = 'left';
+          targetCtx.fillStyle = '#FFFFFF';
+          targetCtx.fillText(cfg.topText, 300, 206);
+
+          // Bottom team caption strip
+          targetCtx.font = 'italic 800 56px "Chakra Petch", sans-serif';
+          targetCtx.textAlign = 'center';
+          targetCtx.fillStyle = '#FFFFFF';
+          targetCtx.fillText(label ? `${cfg.bottomText} • ${label.toUpperCase()}` : `INLINE SKATE ${cfg.bottomText}`, OUT_SIZE / 2, 972);
+          targetCtx.restore();
+
+          drawISPLogoBadge(targetCtx, 195, 198, 0.72, -0.06);
+          drawChevronIcon(targetCtx, 1020, 955, 0.85, 0);
+
+        } else {
+          // FAMILY SKATE POLAROID: Crisp White Polaroid Sticker Frame + Jersey Gradient Strip
+          targetCtx.save();
+          targetCtx.translate(OUT_SIZE / 2, OUT_SIZE / 2);
+          targetCtx.rotate(-0.025);
+          targetCtx.translate(-OUT_SIZE / 2, -OUT_SIZE / 2);
+
+          // White Polaroid card
+          targetCtx.shadowColor = 'rgba(0,0,0,0.45)';
+          targetCtx.shadowBlur = 30;
+          targetCtx.shadowOffsetY = 14;
+          targetCtx.fillStyle = '#FFFFFF';
+          targetCtx.beginPath();
+          targetCtx.roundRect(120, 88, 960, 1024, 38);
+          targetCtx.fill();
+          targetCtx.shadowColor = 'transparent';
+
+          // ISP Jersey accent bar at very bottom of Polaroid
+          const pGrad = targetCtx.createLinearGradient(120, 1040, 1080, 1040);
+          pGrad.addColorStop(0, '#0D47C5');
+          pGrad.addColorStop(0.5, '#38BDF8');
+          pGrad.addColorStop(1, '#EC4899');
+          targetCtx.fillStyle = pGrad;
+          targetCtx.beginPath();
+          targetCtx.roundRect(156, 1054, 888, 22, 11);
+          targetCtx.fill();
+
+          // Photo window inside Polaroid
+          targetCtx.save();
+          targetCtx.beginPath();
+          targetCtx.roundRect(166, 136, 868, 700, 22);
+          targetCtx.closePath();
+          targetCtx.clip();
+          drawFullPhotoCover(targetCtx, 600, 486, 868, 700);
+          targetCtx.restore();
+
+          // Subtle inner border around photo
+          targetCtx.strokeStyle = '#e2e8f0';
+          targetCtx.lineWidth = 4;
+          targetCtx.beginPath();
+          targetCtx.roundRect(166, 136, 868, 700, 22);
+          targetCtx.stroke();
+
+          // Warm Polaroid Caption Texts
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.font = 'italic 800 66px "Chakra Petch", sans-serif';
+          targetCtx.fillStyle = '#0B1226';
+          targetCtx.fillText(cfg.topText, OUT_SIZE / 2, 916);
+
+          targetCtx.font = '800 34px Inter, sans-serif';
+          targetCtx.fillStyle = '#EC4899';
+          targetCtx.fillText(
+            label ? `${label.toUpperCase()} • ${cfg.bottomText}` : `${cfg.bottomText} • INLINE SKATE PEKALONGAN`,
+            OUT_SIZE / 2,
+            994
+          );
+          targetCtx.restore();
+
+          // Decorative ISP sticker accents on Polaroid corners
+          drawISPLogoBadge(targetCtx, 210, 145, 0.78, -0.14);
+          drawHeartsCluster(targetCtx, 1010, 165, 0.95, 0.14);
+          drawHelmetIcon(targetCtx, 1010, 865, 0.85, 0.12);
+          drawStarsCluster(targetCtx, 180, 915, 0.85, -0.12);
+        }
+      }
+
+      function renderBothResults() {
+        if (!state.hasPhoto) return;
+        renderResultA(ctxA);
+        renderResultB(ctxB);
+        if (state.step === 3) {
+          syncFinalCanvas();
+        }
+      }
+
+      function syncFinalCanvas() {
+        const src = state.selectedVariant === 'a' ? canvasResultA : canvasResultB;
+        ctxFinal.clearRect(0, 0, OUT_SIZE, OUT_SIZE);
+        ctxFinal.drawImage(src, 0, 0);
+
+        const cfg = TYPE_CONFIG[state.uploadType][state.selectedVariant];
+        document.getElementById('finalBadge').textContent =
+          state.selectedVariant === 'a' ? 'TERPILIH • HASIL A (DIE-CUT)' : 'TERPILIH • HASIL B (FRAMED ISP)';
+        document.getElementById('finalTitle').textContent = `${cfg.title} — ISP Pekalongan`;
+      }
+
+      function selectDesignAndContinue(variant) {
+        state.selectedVariant = variant;
+        document.getElementById('boothTicketBox').classList.add('hidden');
+        syncFinalCanvas();
+        goToStep(3);
+      }
+
+      // ==================== EXPORT PNG & PRINT HARDWARE INTEGRATION ====================
+      function downloadFinalPNG() {
+        const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
+        const filename = `isp-${state.uploadType}-${state.selectedVariant}-${stamp}.png`;
+        canvasFinal.toBlob(
+          (blob) => {
+            if (!blob) {
+              showToast('Gagal menyiapkan file PNG.', '⚠️');
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 2500);
+            showToast('PNG HD (1200×1200px) berhasil diunduh!', '⬇️');
+          },
+          'image/png'
+        );
+      }
+
+      function updatePrinterHardwareUI() {
+        const dot = document.getElementById('printerStatusDot');
+        const label = document.getElementById('printerStatusLabel');
+        const btnLabel = document.getElementById('btnPrintLabel');
+        const btnSub = document.getElementById('btnPrintSub');
+        const logBox = document.getElementById('boothQueueLogBox');
+
+        if (state.hwMode === 'direct') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
+          label.textContent = 'Printer: Siap (Browser/Wi-Fi)';
+          btnLabel.textContent = '🖨️ Cetak / Print Sekarang';
+          btnSub.textContent = state.printLayout === 'a4grid' ? 'Lembar A4 isi 6 stiker' : '1 Stiker 10×10 cm (Wi-Fi/USB)';
+          logBox.classList.add('hidden');
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-ispPink shadow-[0_0_8px_rgba(236,72,153,0.85)]';
+          label.textContent = 'Booth Print Queue Aktif';
+          btnLabel.textContent = '📡 Kirim ke Booth Cetak ISP';
+          btnSub.textContent = 'Dapatkan nomor antrean #ISP-0XX';
+          logBox.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.hw-mode-btn').forEach((btn) => {
+          const active = btn.dataset.hw === state.hwMode;
+          btn.className = active
+            ? 'hw-mode-btn w-full p-3.5 rounded-2xl border-2 border-ispCyan bg-ispCyan/15 text-left transition'
+            : 'hw-mode-btn w-full p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-900 hover:border-slate-500 text-left transition';
+        });
+      }
+
+      function executePrintAction() {
+        if (state.hwMode === 'booth') {
+          // Simulated Booth Print Queue submission
+          const ticket = `#ISP-${String(state.boothCounter++).padStart(3, '0')}`;
+          const cfg = TYPE_CONFIG[state.uploadType][state.selectedVariant];
+          const layoutName = state.printLayout === 'a4grid' ? 'A4 (6×)' : '10×10cm';
+          const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+          state.boothQueue.unshift({ ticket, title: cfg.title, layoutName, timeStr });
+          document.getElementById('boothTicketNumber').textContent = ticket;
+          document.getElementById('boothTicketBox').classList.remove('hidden');
+
+          const listEl = document.getElementById('boothQueueList');
+          listEl.innerHTML = state.boothQueue
+            .map(
+              (item) =>
+                `<div class="flex items-center justify-between py-1 border-b border-slate-800 last:border-0">
+                  <span class="font-bold text-ispCyan">${item.ticket}</span>
+                  <span class="text-slate-300 truncate mx-2">${item.title} (${item.layoutName})</span>
+                  <span class="text-[10px] text-emerald-400">${item.timeStr}</span>
+                </div>`
+            )
+            .join('');
+
+          showToast(`Terkirim ke Booth Panitia! Nomor antrean: ${ticket}`, '📡');
+          return;
+        }
+
+        // Direct Browser / Wi-Fi / USB Print via dedicated print sheet
+        const dataUrl = canvasFinal.toDataURL('image/png');
+        const contentEl = document.getElementById('printSheetContent');
+        const metaEl = document.getElementById('printSheetMeta');
+        const cfg = TYPE_CONFIG[state.uploadType][state.selectedVariant];
+
+        if (state.printLayout === 'a4grid') {
+          metaEl.textContent = `${cfg.title} • Lembar Hemat A4 (6 Stiker) • 300 DPI`;
+          let html = '<div class="print-grid-a4">';
+          for (let i = 0; i < 6; i++) {
+            html += `<img src="${dataUrl}" class="print-grid-item" alt="ISP Sticker ${i + 1}" />`;
+          }
+          html += '</div>';
+          contentEl.innerHTML = html;
+        } else {
+          metaEl.textContent = `${cfg.title} • 1 Stiker Besar 10×10 cm • 300 DPI`;
+          contentEl.innerHTML = `<img src="${dataUrl}" class="print-single-img" alt="ISP Sticker Print" />`;
+        }
+
+        showToast('Membuka dialog cetak printer...', '🖨️');
+        setTimeout(() => {
+          window.print();
+        }, 180);
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      // Step 1 Auto-Detect Toggle & Compact Type Cards
+      document.getElementById('btnAutoType').addEventListener('click', () => {
+        state.autoTypeMode = true;
+        updateTypeUI();
+        showToast('Deteksi otomatis jenis foto diaktifkan', '✨');
+      });
+
+      document.querySelectorAll('.type-card').forEach((card) => {
+        card.addEventListener('click', () => setUploadType(card.dataset.type, false, true));
+      });
+
+      // Step 2 Quick Type Switcher
+      document.querySelectorAll('.quick-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setUploadType(btn.dataset.quickType, true, true));
+      });
+
+      // Optional Custom Label Sync (Step 1 <-> Step 2 Live Preview)
+      document.getElementById('customLabelInput').addEventListener('input', (e) => {
+        state.customLabel = e.target.value;
+        document.getElementById('step2LabelInput').value = e.target.value;
+      });
+      document.getElementById('step2LabelInput').addEventListener('input', (e) => {
+        state.customLabel = e.target.value;
+        document.getElementById('customLabelInput').value = e.target.value;
+        renderBothResults();
+      });
+
+      // File Upload Handler
+      document.getElementById('photoUploadInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => handleUploadedPhoto(img);
+          img.onerror = () => showToast('File gambar tidak valid.', '⚠️');
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // Step 2 Fine-Tune Controls
+      document.getElementById('btnToggleTune').addEventListener('click', () => {
+        tuneDrawer.classList.toggle('hidden');
+      });
+      document.getElementById('btnChangePhoto').addEventListener('click', () => {
+        goToStep(1);
+      });
+      document.getElementById('tuneThreshold').addEventListener('input', (e) => {
+        state.threshold = Number(e.target.value);
+        document.getElementById('valTuneThresh').textContent = state.threshold + '%';
+        rebuildCutoutFromMask();
+        renderBothResults();
+      });
+      document.getElementById('tuneZoom').addEventListener('input', (e) => {
+        state.subjectZoom = Number(e.target.value);
+        document.getElementById('valTuneZoom').textContent = Math.round(state.subjectZoom * 100) + '%';
+        renderBothResults();
+      });
+
+      // Step 2 Choose Result A or B (both card click and button click)
+      document.getElementById('cardResultA').addEventListener('click', () => selectDesignAndContinue('a'));
+      document.getElementById('cardResultB').addEventListener('click', () => selectDesignAndContinue('b'));
+      document.getElementById('btnSelectA').addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectDesignAndContinue('a');
+      });
+      document.getElementById('btnSelectB').addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectDesignAndContinue('b');
+      });
+
+      // Step 3 Print Layout Selector
+      document.querySelectorAll('.print-layout-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.printLayout = btn.dataset.printLayout;
+          document.querySelectorAll('.print-layout-btn').forEach((b) => {
+            const on = b.dataset.printLayout === state.printLayout;
+            b.className = on
+              ? 'print-layout-btn py-2.5 px-3 rounded-xl border-2 border-ispCyan bg-ispCyan/15 text-ispCyan text-xs font-bold transition text-left'
+              : 'print-layout-btn py-2.5 px-3 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-500 text-xs font-bold transition text-left';
+          });
+          updatePrinterHardwareUI();
+        });
+      });
+
+      // Step 3 Actions
+      document.getElementById('btnDownloadPNG').addEventListener('click', downloadFinalPNG);
+      document.getElementById('btnPrintNow').addEventListener('click', executePrintAction);
+      document.getElementById('btnBackToStep2').addEventListener('click', () => goToStep(2));
+      document.getElementById('btnStartOver').addEventListener('click', () => {
+        state.customLabel = '';
+        state.autoTypeMode = true;
+        state.autoDetectedUsed = false;
+        document.getElementById('customLabelInput').value = '';
+        document.getElementById('step2LabelInput').value = '';
+        document.getElementById('boothTicketBox').classList.add('hidden');
+        tuneDrawer.classList.add('hidden');
+        updateTypeUI();
+        goToStep(1);
+      });
+
+      // Hardware Printer Modal Controls
+      const printerModal = document.getElementById('printerModal');
+      const openPrinterModal = () => printerModal.classList.remove('hidden');
+      const closePrinterModal = () => printerModal.classList.add('hidden');
+
+      document.getElementById('btnOpenPrinterModal').addEventListener('click', openPrinterModal);
+      document.getElementById('btnChangePrinterInline').addEventListener('click', openPrinterModal);
+      document.getElementById('btnClosePrinterModal').addEventListener('click', closePrinterModal);
+      document.getElementById('btnConfirmPrinterModal').addEventListener('click', () => {
+        closePrinterModal();
+        showToast(
+          state.hwMode === 'booth'
+            ? 'Mode Booth Print Queue Event ISP diaktifkan!'
+            : 'Mode Printer Langsung (Wi-Fi/USB) diaktifkan!',
+          '🖨️'
+        );
+      });
+      printerModal.addEventListener('click', (e) => {
+        if (e.target === printerModal) closePrinterModal();
+      });
+
+      document.querySelectorAll('.hw-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.hwMode = btn.dataset.hw;
+          updatePrinterHardwareUI();
+        });
+      });
+
+      // ==================== INITIALIZE ====================
+      function init() {
+        updateTypeUI();
+        updatePrinterHardwareUI();
+        goToStep(1);
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
