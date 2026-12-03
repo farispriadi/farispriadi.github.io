@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kalkulator Tagihan Air</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        water: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        wa: {
+                            500: '#25D366',
+                            600: '#1ebe5d',
+                            700: '#128C7E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen pb-14 selection:bg-water-200">
+
+    <!-- 1. HEADER RINGKAS -->
+    <header class="bg-gradient-to-r from-water-800 to-water-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-md mx-auto px-4 py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-white/20 p-1.5 rounded-xl backdrop-blur-sm">
+                        <!-- Ikon Tetesan Air -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-none">Kalkulator Tagihan Air</h1>
+                </div>
+            </div>
+            <!-- Info Tarif Tetap -->
+            <div class="flex items-center">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-water-900/60 border border-white/20 text-water-50 px-2.5 py-1 rounded-lg">
+                    Tarif: Rp 2.000/m³ &bull; Admin: Rp 10.000
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+        <!-- 2. BAGIAN INPUT UTAMA (PALING ATAS) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
+            <!-- Input 1: Nama / Blok Rumah -->
+            <div>
+                <label for="customerName" class="block text-sm font-bold text-slate-800 mb-1.5">
+                    Nama / Blok Rumah
+                </label>
+                <input type="text" id="customerName" autocomplete="off" placeholder="Bpk. Budi / Blok A-12"
+                    class="w-full px-4 py-3 text-base font-semibold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-water-600 focus:ring-2 focus:ring-water-200 transition-all">
+            </div>
+
+            <!-- Input 2: Periode Tagihan (Bulan & Tahun) -->
+            <div>
+                <label class="block text-sm font-bold text-slate-800 mb-1.5">
+                    Periode Tagihan (Bulan &amp; Tahun)
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="periodeBulan" aria-label="Bulan Tagihan"
+                        class="w-full px-3.5 py-3 text-base font-semibold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-water-600 focus:ring-2 focus:ring-water-200 transition-all">
+                        <option value="0">Januari</option>
+                        <option value="1">Februari</option>
+                        <option value="2">Maret</option>
+                        <option value="3">April</option>
+                        <option value="4">Mei</option>
+                        <option value="5">Juni</option>
+                        <option value="6">Juli</option>
+                        <option value="7">Agustus</option>
+                        <option value="8">September</option>
+                        <option value="9">Oktober</option>
+                        <option value="10">November</option>
+                        <option value="11">Desember</option>
+                    </select>
+                    <input type="number" id="periodeTahun" aria-label="Tahun Tagihan" inputmode="numeric" min="2000" max="2100"
+                        class="w-full px-3.5 py-3 text-base font-semibold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-water-600 focus:ring-2 focus:ring-water-200 transition-all">
+                </div>
+            </div>
+
+            <!-- Input 3 & 4: Meteran Akhir & Meteran Awal -->
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="meterAkhir" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        Meteran Akhir (m³)
+                    </label>
+                    <input type="number" id="meterAkhir" inputmode="decimal" min="0" step="any" placeholder="0"
+                        class="w-full px-3.5 py-3.5 text-xl font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-water-600 focus:ring-2 focus:ring-water-200 transition-all">
+                </div>
+                <div>
+                    <label for="meterAwal" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        Meteran Awal (m³)
+                    </label>
+                    <input type="number" id="meterAwal" inputmode="decimal" min="0" step="any" placeholder="0"
+                        class="w-full px-3.5 py-3.5 text-xl font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-water-600 focus:ring-2 focus:ring-water-200 transition-all">
+                </div>
+            </div>
+
+            <!-- Validasi Real-Time -->
+            <div id="validationAlert" class="hidden bg-red-50 border-l-4 border-red-600 text-red-800 p-3 rounded-xl flex items-start gap-2.5 text-sm font-bold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>Meteran akhir tidak boleh lebih kecil dari meteran awal</span>
+            </div>
+        </section>
+
+        <!-- 3. BAGIAN HASIL UTAMA & AKSI CEPAT -->
+        <section class="bg-gradient-to-br from-water-800 to-water-900 text-white rounded-2xl shadow-lg p-5 space-y-4">
+            <div class="text-center space-y-1">
+                <p class="text-xs font-extrabold uppercase tracking-widest text-water-200">TOTAL TAGIHAN</p>
+                <p id="resPeriodeLabel" class="text-sm font-semibold text-water-100">Tagihan -</p>
+                <p id="resTotalUtama" class="text-4xl sm:text-5xl font-black tracking-tight text-white pt-0.5">Rp 0</p>
+            </div>
+
+            <!-- Tombol Utama Besar: Salin Ringkasan ke WA -->
+            <button type="button" id="btnSalinWA"
+                class="w-full py-4 px-5 bg-wa-500 hover:bg-wa-600 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-extrabold text-base rounded-xl shadow-md transition-all flex items-center justify-center gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                Salin Ringkasan ke WA
+            </button>
+
+            <!-- Tombol Sekunder: Reset -->
+            <button type="button" id="btnReset"
+                class="w-full py-3 px-4 bg-water-700/80 hover:bg-water-700 active:scale-[0.98] text-white border border-white/20 font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Reset
+            </button>
+        </section>
+
+        <!-- 4. BAGIAN DETAIL TAGIHAN (READ-ONLY) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
+                Detail Tagihan
+            </h2>
+            <div class="space-y-2.5 text-sm">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600 font-medium">Pemakaian Air (Akhir - Awal)</span>
+                    <span id="detailPemakaian" class="font-extrabold text-water-800 bg-water-50 px-2.5 py-0.5 rounded-lg">0 m³</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600 font-medium">Tarif per m³ (Tetap)</span>
+                    <span class="font-bold text-slate-900">Rp 2.000</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600 font-medium">Biaya Pemakaian Air</span>
+                    <span id="detailBiayaPemakaian" class="font-bold text-slate-900">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600 font-medium">Biaya Admin (Tetap)</span>
+                    <span id="detailBiayaAdmin" class="font-bold text-slate-900">Rp 10.000</span>
+                </div>
+                <div class="border-t border-slate-200 pt-2.5 flex justify-between items-center text-base">
+                    <span class="font-extrabold text-slate-900">Total Tagihan</span>
+                    <span id="detailTotalTagihan" class="font-black text-water-800">Rp 0</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification (Pengganti alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 w-[90%] max-w-sm">
+        <div id="toastInner" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm font-bold justify-center">
+            <span id="toastMessage">Notifikasi</span>
+        </div>
+    </div>
+
+    <script>
+        // Konstanta Tarif & Admin (FIX / TETAP)
+        const TARIF_PER_M3 = 2000;
+        const BIAYA_ADMIN = 10000;
+        const NAMA_BULAN = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        // Referensi Elemen DOM
+        const elCustomerName = document.getElementById('customerName');
+        const elPeriodeBulan = document.getElementById('periodeBulan');
+        const elPeriodeTahun = document.getElementById('periodeTahun');
+        const elMeterAkhir = document.getElementById('meterAkhir');
+        const elMeterAwal = document.getElementById('meterAwal');
+        const elValidationAlert = document.getElementById('validationAlert');
+
+        const elResPeriodeLabel = document.getElementById('resPeriodeLabel');
+        const elResTotalUtama = document.getElementById('resTotalUtama');
+        const elDetailPemakaian = document.getElementById('detailPemakaian');
+        const elDetailBiayaPemakaian = document.getElementById('detailBiayaPemakaian');
+        const elDetailBiayaAdmin = document.getElementById('detailBiayaAdmin');
+        const elDetailTotalTagihan = document.getElementById('detailTotalTagihan');
+
+        const btnSalinWA = document.getElementById('btnSalinWA');
+        const btnReset = document.getElementById('btnReset');
+
+        const elToast = document.getElementById('toast');
+        const elToastInner = document.getElementById('toastInner');
+        const elToastMessage = document.getElementById('toastMessage');
+
+        let toastTimer = null;
+
+        // Format Rupiah (Rp)
+        function formatRupiah(angka) {
+            const num = Number(angka) || 0;
+            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+        }
+
+        // Format m³
+        function formatM3(angka) {
+            const num = Number(angka) || 0;
+            return Number(num.toFixed(2)).toLocaleString('id-ID') + ' m³';
+        }
+
+        // Inisialisasi Periode Tagihan otomatis: Bulan Sekarang - 1 (termasuk pergantian tahun)
+        function initPeriodeOtomatis() {
+            const now = new Date();
+            const periodeDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            elPeriodeBulan.value = periodeDate.getMonth().toString();
+            elPeriodeTahun.value = periodeDate.getFullYear();
+            updateLabelPeriode();
+        }
+
+        // Ambil teks periode terpilih (misal: "November 2026")
+        function getPeriodeTeks() {
+            const bulanIndex = parseInt(elPeriodeBulan.value, 10);
+            const namaBulan = NAMA_BULAN[bulanIndex] || 'Januari';
+            const tahun = elPeriodeTahun.value.trim() || new Date().getFullYear();
+            return `${namaBulan} ${tahun}`;
+        }
+
+        // Perbarui label periode di kartu Total Tagihan
+        function updateLabelPeriode() {
+            elResPeriodeLabel.textContent = `Tagihan ${getPeriodeTeks()}`;
+        }
+
+        // Notifikasi Toast
+        function showToast(message, type = 'dark') {
+            elToastMessage.textContent = message;
+            elToastInner.className = 'px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm font-bold justify-center ' +
+                (type === 'success' ? 'bg-emerald-600 text-white' :
+                 type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-900 text-white');
+
+            elToast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            elToast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                elToast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                elToast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        // Perhitungan Real-Time
+        function hitungTagihan() {
+            const akhirStr = elMeterAkhir.value.trim();
+            const awalStr = elMeterAwal.value.trim();
+
+            const hasBothInputs = akhirStr !== '' && awalStr !== '';
+            const akhir = parseFloat(akhirStr);
+            const awal = parseFloat(awalStr);
+
+            let isValid = true;
+            let pemakaian = 0;
+            let biayaPemakaian = 0;
+            let totalTagihan = 0;
+
+            if (hasBothInputs && akhir < awal) {
+                isValid = false;
+                elValidationAlert.classList.remove('hidden');
+                btnSalinWA.disabled = true;
+            } else {
+                elValidationAlert.classList.add('hidden');
+                btnSalinWA.disabled = false;
+                if (hasBothInputs && !isNaN(akhir) && !isNaN(awal)) {
+                    pemakaian = akhir - awal;
+                    biayaPemakaian = pemakaian * TARIF_PER_M3;
+                    totalTagihan = biayaPemakaian + BIAYA_ADMIN;
+                }
+            }
+
+            // Update tampilan Total Utama & Detail Tagihan
+            elResTotalUtama.textContent = formatRupiah(totalTagihan);
+            elDetailPemakaian.textContent = formatM3(pemakaian);
+            elDetailBiayaPemakaian.textContent = formatRupiah(biayaPemakaian);
+            elDetailBiayaAdmin.textContent = formatRupiah(BIAYA_ADMIN);
+            elDetailTotalTagihan.textContent = formatRupiah(totalTagihan);
+
+            return {
+                isValid,
+                hasBothInputs,
+                periode: getPeriodeTeks(),
+                nama: elCustomerName.value.trim() || '-',
+                awal: isNaN(awal) ? 0 : awal,
+                akhir: isNaN(akhir) ? 0 : akhir,
+                pemakaian,
+                biayaPemakaian,
+                totalTagihan
+            };
+        }
+
+        // Format teks ringkasan untuk WhatsApp
+        function buatTeksWA(data) {
+            return [
+                `*TAGIHAN AIR*`,
+                `Periode : ${data.periode}`,
+                `Pelanggan : ${data.nama}`,
+                `------------------------`,
+                `Meteran Awal : ${data.awal} m³`,
+                `Meteran Akhir : ${data.akhir} m³`,
+                `Pemakaian : ${formatM3(data.pemakaian)}`,
+                `Biaya Pemakaian : ${formatRupiah(data.biayaPemakaian)}`,
+                `Biaya Admin : ${formatRupiah(BIAYA_ADMIN)}`,
+                `------------------------`,
+                `*TOTAL TAGIHAN : ${formatRupiah(data.totalTagihan)}*`,
+                `Terima kasih.`
+            ].join('\n');
+        }
+
+        // Salin teks ke clipboard (dengan fallback execCommand)
+        function salinKeClipboard(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                if (ok) {
+                    showToast('Berhasil disalin!', 'success');
+                } else {
+                    showToast('Gagal menyalin ringkasan.', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal menyalin ringkasan.', 'error');
+            }
+        }
+
+        // Event Listener Input Real-Time
+        elMeterAkhir.addEventListener('input', hitungTagihan);
+        elMeterAwal.addEventListener('input', hitungTagihan);
+        elPeriodeBulan.addEventListener('change', updateLabelPeriode);
+        elPeriodeTahun.addEventListener('input', updateLabelPeriode);
+
+        // Tombol Salin Ringkasan ke WA
+        btnSalinWA.addEventListener('click', () => {
+            const data = hitungTagihan();
+            if (!data.hasBothInputs) {
+                showToast('Isi Meteran Akhir dan Meteran Awal terlebih dahulu!', 'error');
+                return;
+            }
+            if (!data.isValid) {
+                showToast('Meteran akhir tidak boleh lebih kecil dari meteran awal', 'error');
+                return;
+            }
+            salinKeClipboard(buatTeksWA(data));
+        });
+
+        // Tombol Reset Cepat (mempertahankan pilihan Bulan & Tahun)
+        btnReset.addEventListener('click', () => {
+            elCustomerName.value = '';
+            elMeterAkhir.value = '';
+            elMeterAwal.value = '';
+            hitungTagihan();
+            elCustomerName.focus();
+            showToast('Form dibersihkan untuk rumah berikutnya.');
+        });
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            initPeriodeOtomatis();
+            hitungTagihan();
+        });
+    </script>
+</body>
+</html>
