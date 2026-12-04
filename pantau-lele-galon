@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantau Lele dalam Galon</title>
+
+  <!-- Font Inter untuk keterbacaan optimal di layar mobile -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- PapaParse CDN untuk parsing CSV Google Sheets (endpoint GViz) -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body class="bg-gradient-to-b from-[#EFF8FF] via-[#F7FBFF] to-white text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP NAVIGATION BAR (MINIMALIS & STICKY)                            -->
+  <!-- ===================================================================== -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-sky-100">
+    <div class="w-full max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <!-- Kiri: Logo Siluet Ikan Lele + Nama Brand -->
+      <button id="nav-brand" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 text-white flex items-center justify-center shadow-sm shadow-sky-500/25 shrink-0">
+          <!-- Siluet Ikan Lele (Inline SVG dengan kumis khas lele) -->
+          <svg class="w-6 h-5" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.5 10.5C11 7.6 18.4 7.3 23.2 9.2C25.2 10 26.8 11 27.3 12.2C26.8 13.6 25 14.8 22.8 15.4C18 16.4 11.5 15.8 7.5 13.5L3.6 16C2.3 14.8 1.8 13.5 1.8 12C1.8 10.5 2.3 9.2 3.6 8L7.5 10.5ZM23.6 10.45A0.85 0.85 0 1 0 23.6 12.15A0.85 0.85 0 1 0 23.6 10.45Z" />
+            <path d="M26.2 11.6Q28.8 9.8 30.8 7.8M26.6 12.7Q29.2 13.6 31 15.8M25.2 13.8Q27.2 15.8 28.4 17.8M25.4 10.4Q27.2 9 28.3 7.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="flex flex-col leading-none">
+          <span class="text-sm font-bold tracking-tight">
+            <span class="text-slate-900">Lele</span><span class="text-sky-600">Galon</span>
+          </span>
+          <span class="text-[9px] font-bold tracking-wider uppercase text-green-600 mt-0.5">
+            Log Pribadi
+          </span>
+        </span>
+      </button>
+
+      <!-- Kanan: Menu Navigasi Ringkas (Pantauan & Blog) -->
+      <div class="flex items-center gap-1" role="navigation" aria-label="Navigasi utama">
+        <button id="nav-pantauan" type="button"
+          class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-sky-600 text-white shadow-sm shadow-sky-600/20 transition cursor-pointer">
+          Pantauan
+        </button>
+        <a id="nav-blog" href="#blog"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-current opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span>Blog</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Kontainer Utama Mobile-First -->
+  <main class="w-full max-w-lg mx-auto px-4 pt-5 pb-10 flex-1">
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 1: VIEW PANTAUAN (DEFAULT)                                  -->
+    <!-- =================================================================== -->
+    <div id="view-pantauan">
+
+      <!-- 2. HERO SECTION -->
+      <header class="mb-5">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 border border-green-200/90 text-[11px] font-semibold text-green-700 mb-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+          <span id="hero-badge-label">Log Pribadi &bull; Siklus #1</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight leading-tight">
+          Pantau Lele <span class="text-sky-600">dalam Galon</span>
+        </h1>
+
+        <p class="text-sm text-slate-600 leading-relaxed mt-2">
+          Catatan harian budidaya lele rumahan—Punya tips perawatan atau penasaran cara mulainya? Yuk, saling berbagi cerita.
+        </p>
+
+        <!-- Baris Aksi Ringan: CTA Blog & Tanggal Update -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mt-4">
+          <a id="hero-blog-link" href="#blog"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-semibold shadow-sm shadow-amber-500/25 transition cursor-pointer">
+            <span>Baca Cerita di Blog</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <span id="last-updated-text" class="text-[11px] font-medium text-slate-500">
+            Update: Memuat...
+          </span>
+        </div>
+      </header>
+
+      <!-- Banner Error Koneksi (Hanya tampil jika gagal memuat Google Sheets) -->
+      <div id="error-banner" class="hidden mb-4 px-3.5 py-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs leading-relaxed"></div>
+
+      <!-- 3. KARTU RINGKASAN UTAMA -->
+      <section class="bg-white rounded-2xl border border-sky-100 shadow-sm shadow-sky-900/[0.04] p-4 sm:p-5 mb-4" aria-label="Ringkasan Budidaya">
+        <!-- Bagian Atas Kartu: Status Saat Ini, Lama Budidaya, & Tanggal Tebar -->
+        <div class="flex items-start justify-between gap-3 pb-4 border-b border-sky-50">
+          <div class="flex items-center gap-3">
+            <!-- Ikon Siluet Ikan Lele -->
+            <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-5" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.5 10.5C11 7.6 18.4 7.3 23.2 9.2C25.2 10 26.8 11 27.3 12.2C26.8 13.6 25 14.8 22.8 15.4C18 16.4 11.5 15.8 7.5 13.5L3.6 16C2.3 14.8 1.8 13.5 1.8 12C1.8 10.5 2.3 9.2 3.6 8L7.5 10.5ZM23.6 10.45A0.85 0.85 0 1 0 23.6 12.15A0.85 0.85 0 1 0 23.6 10.45Z" />
+                <path d="M26.2 11.6Q28.8 9.8 30.8 7.8M26.6 12.7Q29.2 13.6 31 15.8M25.2 13.8Q27.2 15.8 28.4 17.8M25.4 10.4Q27.2 9 28.3 7.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Lama Budidaya</p>
+              <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mt-0.5">
+                <span id="sum-lama" class="text-xl sm:text-2xl font-bold text-green-600 tracking-tight">-</span>
+                <span id="sum-tanggal-tebar" class="text-xs text-slate-500">Memuat...</span>
+              </div>
+            </div>
+          </div>
+
+          <span id="sum-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            Memuat
+          </span>
+        </div>
+
+        <!-- Grid 2x2 Metrik Utama -->
+        <div class="grid grid-cols-2 gap-2.5 pt-4">
+          <div class="bg-sky-50/55 rounded-xl p-3 border border-sky-100/90">
+            <p class="text-[11px] font-medium text-slate-500">Jumlah Galon</p>
+            <p id="sum-galon" class="text-base sm:text-lg font-bold text-sky-700 mt-0.5">-</p>
+          </div>
+
+          <div class="bg-sky-50/55 rounded-xl p-3 border border-sky-100/90">
+            <p class="text-[11px] font-medium text-slate-500">Ukuran Lele</p>
+            <p id="sum-ukuran" class="text-base sm:text-lg font-bold text-sky-700 mt-0.5">-</p>
+          </div>
+
+          <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-100">
+            <p class="text-[11px] font-medium text-slate-500">Jumlah Tebar Bibit</p>
+            <p id="sum-tebar" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+
+          <div class="bg-rose-50/55 rounded-xl p-3 border border-rose-100/90">
+            <p class="text-[11px] font-medium text-rose-600/80">Jumlah Mati</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <p id="sum-mati" class="text-base sm:text-lg font-bold text-rose-600">-</p>
+              <span id="sum-mati-persen" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-700">0%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. KARTU MONITOR HARIAN (KHUSUS HARI INI & KEMARIN SAJA) -->
+      <section class="bg-white rounded-2xl border border-sky-100 shadow-sm shadow-sky-900/[0.04] p-4 sm:p-5 mb-5" aria-label="Monitor Harian">
+        <div class="mb-3.5">
+          <h2 class="text-sm font-bold text-slate-900">Monitor Harian</h2>
+          <p class="text-xs text-slate-500">Pakan &amp; catatan singkat (hari ini &amp; kemarin)</p>
+        </div>
+
+        <div id="pakan-list" class="space-y-2.5">
+          <div class="rounded-xl border border-sky-100 bg-sky-50/40 p-4 text-center text-xs text-slate-400">
+            Memuat data monitor harian...
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DAFTAR GALON RINGKAS -->
+      <section aria-label="Daftar Galon">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-0.5">
+          <h2 class="text-sm font-bold text-slate-900">Daftar Galon</h2>
+
+          <!-- Filter Kecil: Aktif / Panen / Gagal / Semua -->
+          <div class="inline-flex items-center p-1 bg-sky-100/70 rounded-xl" role="tablist" aria-label="Filter status galon">
+            <button data-filter="aktif" type="button" role="tab" aria-selected="true"
+              class="filter-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-sky-600 text-white shadow-sm transition cursor-pointer">
+              Aktif
+            </button>
+            <button data-filter="panen" type="button" role="tab" aria-selected="false"
+              class="filter-btn px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-sky-700 transition cursor-pointer">
+              Panen
+            </button>
+            <button data-filter="gagal" type="button" role="tab" aria-selected="false"
+              class="filter-btn px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-rose-700 transition cursor-pointer">
+              Gagal
+            </button>
+            <button data-filter="semua" type="button" role="tab" aria-selected="false"
+              class="filter-btn px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-sky-700 transition cursor-pointer">
+              Semua
+            </button>
+          </div>
+        </div>
+
+        <div id="galon-list" class="space-y-2.5">
+          <div class="bg-white rounded-2xl border border-sky-100 p-7 text-center text-xs text-slate-400">
+            Memuat daftar galon...
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 2: PANEL CATATAN BLOG BAWAAN (AKTIF JIKA BLOG_URL KOSONG)   -->
+    <!-- =================================================================== -->
+    <section id="view-blog" class="hidden" aria-label="Catatan dan Cerita Blog">
+      <div class="mb-5">
+        <button id="btn-back-pantauan" type="button"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-700 py-1 cursor-pointer">
+          <span aria-hidden="true">&larr;</span>
+          <span>Kembali ke Pantauan</span>
+        </button>
+
+        <h1 class="text-xl font-bold text-slate-900 tracking-tight mt-2">
+          Catatan &amp; <span class="text-sky-600">Cerita Blog</span>
+        </h1>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Cerita versi panjang di balik angka-angka budidaya lele galon di rumah—dari persiapan wadah sampai belajar menjaga kualitas air.
+        </p>
+      </div>
+
+      <!-- Daftar Tulisan Blog (Silakan ganti atau arahkan ke BLOG_URL terpisah) -->
+      <div class="space-y-4">
+        <article class="bg-white rounded-2xl border border-sky-100 shadow-sm shadow-sky-900/[0.04] p-4 sm:p-5">
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 font-medium mb-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200/80 font-semibold">Persiapan</span>
+            <span>&bull;</span>
+            <span>Siklus #1</span>
+          </div>
+          <h2 class="text-base font-bold text-slate-900 leading-snug">
+            Kenapa Mulai Budidaya Lele di Galon?
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">
+            Ide awalnya sederhana: ingin memanfaatkan sudut teras yang jarang terpakai sekaligus belajar beternak ikan dari skala paling kecil. Memakai galon bekas membuat biaya awal ringan, perawatannya mudah dijangkau sebelum berangkat aktivitas, dan risikonya tetap terkendali sambil belajar membaca perilaku ikan setiap hari.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-sky-100 shadow-sm shadow-sky-900/[0.04] p-4 sm:p-5">
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 font-medium mb-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/80 font-semibold">Perawatan Air</span>
+            <span>&bull;</span>
+            <span>Catatan Rutin</span>
+          </div>
+          <h2 class="text-base font-bold text-slate-900 leading-snug">
+            Mengatasi Air Galon Cepat Keruh
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">
+            Tantangan paling terasa di minggu pertama adalah air galon yang cepat berbau dan keruh akibat sisa pelet mengendap di dasar. Kurangi porsi pelet agar habis dalam 2–3 menit, lalu kuras 30–50% air bagian bawah dan ganti dengan air yang sudah diendapkan semalam.
+          </p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 6. FOOTER MINIMALIS (PRODUCTION)                                      -->
+  <!-- ===================================================================== -->
+  <footer class="w-full max-w-lg mx-auto px-4 pb-8 pt-3 border-t border-sky-100">
+    <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
+      <span>Pantau Lele dalam Galon</span>
+      <button id="btn-refresh" type="button"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer">
+        <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+        <span>Muat Ulang</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Toast Notifikasi Ringkas -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg whitespace-nowrap">
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-green-400 shrink-0"></span>
+    <span id="toast-message">Data diperbarui</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI PRODUCTION (HARDCODED)
+    // Ubah nilai di bawah ini sebelum dipublikasikan ke GitHub Pages.
+    // =========================================================================
+    const CONFIG = {
+      SHEET_ID: "1gSIw0HujiQiuEhOD4fylWAtRXlVED9V-7Qus0Y6IgeU", // Template Log Budidaya Lele Galon
+      TAB_GALON: "galon",                         // Nama tab daftar galon di Google Sheets
+      TAB_PAKAN: "pakan",                         // Nama tab monitor harian di Google Sheets
+      BLOG_URL: "",                               // Contoh: "./blog.html" atau "https://blog-anda.com" (kosongkan untuk panel blog bawaan)
+      SIKLUS_LABEL: "Log Pribadi • Siklus #1",    // Teks badge kecil di atas judul hero
+    };
+
+    const PLACEHOLDER_SHEET_ID = "MASUKKAN_ID_GOOGLE_SHEETS_ANDA";
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    const state = {
+      activeView: "pantauan", // "pantauan" | "blog"
+      statusFilter: "aktif",  // "aktif" | "panen" | "gagal" | "semua"
+      galon: [],
+      pakan: [],
+      toastTimer: null,
+    };
+
+    // =========================================================================
+    // UTILITAS FORMAT, TANGGAL, & KEAMANAN
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function extractSheetId(input) {
+      const trimmed = String(input || "").trim();
+      if (!trimmed) return "";
+      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : trimmed;
+    }
+
+    function sanitizeBlogUrl(url) {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return "";
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) {
+        return trimmed;
+      }
+      return "";
+    }
+
+    /**
+     * Mengubah nilai kolom link_blog dari Google Sheets menjadi tautan aman.
+     * Mendukung URL penuh (https://...), path relatif (./blog.html), atau "#blog" / "blog".
+     */
+    function resolveEntryBlogLink(rawUrl) {
+      const trimmed = String(rawUrl || "").trim();
+      if (!trimmed) return null;
+
+      if (trimmed.toLowerCase() === "#blog" || trimmed.toLowerCase() === "blog") {
+        const globalSafe = sanitizeBlogUrl(CONFIG.BLOG_URL);
+        if (globalSafe) {
+          return {
+            type: "url",
+            href: globalSafe,
+            isExternal: /^https?:\/\//i.test(globalSafe),
+          };
+        }
+        return { type: "internal", href: "#blog", isExternal: false };
+      }
+
+      const safe = sanitizeBlogUrl(trimmed);
+      if (!safe) return null;
+      return {
+        type: "url",
+        href: safe,
+        isExternal: /^https?:\/\//i.test(safe),
+      };
+    }
+
+    function normalizeRow(row) {
+      const result = {};
+      for (const key in row) {
+        if (Object.prototype.hasOwnProperty.call(row, key)) {
+          result[key.trim().toLowerCase()] = String(row[key] ?? "").trim();
+        }
+      }
+      return result;
+    }
+
+    function getIsoDateOffset(daysOffset) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + daysOffset);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseTanggal(str) {
+      if (!str) return null;
+      const datePart = String(str).trim().split(" ")[0];
+
+      // Format YYYY-MM-DD
+      if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(datePart)) {
+        const [y, m, d] = datePart.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      // Format DD/MM/YYYY atau MM/DD/YYYY
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(datePart)) {
+        const [a, b, y] = datePart.split("/").map(Number);
+        return b > 12 ? new Date(y, a - 1, b) : new Date(y, b - 1, a);
+      }
+
+      const parsed = new Date(str);
+      if (isNaN(parsed.getTime())) return null;
+      return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+    }
+
+    function toDateKey(dateObj) {
+      if (!dateObj) return "";
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatTanggalPendek(dateObj) {
+      if (!dateObj) return "-";
+      return dateObj.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    }
+
+    function formatTanggalBulan(dateObj) {
+      if (!dateObj) return "-";
+      return dateObj.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+      });
+    }
+
+    function hitungLamaHari(dateObj) {
+      if (!dateObj) return 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diff = Math.floor((today.getTime() - dateObj.getTime()) / (1000 * 60 * 60 * 24));
+      return Math.max(0, diff);
+    }
+
+    function isPakanSudah(value) {
+      const v = String(value || "").trim().toLowerCase();
+      return ["ya", "sudah", "yes", "true", "1", "ok", "v", "✓", "✔"].includes(v);
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      const dot = document.getElementById("toast-dot");
+      const text = document.getElementById("toast-message");
+
+      text.textContent = message;
+      dot.className = type === "error"
+        ? "w-2 h-2 rounded-full bg-rose-400 shrink-0"
+        : "w-2 h-2 rounded-full bg-green-400 shrink-0";
+
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2600);
+    }
+
+    function showErrorBanner(messageHtml) {
+      const el = document.getElementById("error-banner");
+      el.innerHTML = messageHtml;
+      el.classList.remove("hidden");
+    }
+
+    function hideErrorBanner() {
+      document.getElementById("error-banner").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // NAVIGASI PANTAUAN <-> BLOG
+    // =========================================================================
+    function syncBlogLinks() {
+      const safeUrl = sanitizeBlogUrl(CONFIG.BLOG_URL);
+      const navBlog = document.getElementById("nav-blog");
+      const heroBlog = document.getElementById("hero-blog-link");
+
+      [navBlog, heroBlog].forEach((el) => {
+        if (safeUrl) {
+          el.setAttribute("href", safeUrl);
+          if (/^https?:\/\//i.test(safeUrl)) {
+            el.setAttribute("target", "_blank");
+            el.setAttribute("rel", "noopener noreferrer");
+          } else {
+            el.removeAttribute("target");
+            el.removeAttribute("rel");
+          }
+        } else {
+          el.setAttribute("href", "#blog");
+          el.removeAttribute("target");
+          el.removeAttribute("rel");
+        }
+      });
+    }
+
+    function setActiveView(viewName) {
+      state.activeView = viewName;
+      const viewPantauan = document.getElementById("view-pantauan");
+      const viewBlog = document.getElementById("view-blog");
+      const navPantauan = document.getElementById("nav-pantauan");
+      const navBlog = document.getElementById("nav-blog");
+
+      if (viewName === "blog") {
+        viewPantauan.classList.add("hidden");
+        viewBlog.classList.remove("hidden");
+
+        navPantauan.className = "px-3 py-1.5 text-xs font-medium rounded-xl text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer";
+        navBlog.className = "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-sky-600 text-white shadow-sm shadow-sky-600/20 transition cursor-pointer";
+      } else {
+        viewBlog.classList.add("hidden");
+        viewPantauan.classList.remove("hidden");
+
+        navPantauan.className = "px-3 py-1.5 text-xs font-semibold rounded-xl bg-sky-600 text-white shadow-sm shadow-sky-600/20 transition cursor-pointer";
+        navBlog.className = "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer";
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // PENGAMBILAN DATA GOOGLE SHEETS (GViz CSV)
+    // =========================================================================
+    async function fetchSheetCSV(sheetId, tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}&_=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Tab "${tabName}" tidak dapat diakses (HTTP ${res.status}). Pastikan akses spreadsheet diatur ke Publik (Viewer).`);
+      }
+      const csvText = await res.text();
+      if (csvText.trim().startsWith("<!DOCTYPE html") || csvText.trim().startsWith("<html")) {
+        throw new Error(`Spreadsheet masih terkunci. Ubah akses Google Sheets menjadi "Siapa saja yang memiliki link" (Pelihat).`);
+      }
+      const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
+      return parsed.data || [];
+    }
+
+    function processRawData(rawGalon, rawPakan) {
+      state.galon = rawGalon
+        .map(normalizeRow)
+        .filter((r) => r.id_galon || r.nama_galon)
+        .map((r, index) => {
+          const tglObj = parseTanggal(r.tanggal_tebar);
+          const tebar = Math.max(0, parseInt(r.jumlah_tebar, 10) || 0);
+          const mati = Math.max(0, parseInt(r.jumlah_mati, 10) || 0);
+          const persenMati = tebar > 0 ? (mati / tebar) * 100 : 0;
+
+          // Mendukung kolom ukuran_lele, ukuran_cm, maupun format rentang (misal "12-14 cm")
+          const ukuranRaw = r.ukuran_lele || r.ukuran_cm || r.ukuran || "";
+          const ukuranMatches = ukuranRaw.match(/\d+(?:[.,]\d+)?/g);
+          const ukuranNums = ukuranMatches
+            ? ukuranMatches.map((n) => parseFloat(n.replace(",", "."))).filter((n) => !isNaN(n))
+            : [];
+          const ukuranMin = ukuranNums.length ? Math.min(...ukuranNums) : NaN;
+          const ukuranMax = ukuranNums.length ? Math.max(...ukuranNums) : NaN;
+          let ukuranLabel = "-";
+          if (ukuranRaw) {
+            if (/cm/i.test(ukuranRaw) || !ukuranNums.length) {
+              ukuranLabel = ukuranRaw;
+            } else if (ukuranMin === ukuranMax) {
+              ukuranLabel = `${ukuranMin} cm`;
+            } else {
+              ukuranLabel = `${ukuranMin}–${ukuranMax} cm`;
+            }
+          }
+
+          const status = (r.status || "aktif").toLowerCase();
+
+          return {
+            id_galon: r.id_galon || `G0${index + 1}`,
+            nama_galon: r.nama_galon || r.id_galon || `Galon ${index + 1}`,
+            tanggalTebarObj: tglObj,
+            jumlah_tebar: tebar,
+            ukuran_min: ukuranMin,
+            ukuran_max: ukuranMax,
+            ukuran_label: ukuranLabel,
+            jumlah_mati: mati,
+            persen_mati: persenMati,
+            lama_hari: hitungLamaHari(tglObj),
+            status: status,
+            catatan: r.catatan || r.catatan_gagal || r.keterangan || "",
+            link_blog: r.link_blog || r.url_blog || r.blog || "",
+          };
+        });
+
+      state.pakan = rawPakan
+        .map(normalizeRow)
+        .filter((r) => r.tanggal || r.timestamp)
+        .map((r) => {
+          const tglObj = parseTanggal(r.tanggal || r.timestamp);
+          return {
+            tanggalObj: tglObj,
+            dateKey: toDateKey(tglObj),
+            pakan_pagi: isPakanSudah(r.pakan_pagi),
+            pakan_sore: isPakanSudah(r.pakan_sore),
+            catatan: r.catatan || r.catatan_singkat || r.keterangan || "",
+            link_blog: r.link_blog || r.url_blog || r.blog || "",
+          };
+        })
+        .filter((p) => p.tanggalObj);
+
+      renderAll();
+    }
+
+    async function loadData(isManualRefresh = false) {
+      const refreshIcon = document.getElementById("refresh-icon");
+      const btnRefresh = document.getElementById("btn-refresh");
+
+      btnRefresh.disabled = true;
+      refreshIcon.classList.add("animate-spin");
+
+      try {
+        const cleanSheetId = extractSheetId(CONFIG.SHEET_ID);
+
+        if (!cleanSheetId || cleanSheetId === PLACEHOLDER_SHEET_ID) {
+          state.galon = [];
+          state.pakan = [];
+          renderAll();
+          showErrorBanner(
+            `<strong>Konfigurasi belum diisi:</strong> Ganti nilai <code class="font-mono bg-white/80 px-1 py-0.5 rounded">CONFIG.SHEET_ID</code> di dalam file <code class="font-mono bg-white/80 px-1 py-0.5 rounded">index.html</code> dengan ID Google Sheets Anda.`
+          );
+          if (isManualRefresh) showToast("SHEET_ID belum dikonfigurasi", "error");
+          return;
+        }
+
+        hideErrorBanner();
+
+        const [rawGalon, rawPakan] = await Promise.all([
+          fetchSheetCSV(cleanSheetId, CONFIG.TAB_GALON),
+          fetchSheetCSV(cleanSheetId, CONFIG.TAB_PAKAN),
+        ]);
+
+        processRawData(rawGalon, rawPakan);
+        if (isManualRefresh) showToast("Data terbaru berhasil dimuat");
+      } catch (err) {
+        showErrorBanner(`<strong>Gagal memuat data:</strong> ${escapeHtml(err.message)}`);
+        if (isManualRefresh) showToast("Gagal memuat data", "error");
+      } finally {
+        btnRefresh.disabled = false;
+        refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    // =========================================================================
+    // RENDER UI (RINGKASAN, MONITOR HARIAN, & DAFTAR GALON)
+    // =========================================================================
+    function renderAll() {
+      renderLastUpdated();
+      renderSummaryCard();
+      renderMonitorHarian();
+      renderGalonList();
+    }
+
+    function renderLastUpdated() {
+      const dates = [
+        ...state.pakan.map((p) => p.tanggalObj),
+        ...state.galon.map((g) => g.tanggalTebarObj),
+      ].filter(Boolean);
+
+      const latest = dates.length
+        ? new Date(Math.max(...dates.map((d) => d.getTime())))
+        : null;
+
+      document.getElementById("last-updated-text").textContent = `Update: ${formatTanggalPendek(latest)}`;
+    }
+
+    function renderSummaryCard() {
+      const filtered = state.statusFilter === "semua"
+        ? state.galon
+        : state.galon.filter((g) => g.status === state.statusFilter);
+
+      const jumlahGalon = filtered.length;
+      const totalTebar = filtered.reduce((sum, g) => sum + g.jumlah_tebar, 0);
+      const totalMati = filtered.reduce((sum, g) => sum + g.jumlah_mati, 0);
+      const persenMati = totalTebar > 0 ? (totalMati / totalTebar) * 100 : 0;
+
+      const validDates = filtered.map((g) => g.tanggalTebarObj).filter(Boolean);
+      const earliestDate = validDates.length
+        ? new Date(Math.min(...validDates.map((d) => d.getTime())))
+        : null;
+      const lamaHari = earliestDate ? hitungLamaHari(earliestDate) : 0;
+
+      const validMins = filtered.map((g) => g.ukuran_min).filter((n) => !isNaN(n));
+      const validMaxs = filtered.map((g) => g.ukuran_max).filter((n) => !isNaN(n));
+      let ukuranText = "-";
+      if (validMins.length > 0 && validMaxs.length > 0) {
+        const minSize = Math.min(...validMins);
+        const maxSize = Math.max(...validMaxs);
+        ukuranText = minSize === maxSize ? `${minSize} cm` : `${minSize}–${maxSize} cm`;
+      } else if (filtered.length > 0) {
+        ukuranText = filtered[0].ukuran_label;
+      }
+
+      document.getElementById("sum-lama").textContent = jumlahGalon > 0 ? `Hari ke-${lamaHari}` : "-";
+      document.getElementById("sum-tanggal-tebar").textContent = earliestDate
+        ? `Tebar ${formatTanggalPendek(earliestDate)}`
+        : "Belum ada data";
+
+      document.getElementById("sum-galon").textContent = `${jumlahGalon} galon`;
+      document.getElementById("sum-ukuran").textContent = ukuranText;
+      document.getElementById("sum-tebar").textContent = `${totalTebar.toLocaleString("id-ID")} ekor`;
+      document.getElementById("sum-mati").textContent = `${totalMati.toLocaleString("id-ID")} ekor`;
+      document.getElementById("sum-mati-persen").textContent = `${persenMati.toFixed(1)}%`;
+
+      const badge = document.getElementById("sum-status-badge");
+      const hasAktif = filtered.some((g) => g.status === "aktif");
+      const allGagal = filtered.length > 0 && filtered.every((g) => g.status === "gagal");
+      const allPanen = filtered.length > 0 && filtered.every((g) => g.status === "panen");
+
+      if (state.statusFilter === "gagal" || allGagal) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/90 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Gagal`;
+      } else if (state.statusFilter === "panen" || (!hasAktif && allPanen)) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Panen`;
+      } else if (jumlahGalon === 0) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Kosong`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200/90 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Aktif`;
+      }
+    }
+
+    /**
+     * Merender Monitor Harian HANYA untuk Hari Ini & Kemarin
+     * (Pakan Pagi, Pakan Sore, catatan singkat, dan tautan opsional ke blog).
+     */
+    function renderMonitorHarian() {
+      const todayKey = getIsoDateOffset(0);
+      const yesterdayKey = getIsoDateOffset(-1);
+
+      const days = [
+        {
+          label: "Hari Ini",
+          dateStr: formatTanggalBulan(parseTanggal(todayKey)),
+          isToday: true,
+          record: state.pakan.find((p) => p.dateKey === todayKey) || null,
+        },
+        {
+          label: "Kemarin",
+          dateStr: formatTanggalBulan(parseTanggal(yesterdayKey)),
+          isToday: false,
+          record: state.pakan.find((p) => p.dateKey === yesterdayKey) || null,
+        },
+      ];
+
+      const renderStatusBadge = (done) => {
+        if (done) {
+          return `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-green-50 text-green-700 border border-green-200/90">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span>Sudah</span>
+            </span>
+          `;
+        }
+        return `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span>Belum</span>
+          </span>
+        `;
+      };
+
+      const container = document.getElementById("pakan-list");
+      container.innerHTML = days.map((day) => {
+        const pagi = day.record ? day.record.pakan_pagi : false;
+        const sore = day.record ? day.record.pakan_sore : false;
+        const catatan = day.record ? day.record.catatan : "";
+        const blogLink = day.record ? resolveEntryBlogLink(day.record.link_blog) : null;
+        const rowTone = day.isToday
+          ? "bg-sky-50/60 border-sky-200/80"
+          : "bg-slate-50/75 border-slate-200/70";
+
+        let noteHtml = "";
+        if (catatan || blogLink) {
+          const linkHtml = blogLink
+            ? `<a href="${escapeHtml(blogLink.href)}"
+                ${blogLink.type === "internal" ? 'data-open-internal-blog="true"' : ""}
+                ${blogLink.isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""}
+                class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 hover:text-sky-700 shrink-0 cursor-pointer">
+                <span>Baca di blog</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>`
+            : "";
+
+          noteHtml = `
+            <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px]">
+              ${catatan
+                ? `<p class="text-slate-600 leading-relaxed flex-1 min-w-[180px]">${escapeHtml(catatan)}</p>`
+                : `<span class="text-slate-400">Catatan lengkap tersedia di blog</span>`
+              }
+              ${linkHtml}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-xl border ${rowTone} p-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <div class="flex items-baseline justify-between sm:block">
+                <p class="text-xs font-bold text-slate-900">${day.label}</p>
+                <p class="text-[11px] text-slate-500">${day.dateStr}</p>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-medium text-slate-500">Pagi</span>
+                  ${renderStatusBadge(pagi)}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-medium text-slate-500">Sore</span>
+                  ${renderStatusBadge(sore)}
+                </div>
+              </div>
+            </div>
+            ${noteHtml}
+          </div>
+        `;
+      }).join("");
+
+      // Aktifkan tautan internal menuju panel Blog bawaan
+      container.querySelectorAll('[data-open-internal-blog="true"]').forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          setActiveView("blog");
+        });
+      });
+    }
+
+    /**
+     * Merender daftar galon versi compact & bersih.
+     * Khusus status "Gagal", menampilkan catatan evaluasi dan/atau tautan blog.
+     */
+    function renderGalonList() {
+      const filtered = state.statusFilter === "semua"
+        ? state.galon
+        : state.galon.filter((g) => g.status === state.statusFilter);
+
+      const container = document.getElementById("galon-list");
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-sky-100 p-7 text-center text-xs text-slate-400">
+            Belum ada data galon dengan status "${escapeHtml(state.statusFilter)}".
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((g) => {
+        const isAktif = g.status === "aktif";
+        const isGagal = g.status === "gagal";
+
+        const badgeClass = isAktif
+          ? "bg-green-50 text-green-700 border-green-200/90"
+          : isGagal
+            ? "bg-rose-50 text-rose-700 border-rose-200/90"
+            : "bg-slate-100 text-slate-600 border-slate-200";
+
+        const cardBorderClass = isGagal ? "border-rose-200/80" : "border-sky-100";
+        const iconWrapClass = isGagal ? "bg-rose-50 text-rose-500" : "bg-sky-50 text-sky-600";
+        const hariToneClass = isGagal ? "text-rose-600" : "text-green-600";
+
+        const matiPersenText = Number.isInteger(g.persen_mati)
+          ? `${g.persen_mati}%`
+          : `${g.persen_mati.toFixed(1)}%`;
+
+        let gagalNoteHtml = "";
+        if (isGagal) {
+          const blogLink = resolveEntryBlogLink(g.link_blog);
+          const hasNote = Boolean(g.catatan);
+          if (hasNote || blogLink) {
+            const linkEl = blogLink
+              ? `<a href="${escapeHtml(blogLink.href)}"
+                  ${blogLink.type === "internal" ? 'data-open-internal-blog="true"' : ""}
+                  ${blogLink.isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""}
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 hover:text-rose-800 underline underline-offset-2 shrink-0 cursor-pointer">
+                  <span>Baca cerita di blog</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>`
+              : "";
+
+            gagalNoteHtml = `
+              <div class="mt-2.5 rounded-xl bg-rose-50/75 border border-rose-100 px-3 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px]">
+                ${hasNote
+                  ? `<p class="text-rose-800/90 leading-relaxed flex-1 min-w-[180px]"><strong class="font-semibold">Catatan:</strong> ${escapeHtml(g.catatan)}</p>`
+                  : `<span class="text-rose-700/80">Lihat catatan evaluasi siklus ini di blog.</span>`
+                }
+                ${linkEl}
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <article class="bg-white rounded-2xl border ${cardBorderClass} shadow-sm shadow-sky-900/[0.04] px-4 py-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg ${iconWrapClass} flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-4 h-3.5" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.5 10.5C11 7.6 18.4 7.3 23.2 9.2C25.2 10 26.8 11 27.3 12.2C26.8 13.6 25 14.8 22.8 15.4C18 16.4 11.5 15.8 7.5 13.5L3.6 16C2.3 14.8 1.8 13.5 1.8 12C1.8 10.5 2.3 9.2 3.6 8L7.5 10.5ZM23.6 10.45A0.85 0.85 0 1 0 23.6 12.15A0.85 0.85 0 1 0 23.6 10.45Z" />
+                    <path d="M26.2 11.6Q28.8 9.8 30.8 7.8M26.6 12.7Q29.2 13.6 31 15.8M25.2 13.8Q27.2 15.8 28.4 17.8M25.4 10.4Q27.2 9 28.3 7.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(g.nama_galon)}</h3>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold border capitalize ${badgeClass}">
+                ${escapeHtml(g.status)}
+              </span>
+            </div>
+
+            <p class="text-[11px] text-slate-500 mt-1">
+              Tebar ${formatTanggalPendek(g.tanggalTebarObj)} &bull; <span class="font-semibold ${hariToneClass}">Hari ke-${g.lama_hari}</span>
+            </p>
+
+            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-sky-50 text-xs">
+              <span class="text-slate-500">
+                Tebar: <strong class="text-slate-900 font-semibold">${g.jumlah_tebar}</strong>
+              </span>
+              <span class="text-slate-500">
+                Ukuran: <strong class="text-sky-600 font-semibold">${escapeHtml(g.ukuran_label)}</strong>
+              </span>
+              <span class="text-slate-500">
+                Mati: <strong class="text-rose-600 font-semibold">${g.jumlah_mati}</strong>
+                <span class="text-[11px] text-rose-500">(${matiPersenText})</span>
+              </span>
+            </div>
+
+            ${gagalNoteHtml}
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll('[data-open-internal-blog="true"]').forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          setActiveView("blog");
+        });
+      });
+    }
+
+    // =========================================================================
+    // INISIALISASI & EVENT LISTENERS
+    // =========================================================================
+    function initApp() {
+      // Set label badge siklus dari CONFIG
+      if (CONFIG.SIKLUS_LABEL) {
+        document.getElementById("hero-badge-label").textContent = CONFIG.SIKLUS_LABEL;
+      }
+
+      syncBlogLinks();
+
+      // Navigasi Brand & Pantauan
+      document.getElementById("nav-brand").addEventListener("click", () => setActiveView("pantauan"));
+      document.getElementById("nav-pantauan").addEventListener("click", () => setActiveView("pantauan"));
+      document.getElementById("btn-back-pantauan").addEventListener("click", () => setActiveView("pantauan"));
+
+      // Navigasi Blog (buka panel internal hanya jika BLOG_URL kosong)
+      [document.getElementById("nav-blog"), document.getElementById("hero-blog-link")].forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (!sanitizeBlogUrl(CONFIG.BLOG_URL)) {
+            e.preventDefault();
+            setActiveView("blog");
+          }
+        });
+      });
+
+      // Filter status galon (Aktif / Panen / Gagal / Semua)
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.statusFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => {
+            const active = b.dataset.filter === state.statusFilter;
+            const isGagalBtn = b.dataset.filter === "gagal";
+            b.setAttribute("aria-selected", active ? "true" : "false");
+            if (active) {
+              b.className = isGagalBtn
+                ? "filter-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-rose-600 text-white shadow-sm transition cursor-pointer"
+                : "filter-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-sky-600 text-white shadow-sm transition cursor-pointer";
+            } else {
+              b.className = isGagalBtn
+                ? "filter-btn px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-rose-700 transition cursor-pointer"
+                : "filter-btn px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-sky-700 transition cursor-pointer";
+            }
+          });
+          renderSummaryCard();
+          renderGalonList();
+        });
+      });
+
+      // Tombol Muat Ulang Data
+      document.getElementById("btn-refresh").addEventListener("click", () => loadData(true));
+
+      // Muat data awal dari Google Sheets
+      loadData(false);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
